@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { ChevronDown, ChevronRight, ClipboardCheck, Users } from 'lucide-react-native'
 import { taskCallsToReview, type AgentCall, type ChatItem, type TaskCall } from '@antumi/protocol'
+import { dockMaxHeight } from '../dock-height'
 import { askedIn, openCallerQuestions, waitersOf, type AskedQuestion, type Waiter } from '../handed-out'
 import { t } from '../i18n'
 import { push } from '../navigation'
@@ -101,7 +102,7 @@ export function CallerQuestionsDock({ handedOut }: { handedOut: HandedOut }) {
   // Its height is its content's, up to a share of the window, with the rest of the chat giving way
   // (flexShrink 0): a long question scrolls inside it, and the answer box stays above the keyboard.
   return (
-    <ScrollView style={[styles.questions, { backgroundColor: theme.surface, borderColor: theme.border, maxHeight: Math.round(height * (keyboardOpen ? 0.3 : 0.45)) }]} contentContainerStyle={styles.questionsContent} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_DISMISSES_KEYBOARD}>
+    <ScrollView style={[styles.questions, { backgroundColor: theme.surface, borderColor: theme.border, maxHeight: dockMaxHeight(height, keyboardOpen) }]} contentContainerStyle={styles.questionsContent} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_DISMISSES_KEYBOARD}>
       {questions.map((asked) => (
         <View key={`${asked.callId}:${asked.open?.questionId}`} style={styles.asked}>
           <NoticeLine tone="warning" text={t('waiterQuestion', { name: asked.name })} />
@@ -117,9 +118,16 @@ export function CallerQuestionsDock({ handedOut }: { handedOut: HandedOut }) {
 // task's own conversation. Its agent cannot accept them; the task's own rules say whether the user can.
 export function TaskReviews({ handedOut }: { handedOut: HandedOut }) {
   const tasks = useSession((s) => s.tasks)
+  const { height } = useWindowDimensions()
+  const keyboardOpen = useKeyboardCovers()
   const back = taskCallsToReview(handedOut.tasks, tasks)
   if (!back.length) return null
-  return <>{back.map(({ call, acceptable }) => <TaskReview key={call.id} call={call} acceptable={acceptable} />)}</>
+  // Capped like a question's dock: a row of cards must not push the chat and the composer off screen.
+  return (
+    <ScrollView style={[styles.reviews, { maxHeight: dockMaxHeight(height, keyboardOpen) }]} keyboardShouldPersistTaps="handled" keyboardDismissMode={DRAG_DISMISSES_KEYBOARD}>
+      {back.map(({ call, acceptable }) => <TaskReview key={call.id} call={call} acceptable={acceptable} />)}
+    </ScrollView>
+  )
 }
 
 function TaskReview({ call, acceptable }: { call: TaskCall; acceptable: boolean }) {
@@ -248,6 +256,7 @@ const styles = StyleSheet.create({
   waiterLoading: { paddingHorizontal: space.lg, paddingBottom: space.sm },
   // A slim card over the composer, quieter than a request's dock.
   dock: { marginHorizontal: space.md, marginBottom: space.sm, borderRadius: radius.group, borderWidth: StyleSheet.hairlineWidth, padding: space.md, gap: space.sm },
+  reviews: { flexGrow: 0, flexShrink: 0 },
   dockHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   actions: { flexDirection: 'row', gap: space.sm },
   action: { flex: 1 },
