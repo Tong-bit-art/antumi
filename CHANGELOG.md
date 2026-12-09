@@ -17,7 +17,7 @@
 - 已停止的 OpenCode、Antigravity 会话换模型后，输入框上方的思考强度不再是空的。
 - 长对话只加载最新消息时，在检查器里定位更早创建的待办不再跳过加载历史记录（感谢 @urzeye 贡献）。
 - 手机端一个会话里有多个任务待验收时，验收卡片不再把聊天记录和输入框挤出屏幕（感谢 @Tong-bit-art 贡献）。
-- Windows 上 Codex 桌面端自动更新后，Antumi 仍能找到新版 Codex，不再报找不到命令（感谢 @Tong-bit-art 贡献）。
+- Windows 上 Codex 桌面端自动更新后，Antumi 仍能启动新版 CLI，内置 CLI 由桌面端管理（感谢 @Tong-bit-art 贡献）。
 
 ## 0.23.1-beta.2 — 2026-12-09
 

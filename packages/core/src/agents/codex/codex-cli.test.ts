@@ -41,10 +41,10 @@ describe('Codex CLI discovery', () => {
     expect(await findCodex(bin, 'win32', { LOCALAPPDATA: local })).toBe(recent)
   })
 
-  it('does not let a PowerShell shim on PATH hide the desktop CLI', async () => {
+  it('does not let a PowerShell shim on PATH hide the desktop CLI even when PATHEXT lists it', async () => {
     writeFileSync(path.join(bin, 'codex.ps1'), '')
     const file = desktop('recent', 2_000_000)
-    expect(await findCodex(bin, 'win32', { LOCALAPPDATA: local, PATHEXT: '.COM;.EXE;.BAT;.CMD' })).toBe(file)
+    expect(await findCodex(bin, 'win32', { LOCALAPPDATA: local, PATHEXT: '.PS1;.COM;.EXE;.BAT;.CMD' })).toBe(file)
   })
 
   it.runIf(process.platform === 'win32')('does not let a shim it cannot start hide the desktop CLI', async () => {
