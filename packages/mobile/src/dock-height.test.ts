@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { dockMaxHeight } from './dock-height'
 
-describe('the dock above the composer', () => {
-  it('takes less than half the window with the keyboard away', () => {
-    expect(dockMaxHeight(800, false)).toBe(360)
+describe('the docks above the composer', () => {
+  it('allows a single dock less than half the window with the keyboard away', () => {
+    expect(dockMaxHeight(874, 0, false)).toBe(393)
   })
 
-  it('gives the keyboard its room when it is up', () => {
-    expect(dockMaxHeight(800, true)).toBe(240)
+  it('divides the same allowance when reviews and questions are both visible', () => {
+    expect(dockMaxHeight(874, 0, true)).toBe(196)
+    expect(dockMaxHeight(874, 200, true)).toBe(131)
   })
 
-  it('rounds to whole points, as a laid-out height is', () => {
-    expect(dockMaxHeight(874, false)).toBe(393)
-    expect(dockMaxHeight(874, true)).toBe(262)
+  it('uses the space above a tall keyboard to keep both docks within the visible area', () => {
+    expect(dockMaxHeight(720, 400, false)).toBe(144)
+    expect(dockMaxHeight(720, 400, true)).toBe(72)
   })
 })

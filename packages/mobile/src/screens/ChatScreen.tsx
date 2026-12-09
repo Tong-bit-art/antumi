@@ -12,7 +12,7 @@ import {
 import { AttachmentStrip, useAttachmentPicker } from '../components/attachment-picker'
 import { ComposerChips } from '../components/composer-chips'
 import { ComposerInput, expandSaved, useSavedCommands } from '../components/ComposerInput'
-import { CallerQuestionsDock, DelegationQuestions, HandedOutContext, TaskReviews, WaitersDock, useHandedOut } from '../components/handed-out'
+import { DelegationQuestions, HandedOutContext, HandedOutDocks, useHandedOut } from '../components/handed-out'
 import { ChoiceList, Sheet } from '../components/sheet'
 import { Chip, DRAG_DISMISSES_KEYBOARD, EmptyState, KeyboardLift, Muted, Screen, confirmTap, tap, useKeyboardCovers } from '../components/ui'
 import { t } from '../i18n'
@@ -500,9 +500,7 @@ export function ChatScreen({ id }: { id: string }) {
             </View>
           ) : undefined}
         />
-        <TaskReviews handedOut={handedOut} />
-        <WaitersDock id={conversation.id} handedOut={handedOut} />
-        <CallerQuestionsDock handedOut={handedOut} />
+        <HandedOutDocks id={conversation.id} handedOut={handedOut} />
         {request && request.kind === 'approval' ? <ApprovalDock key={request.requestId} item={request} tool={requestTool} conversation={conversation} /> : null}
         {request && request.kind === 'question' ? <QuestionDock key={request.requestId} item={request} conversation={conversation} /> : null}
         <ComposerChips conversation={conversation} items={items} state={state} watching={focused && !locked && status === 'online'} composes={operate && !caller} />

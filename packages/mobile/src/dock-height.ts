@@ -1,9 +1,10 @@
-// The most a dock above the composer may take, so the chat keeps room to be read and the composer
-// stays in reach. With the keyboard up it takes less, as the keyboard covers the lower part of the
-// window.
 const DOCK_SHARE = 0.45
 const DOCK_SHARE_WITH_KEYBOARD = 0.3
 
-export function dockMaxHeight(window: number, keyboardOpen: boolean): number {
-  return Math.round(window * (keyboardOpen ? DOCK_SHARE_WITH_KEYBOARD : DOCK_SHARE))
+// Reviews and questions share the same allowance when both are visible.
+export function dockMaxHeight(window: number, keyboard: number, shared: boolean): number {
+  const visible = Math.max(0, window - keyboard)
+  const share = keyboard > 0 ? DOCK_SHARE_WITH_KEYBOARD : DOCK_SHARE
+  const total = Math.round(Math.min(visible * DOCK_SHARE, window * share))
+  return shared ? Math.floor(total / 2) : total
 }
