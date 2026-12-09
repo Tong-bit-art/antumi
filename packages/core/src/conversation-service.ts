@@ -2716,7 +2716,7 @@ export class ConversationService {
       : await this.chatCatalog(agent, providerId)
     const models = catalog?.models.length ? catalog.models : state?.models ?? []
     const latest = this.get(id)
-    if (latest.agent !== agent || latest.sessionId !== conversation.sessionId || this.store.stages(id).at(-1)?.id !== stage?.id) return this.setOption(id, option, value)
+    if (latest.agent !== agent || latest.sessionId !== conversation.sessionId || this.store.stages(id).at(-1)?.id !== stage?.id || this.catalogProvider(latest, agent) !== providerId) return this.setOption(id, option, value)
     const onProvider = providerId !== undefined
     const backend = stage?.agent === agent
       ? (stage.backend ?? agentDescriptor(agent).legacyBackend ?? null)
