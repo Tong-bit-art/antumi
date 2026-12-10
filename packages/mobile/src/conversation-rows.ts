@@ -46,17 +46,14 @@ export function elapsed(ms: number): string {
 
 export type ConversationSections = { pinned: Conversation[]; waiting: Conversation[]; running: Conversation[]; recent: Conversation[] }
 
-// Pinned first, latest first; then what waits on the user, what is at work, and the rest. A
-// pinned chat sits only in its own section, whatever its state, as the computer lists it.
+// Inbox order, each latest first: what waits on the user, pinned or not, then the other pinned
+// chats, what is at work and the rest. A pinned chat that waits stays with what waits, so a long
+// pinned list never pushes a request down the screen.
 export function conversationSections(conversations: readonly Conversation[]): ConversationSections {
   const sections: ConversationSections = { pinned: [], waiting: [], running: [], recent: [] }
   for (const conversation of [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)) {
-    if (conversation.pinnedAt != null) {
-      sections.pinned.push(conversation)
-      continue
-    }
     const status = conversationStatus(conversation)
-    sections[status === 'waiting' ? 'waiting' : status === 'running' ? 'running' : 'recent'].push(conversation)
+    sections[status === 'waiting' ? 'waiting' : conversation.pinnedAt != null ? 'pinned' : status === 'running' ? 'running' : 'recent'].push(conversation)
   }
   return sections
 }

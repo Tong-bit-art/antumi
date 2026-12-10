@@ -4,7 +4,7 @@ import { Archive, MessageSquare, Pin, Search, SquarePen, Trash2, X } from 'lucid
 import type { Conversation } from '@antumi/protocol'
 import { canArchiveConversation, canManageConversation } from '../conversation-actions'
 import { listedProjects } from '../conversation-projects'
-import { conversationSections, conversationStatus, filterConversations } from '../conversation-rows'
+import { conversationSections, filterConversations } from '../conversation-rows'
 import { isListedMobileConversation } from '../listed-conversations'
 import { ConversationRow, MoreRow } from '../components/conversation-row'
 import { ConversationSwipe, type SwipeAction } from '../components/conversation-swipe'
@@ -38,7 +38,7 @@ export function ConversationsScreen() {
   const access = welcome?.access
   const online = status === 'online'
   const supported = useSession((s) => s.welcome?.features.includes('mobile-conversation-actions') ?? false)
-  const pinSupported = useSession((s) => s.welcome?.features.includes('conversation-pin') ?? false)
+  const pinSupported = useSession((s) => s.welcome?.features.includes('mobile-conversation-pin') ?? false)
   const waitingCount = useWaitingConversations().length
   const shown = useTabShown('conversations')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -128,9 +128,7 @@ export function ConversationsScreen() {
   const [waitingBottom, setWaitingBottom] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const offset = useRef(0)
-  const pinnedWaiting = sections.pinned.filter((conversation) => conversationStatus(conversation) === 'waiting').length
-  const waitingShown = sections.waiting.length + pinnedWaiting
-  const hasWaiting = waitingShown > 0
+  const hasWaiting = sections.waiting.length > 0
   const onScroll = (y: number) => {
     offset.current = y
     const away = hasWaiting && y > waitingBottom
@@ -138,7 +136,7 @@ export function ConversationsScreen() {
   }
   useEffect(() => { setScrolled(hasWaiting && offset.current > waitingBottom) }, [hasWaiting, waitingBottom])
   // Narrowed to a project or a search, the section may hold fewer than wait; the bar then shows too.
-  const barShown = waitingCount > 0 && (scrolled || waitingShown < waitingCount)
+  const barShown = waitingCount > 0 && (scrolled || sections.waiting.length < waitingCount)
   const row = (conversation: Conversation) => (
     <ConversationSwipe key={conversation.id} actions={swipeFor(conversation)}>
       <ConversationRow conversation={conversation} snippet={snippets?.get(conversation.id)} onLongPress={actionsFor(conversation)} ticking={shown} />
@@ -190,13 +188,13 @@ export function ConversationsScreen() {
         {t(!online ? 'searchOffline' : search?.failed ? 'searchConversationsFailed' : 'searchingConversations')}
       </Text> : null}
       <ProjectFilter projects={projects} project={project} onChange={setProject} />
-      {sections.pinned.length > 0 ? (
-        <ListGroup title={t('pinned')}>{sections.pinned.map(row)}</ListGroup>
-      ) : null}
       {hasWaiting ? (
         <View onLayout={({ nativeEvent: { layout } }) => setWaitingBottom(layout.y + layout.height)}>
           <ListGroup title={t('waiting')} count={sections.waiting.length}>{sections.waiting.map(row)}</ListGroup>
         </View>
+      ) : null}
+      {sections.pinned.length > 0 ? (
+        <ListGroup title={t('pinned')}>{sections.pinned.map(row)}</ListGroup>
       ) : null}
       {sections.running.length > 0 ? (
         <ListGroup title={t('stateWorking')} count={sections.running.length}>
