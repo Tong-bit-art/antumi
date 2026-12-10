@@ -44,12 +44,17 @@ export function elapsed(ms: number): string {
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`
 }
 
-export type ConversationSections = { waiting: Conversation[]; running: Conversation[]; recent: Conversation[] }
+export type ConversationSections = { pinned: Conversation[]; waiting: Conversation[]; running: Conversation[]; recent: Conversation[] }
 
-// Inbox order: what waits on the user, then what is at work, then the rest, each latest first.
+// Pinned first, latest first; then what waits on the user, what is at work, and the rest. A
+// pinned chat sits only in its own section, whatever its state, as the computer lists it.
 export function conversationSections(conversations: readonly Conversation[]): ConversationSections {
-  const sections: ConversationSections = { waiting: [], running: [], recent: [] }
+  const sections: ConversationSections = { pinned: [], waiting: [], running: [], recent: [] }
   for (const conversation of [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)) {
+    if (conversation.pinnedAt != null) {
+      sections.pinned.push(conversation)
+      continue
+    }
     const status = conversationStatus(conversation)
     sections[status === 'waiting' ? 'waiting' : status === 'running' ? 'running' : 'recent'].push(conversation)
   }

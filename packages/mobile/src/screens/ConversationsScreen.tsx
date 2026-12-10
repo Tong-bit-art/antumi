@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-import { Archive, MessageSquare, Search, SquarePen, Trash2, X } from 'lucide-react-native'
+import { Archive, MessageSquare, Pin, Search, SquarePen, Trash2, X } from 'lucide-react-native'
 import type { Conversation } from '@antumi/protocol'
 import { canArchiveConversation, canManageConversation } from '../conversation-actions'
 import { listedProjects } from '../conversation-projects'
-import { conversationSections, filterConversations } from '../conversation-rows'
+import { conversationSections, conversationStatus, filterConversations } from '../conversation-rows'
 import { isListedMobileConversation } from '../listed-conversations'
 import { ConversationRow, MoreRow } from '../components/conversation-row'
 import { ConversationSwipe, type SwipeAction } from '../components/conversation-swipe'
@@ -16,7 +16,7 @@ import { ActionToast, Button, EmptyState, IconButton, ListGroup, tap } from '../
 import { NEEDS_YOU_HEIGHT, NeedsYouBar, useWaitingConversations } from '../components/waiting'
 import { locale, t } from '../i18n'
 import { push } from '../navigation'
-import { archiveConversation, deleteConversation, computerOf, refresh, searchConversations, unarchiveConversation, useSession } from '../session'
+import { archiveConversation, deleteConversation, computerOf, refresh, searchConversations, setConversationPinned, unarchiveConversation, useSession } from '../session'
 import { radius, space, type, useTheme } from '../theme'
 import { groupedUnderRoutine } from '../routines'
 
@@ -38,6 +38,7 @@ export function ConversationsScreen() {
   const access = welcome?.access
   const online = status === 'online'
   const supported = useSession((s) => s.welcome?.features.includes('mobile-conversation-actions') ?? false)
+  const pinSupported = useSession((s) => s.welcome?.features.includes('conversation-pin') ?? false)
   const waitingCount = useWaitingConversations().length
   const shown = useTabShown('conversations')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -82,6 +83,12 @@ export function ConversationsScreen() {
     setBusy(false)
     if (done) setSelectedId(null)
   }
+  const togglePin = async () => {
+    if (!selected || busy) return
+    setBusy(true)
+    await setConversationPinned(selected.id, selected.pinnedAt == null)
+    setBusy(false)
+  }
   const remove = (conversation: Conversation) => {
     const id = conversation.id
     const computerKey = computer?.key
@@ -121,7 +128,9 @@ export function ConversationsScreen() {
   const [waitingBottom, setWaitingBottom] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const offset = useRef(0)
-  const hasWaiting = sections.waiting.length > 0
+  const pinnedWaiting = sections.pinned.filter((conversation) => conversationStatus(conversation) === 'waiting').length
+  const waitingShown = sections.waiting.length + pinnedWaiting
+  const hasWaiting = waitingShown > 0
   const onScroll = (y: number) => {
     offset.current = y
     const away = hasWaiting && y > waitingBottom
@@ -129,7 +138,7 @@ export function ConversationsScreen() {
   }
   useEffect(() => { setScrolled(hasWaiting && offset.current > waitingBottom) }, [hasWaiting, waitingBottom])
   // Narrowed to a project or a search, the section may hold fewer than wait; the bar then shows too.
-  const barShown = waitingCount > 0 && (scrolled || sections.waiting.length < waitingCount)
+  const barShown = waitingCount > 0 && (scrolled || waitingShown < waitingCount)
   const row = (conversation: Conversation) => (
     <ConversationSwipe key={conversation.id} actions={swipeFor(conversation)}>
       <ConversationRow conversation={conversation} snippet={snippets?.get(conversation.id)} onLongPress={actionsFor(conversation)} ticking={shown} />
@@ -158,6 +167,7 @@ export function ConversationsScreen() {
     >
       {manageable && selected && canManageConversation(selected) ? (
         <Sheet title={selected.title || t('untitled')} onClose={() => { if (!busy) setSelectedId(null) }}>
+          {pinSupported ? <Button icon={Pin} label={t(selected.pinnedAt != null ? 'unpin' : 'pin')} disabled={busy} onPress={() => void togglePin()} /> : null}
           <Button icon={Archive} label={t('archiveConversation')} disabled={!canArchiveConversation(selected)} busy={busy} onPress={() => void archiveSelected()} />
           {!canArchiveConversation(selected) ? <Text style={[type.caption, { color: theme.textMuted }]}>{t('archiveWhenIdle')}</Text> : null}
           <Button icon={Trash2} label={t('deleteConversation')} kind="danger" disabled={busy} onPress={() => remove(selected)} />
@@ -180,6 +190,9 @@ export function ConversationsScreen() {
         {t(!online ? 'searchOffline' : search?.failed ? 'searchConversationsFailed' : 'searchingConversations')}
       </Text> : null}
       <ProjectFilter projects={projects} project={project} onChange={setProject} />
+      {sections.pinned.length > 0 ? (
+        <ListGroup title={t('pinned')}>{sections.pinned.map(row)}</ListGroup>
+      ) : null}
       {hasWaiting ? (
         <View onLayout={({ nativeEvent: { layout } }) => setWaitingBottom(layout.y + layout.height)}>
           <ListGroup title={t('waiting')} count={sections.waiting.length}>{sections.waiting.map(row)}</ListGroup>

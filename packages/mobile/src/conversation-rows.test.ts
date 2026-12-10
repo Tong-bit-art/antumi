@@ -33,12 +33,15 @@ describe('a conversation row', () => {
     expect([0, 9_400, 192_000, 3_849_000].map(elapsed)).toEqual(['0:00', '0:09', '3:12', '1:04:09'])
   })
 
-  it('sorts into waiting, running and the rest, latest first', () => {
-    const waiting = chat({ chat: { turn: 'awaiting', request: approval }, updatedAt: 1 })
-    const delegating = chat({ delegation: { open: 1, awaiting: 0, writing: false }, updatedAt: 2 })
-    const older = chat({ updatedAt: 3 })
-    const newer = chat({ lastTurn: turn('completed'), updatedAt: 4 })
-    const sections = conversationSections([older, delegating, newer, waiting])
+  it('sorts into pinned, waiting, running and the rest, latest first', () => {
+    const pinnedOlder = chat({ pinnedAt: 5, updatedAt: 1 })
+    const pinnedNewer = chat({ chat: { turn: 'awaiting', request: approval }, pinnedAt: 9, updatedAt: 2 })
+    const waiting = chat({ chat: { turn: 'awaiting', request: approval }, updatedAt: 3 })
+    const delegating = chat({ delegation: { open: 1, awaiting: 0, writing: false }, updatedAt: 4 })
+    const older = chat({ updatedAt: 5 })
+    const newer = chat({ lastTurn: turn('completed'), updatedAt: 6 })
+    const sections = conversationSections([older, delegating, newer, waiting, pinnedOlder, pinnedNewer])
+    expect(sections.pinned).toEqual([pinnedNewer, pinnedOlder])
     expect(sections.waiting).toEqual([waiting])
     expect(sections.running).toEqual([delegating])
     expect(sections.recent).toEqual([newer, older])
