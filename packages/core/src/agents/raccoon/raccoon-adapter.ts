@@ -55,8 +55,8 @@ export const raccoon: AgentAdapter = {
   session: { preassignedId: false, folderBound: true, nativeFork: 'none' },
   // It loads its skills and MCP servers as it starts.
   startTimeoutMs: 60_000,
-  // Whether it asks before an MCP tool runs is its permission engine's to say, unverified: Antumi asks
-  // before its own terminal commands.
+  // box-agent (1.0.8) runs MCP tools without asking, even in its default mode: Antumi asks before its
+  // own terminal commands.
   mcpApproval: 'antumi',
   catalog: async () => raccoonChatCatalog(await raccoonModels()),
   detect: detectRaccoon,
