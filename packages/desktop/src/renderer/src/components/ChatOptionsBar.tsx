@@ -10,6 +10,7 @@ import { askConfirm } from '../confirm-dialog'
 import { AccountPicker } from './AccountPicker'
 import { ChatModelPicker, ChatPicker, modelMeta, type PickerOption } from './ChatPicker'
 import { ContextUsage } from './ContextUsage'
+import { BrainIcon, SpeedIcon } from './icons'
 
 export type StateItem = Extract<ChatItem, { kind: 'state' }>
 // note: which mode the agent the draft goes to is set to, shown beside the picker.
@@ -228,6 +229,7 @@ export function ChatOptionsBar({ conversation, state, compact = false, repairPer
       <span className="chat-dock-spacer" />
       {models.length > 0 && (
         <ChatModelPicker
+          lead={<BrainIcon />}
           models={models.map((each) => ({ value: each.id, label: each.label, description: each.description, suffix: modelMeta(each), efforts: each.efforts.map((one) => ({ value: one, label: effortLabel(one) })) }))}
           model={modelId}
           effort={effort}
@@ -239,6 +241,7 @@ export function ChatOptionsBar({ conversation, state, compact = false, repairPer
       )}
       {tiers && (
         <ChatPicker
+          lead={<SpeedIcon />}
           label={t('AgentProfiles.speed')}
           placeholder={t('AgentProfiles.speed')}
           value={serviceTier}

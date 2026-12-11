@@ -28,7 +28,7 @@ import { VoiceErrorNotice, VoiceInputButton, VoicePreviewBar } from './VoiceInpu
 import { messageReferences, writeMentionedText } from '../chat-mentions'
 import { defaultStartMode, effortLabel, globalPermissionModeLabel, modeDescription, modeLabel, modeOptions, modeTone, serviceTierOptions, startModes, useAgentBackend } from './ChatOptionsBar'
 import { ChatModelPicker, ChatPicker, modelMeta } from './ChatPicker'
-import { AgentIcon, CloseIcon, EnterIcon, ExternalIcon, SourceIcon } from './icons'
+import { AgentIcon, BrainIcon, CloseIcon, EnterIcon, ExternalIcon, SourceIcon, SpeedIcon } from './icons'
 import { ProjectPicker } from './ProjectPicker'
 import { DraftBranchPicker, useNonGitProjects, useProjectBranches } from './DraftBranchPicker'
 import { composerDraft, EMPTY_DRAFT, saveComposerDraft } from '../composer-drafts'
@@ -634,6 +634,7 @@ export function ConversationDraft() {
                     {catalogResult === null && !provider && <ModelsUnavailableNote agent={agent} />}
                     {catalog && (
                       <ChatModelPicker
+                        lead={<BrainIcon />}
                         models={catalog.models.map((each) => ({ value: each.id, label: each.label, description: each.description, suffix: modelMeta(each), efforts: each.efforts.map((one) => ({ value: one, label: effortLabel(one) })) }))}
                         model={modelId}
                         effort={effort}
@@ -648,6 +649,7 @@ export function ConversationDraft() {
                     )}
                     {tierOptions && (
                       <ChatPicker
+                        lead={<SpeedIcon />}
                         label={t('AgentProfiles.speed')}
                         placeholder={t('AgentProfiles.defaultSpeed')}
                         value={serviceTier ?? ''}
