@@ -1024,7 +1024,7 @@ Codex 隔离阶段的 `CODEX_HOME` 和 `CODEX_SQLITE_HOME` 都在 `<ANTUMI_HOME>
 
 状态栏右下角的终端按钮（或 Ctrl+`）打开右侧的终端面板，里面是你自己的登录 shell，可以开多个标签。新终端的工作目录跟着当前选中的内容走：任务的 worktree、会话的项目，都没有时是 home。shell 由 daemon 托管，隐藏面板或关闭窗口都不会结束它；关闭标签或在 shell 里 `exit` 才会结束。面板可以拖动调宽，也可以最大化。用鼠标在终端里选中一段文字，松开处会出现「引用到对话」，点一下就把这段作为引用放进对话的输入框：Agent 自己开的终端引用到它的会话，否则引用到当前打开的会话或任务聊天；打字、滚动或取消选中时按钮收起。
 
-**颜色**：终端像别的终端应用一样告诉程序自己能显示颜色：`TERM=xterm-256color`、`COLORTERM=truecolor`、`TERM_PROGRAM=Antumi`，你没设 `CLICOLOR` 时补上 `CLICOLOR=1`（macOS 的 `ls` 靠它上色）。Agent 跑命令和安装 CLI 的标签也一样。
+**颜色与编码**：终端像别的终端应用一样告诉程序自己能显示颜色：`TERM=xterm-256color`、`COLORTERM=truecolor`、`TERM_PROGRAM=Antumi`，你没设 `CLICOLOR` 时补上 `CLICOLOR=1`（macOS 的 `ls` 靠它上色）。macOS 和 Linux 上，环境里没有 UTF-8 区域设置（`LC_ALL`、`LC_CTYPE` 都空，`LANG` 为空、`C` 或 `POSIX`，比如从 Finder 启动的应用继承 launchd 的环境）时补上 `LANG`（macOS 为 `en_US.UTF-8`，其它为 `C.UTF-8`），否则 zsh、readline 按 ASCII 处理输入，中文会乱码；已有的设置不动。Agent 跑命令和安装 CLI 的标签也一样。
 
 **彩色提示符**（设置 → 外观，默认开）：shell 是 zsh、而你从没设置过提示符时，Antumi 的终端换成带颜色的提示符：当前目录、git 分支，上一条命令失败时 `%` 变红。做法同 VS Code 的 shell 集成：新终端的 `ZDOTDIR` 指向 `~/.antumi/shell/zsh/`，那里的 `.zshenv`、`.zprofile`、`.zshrc` 依次先读你自己的同名文件（你设了 `ZDOTDIR` 就从那里读），`.zshrc` 读完把 `ZDOTDIR` 还回去，所以 `.zlogin` 和在里面再开的 shell 都只读你的。只有提示符仍是 macOS 或 zsh 的默认值才替换；自己设过 `PROMPT`、用 oh-my-zsh 或 starship 的不受影响。不写你的任何文件，只影响 Antumi 里新开的终端。bash、fish 和 Windows 的 shell 保持原样。想要更多信息的提示符，可以装 [starship](https://starship.rs)，或在 `~/.zshrc` 里自己写一行 `PROMPT`。
 
