@@ -185,7 +185,8 @@ export const TaskLaunchOptions = z.object({
 })
 export type TaskLaunchOptions = z.infer<typeof TaskLaunchOptions>
 
-export const CHAT_OPTIONS = ['permissionMode', 'model', 'effort'] as const
+// serviceTier: Codex's speed tier, where core declares chat-service-tier.
+export const CHAT_OPTIONS = ['permissionMode', 'model', 'effort', 'serviceTier'] as const
 export const ChatOption = z.enum(CHAT_OPTIONS)
 export type ChatOption = z.infer<typeof ChatOption>
 
@@ -197,6 +198,9 @@ export const ChatTodo = z.object({
 })
 export type ChatTodo = z.infer<typeof ChatTodo>
 
+export const ChatServiceTierId = z.string().trim().min(1).max(100)
+export const ChatServiceTier = z.object({ id: ChatServiceTierId, name: z.string(), description: z.string() })
+
 export const ChatModel = z.object({
   id: z.string(),
   label: z.string(),
@@ -204,6 +208,8 @@ export const ChatModel = z.object({
   // The reasoning efforts it takes, in the agent's own words; empty when it takes none.
   efforts: z.array(z.string()),
   isDefault: z.boolean(),
+  // Codex's advertised speed tiers. An empty list means Standard is the only choice.
+  serviceTiers: z.array(ChatServiceTier).optional(),
   // What it takes at once, in tokens, where the agent tells. Older cores leave it out.
   contextWindow: z.number().int().positive().nullable().optional(),
   // What running it costs, in the agent's own words (CodeArts' `0.12x`), not a price per token.
@@ -216,6 +222,18 @@ export const ChatModel = z.object({
   unlisted: z.boolean().optional()
 })
 export type ChatModel = z.infer<typeof ChatModel>
+
+// Whether a model runs at a speed tier: one it lists, or Standard ('default') on one that lists any.
+export function offersServiceTier(model: Pick<ChatModel, 'serviceTiers'> | undefined, tier: string): boolean {
+  return Boolean(model?.serviceTiers && (tier === 'default' || model.serviceTiers.some((each) => each.id === tier)))
+}
+
+// The tier a choice keeps on switching to a model: as it was where the model offers it, Standard
+// where the model lists others, none where it lists none.
+export function keptServiceTier(model: Pick<ChatModel, 'serviceTiers'> | undefined, tier: string | undefined): string | undefined {
+  if (!tier || !model?.serviceTiers) return undefined
+  return offersServiceTier(model, tier) ? tier : 'default'
+}
 
 // A slash command the agent offers: the composer sends it as the text `/name args`, and the
 // driver passes it on in whatever form its agent takes.
@@ -455,6 +473,9 @@ export const ChatItem = z.discriminatedUnion('kind', [
     billingModel: z.string().nullable().optional(),
     models: z.array(ChatModel),
     effort: z.string().nullable(),
+    // The speed tier it runs at ('default' is Standard), where its model lists tiers; older cores
+    // leave it out.
+    serviceTier: z.string().nullable().optional(),
     context: ChatContextUse.nullable(),
     todos: z.array(ChatTodo),
     // What the agent says it is doing right now.
