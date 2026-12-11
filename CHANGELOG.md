@@ -28,6 +28,7 @@
 - macOS 上最小化、隐藏窗口或切到其他桌面后，点 Dock 图标可重新显示并聚焦主窗口（感谢 @Tong-bit-art 贡献）。
 - Markdown 文件预览里的目录、脚注和本地文件链接可以正常跳转，点「重新加载」后预览随之更新（感谢 @Neverthink-hhf 贡献）。
 - WorkBuddy 和 CodeBuddy 切换其他模型或配置团队成员、智能体时，思考强度选项不再为空（感谢 @urzeye 贡献）。
+- Windows 上只装了 Codex 桌面版时，新对话的模型选择不再报「无法启动：command-not-found」。
 
 ## 0.23.1 — 2026-12-10
 
