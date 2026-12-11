@@ -15611,6 +15611,8 @@ export const MESSAGES = {
   "CloseConfirm.minimizeToTray": {"zh": "最小化到托盘", "en": "Minimize to tray"},
   "SettingsPage.general": {"zh": "通用", "en": "General"},
   "SettingsPage.generalDescription": {"zh": "管理界面语言和 Antumi 的常用偏好。", "en": "Manage the interface language and everyday Antumi preferences."},
+  "SettingsPage.pauseBackgroundAnimations": {"zh": "后台暂停循环动画", "en": "Pause background animations"},
+  "SettingsPage.pauseBackgroundAnimationsDescription": {"zh": "在窗口失去焦点或隐藏时暂停循环动画，减少资源占用。", "en": "Pause looping animations when the window loses focus or is hidden to save resources."},
   "WindowTray.title": {"zh": "窗口与托盘", "en": "Window & tray"},
   "WindowTray.closeActionLabel": {"zh": "点击关闭按钮时", "en": "When closing the window"},
   "WindowTray.closeActionDescription": {"zh": "最小化到系统托盘会保持通知和内置浏览器运行，可从托盘图标重新打开；直接退出仅关闭桌面窗口，后台运行的 Agent 不受影响。", "en": "Minimizing to the system tray keeps notifications and the built-in browser running and lets you reopen from the tray icon. Quitting closes only the desktop window; Agents running in the background are not affected."},
