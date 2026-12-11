@@ -114,4 +114,21 @@ describe('RaccoonBridge', () => {
       { jsonrpc: '2.0', id: 'raccoon-prompt-1', result: { stopReason: 'end_turn' } }
     ])
   })
+
+  it('ties a permission request to the call it holds up', () => {
+    const { subject, toClient } = opened()
+    subject.fromClient({ jsonrpc: '2.0', id: 'raccoon-prompt-1', method: 'session/prompt', params: { sessionId: 's1', prompt: [] } })
+    subject.fromAgent(update({ sessionUpdate: 'tool_call', toolCallId: 'call_1', title: 'read_file', kind: 'execute' }))
+    subject.fromAgent(update({ sessionUpdate: 'tool_call_update', toolCallId: 'call_1', status: 'completed' }))
+    subject.fromAgent(update({ sessionUpdate: 'tool_call', toolCallId: 'call_2', title: "write_file(path='/home/me/out.txt')", kind: 'execute' }))
+    // As box-agent 1.0.8 asks before writing outside the session's workspace.
+    const options = [{ optionId: 'approve', name: '仅本次允许', kind: 'allow_once' }, { optionId: 'approve_session', name: '始终允许此目录', kind: 'allow_always' }, { optionId: 'reject', name: '拒绝', kind: 'reject_once' }]
+    const asked = { jsonrpc: '2.0', id: 0, method: 'session/request_permission', params: { sessionId: 's1', toolCall: { toolCallId: 'perm-filesystem-user_home', rawInput: { type: 'permission_request', scope: 'filesystem', requested_scope: 'user_home', path: '/home/me/out.txt', reason: 'Path is outside session_workspace' } }, options } }
+    subject.fromAgent(asked)
+    expect(toClient.at(-1)).toEqual({ jsonrpc: '2.0', id: 0, method: 'session/request_permission', params: { sessionId: 's1', toolCall: { toolCallId: 'call_2' }, options } })
+    // With no call under way it goes on as it came.
+    subject.fromAgent(update({ sessionUpdate: 'tool_call_update', toolCallId: 'call_2', status: 'failed' }))
+    subject.fromAgent({ ...asked, id: 1 })
+    expect(toClient.at(-1)).toEqual({ ...asked, id: 1 })
+  })
 })

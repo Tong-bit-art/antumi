@@ -10,14 +10,18 @@ import { chooseOption, configOptions, type RaccoonChoice, type RaccoonModel, ses
 //   replays nothing) and only then saying it took the value;
 // - leaves out what box-agent sends its own app: action_hint blocks at the end of a reply (its
 //   buttons to the app's settings) and updates of tool calls that never started, which carry its
-//   bookkeeping (llm-output-*, agent-activity-*, turn-usage-*, progress) rather than a tool.
+//   bookkeeping (llm-output-*, agent-activity-*, turn-usage-*, progress) rather than a tool;
+// - ties its permission requests to the call they hold up: box-agent names one only by its scope
+//   (perm-filesystem-user_home), which Antumi would show as a stray request with nothing to say what
+//   it is for, and the call it guards is the one it started last and has not finished.
 
 type Id = string | number
 const Frame = z.looseObject({ id: z.union([z.string(), z.number()]).optional(), method: z.string().optional(), params: z.unknown().optional(), result: z.unknown().optional(), error: z.unknown().optional() })
 const Opening = z.looseObject({ sessionId: z.string().optional(), cwd: z.string(), _meta: z.record(z.string(), z.unknown()).optional(), additionalDirectories: z.array(z.string()).optional() })
 const SetOption = z.looseObject({ sessionId: z.string(), configId: z.string(), value: z.string() })
 const SessionParams = z.looseObject({ sessionId: z.string() })
-const Update = z.looseObject({ sessionId: z.string(), update: z.looseObject({ sessionUpdate: z.string(), toolCallId: z.string().optional(), content: z.looseObject({ type: z.string(), text: z.string().optional() }).optional() }) })
+const Update = z.looseObject({ sessionId: z.string(), update: z.looseObject({ sessionUpdate: z.string(), toolCallId: z.string().optional(), status: z.string().nullish(), content: z.looseObject({ type: z.string(), text: z.string().optional() }).optional() }) })
+const PermissionRequest = z.looseObject({ sessionId: z.string(), toolCall: z.looseObject({ toolCallId: z.string(), rawInput: z.looseObject({ type: z.literal('permission_request') }) }) })
 
 const OPENING = new Set(['session/new', 'session/load', 'session/resume'])
 const HINT = '```action_hint'
@@ -74,7 +78,8 @@ export class ActionHintFilter {
   }
 }
 
-type Session = { cwd: string; choice: RaccoonChoice; extraDirs: readonly string[]; started: Set<string>; hints: ActionHintFilter }
+// running: calls started and not yet finished, in the order they started.
+type Session = { cwd: string; choice: RaccoonChoice; extraDirs: readonly string[]; started: Set<string>; running: string[]; hints: ActionHintFilter }
 
 export class RaccoonBridge {
   private readonly sessions = new Map<string, Session>()
@@ -111,7 +116,7 @@ export class RaccoonBridge {
       const extraDirs = params.additionalDirectories ?? []
       this.opening.set(key, { ...(params.sessionId ? { sessionId: params.sessionId } : {}), cwd: params.cwd, choice, extraDirs })
       // A loaded session's history comes before the answer, and is filtered as the rest.
-      if (params.sessionId && !known) this.sessions.set(params.sessionId, { cwd: params.cwd, choice, extraDirs, started: new Set(), hints: new ActionHintFilter() })
+      if (params.sessionId && !known) this.sessions.set(params.sessionId, { cwd: params.cwd, choice, extraDirs, started: new Set(), running: [], hints: new ActionHintFilter() })
       // Its MCP servers come from the file the bridge wrote; it ignores those named here.
       this.toAgent({ ...parsed, params: { ...params, mcpServers: [], _meta: { ...params._meta, ...this.meta(choice, extraDirs) } } })
       return
@@ -162,7 +167,7 @@ export class RaccoonBridge {
         // A new session is named in the answer; a loaded or resumed one goes on under its id.
         const sessionId = result?.sessionId ?? opening.sessionId
         if (parsed.error === undefined && result) {
-          if (sessionId) this.sessions.set(sessionId, { started: new Set(), hints: new ActionHintFilter(), ...this.sessions.get(sessionId), cwd: opening.cwd, choice: opening.choice, extraDirs: opening.extraDirs })
+          if (sessionId) this.sessions.set(sessionId, { started: new Set(), running: [], hints: new ActionHintFilter(), ...this.sessions.get(sessionId), cwd: opening.cwd, choice: opening.choice, extraDirs: opening.extraDirs })
           this.toClient({ ...parsed, result: { ...result, configOptions: configOptions(opening.choice, this.models) } })
           return
         }
@@ -174,17 +179,31 @@ export class RaccoonBridge {
         const rest = session?.hints.flush()
         if (rest) this.toClient({ jsonrpc: '2.0', method: 'session/update', params: { sessionId: prompted, update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: rest } } } })
         session?.started.clear()
+        if (session) session.running = []
       }
       this.toClient(frame)
       return
+    }
+    if (parsed.method === 'session/request_permission') {
+      const request = PermissionRequest.safeParse(parsed.params).data
+      const held = request ? this.sessions.get(request.sessionId)?.running.at(-1) : undefined
+      if (request && held) {
+        // Only the call's id: the rest would overwrite what the call's card shows.
+        this.toClient({ ...parsed, params: { ...request, toolCall: { toolCallId: held } } })
+        return
+      }
     }
     if (parsed.method === 'session/update') {
       const update = Update.safeParse(parsed.params).data
       const session = update ? this.sessions.get(update.sessionId) : undefined
       if (update && session) {
-        const { sessionUpdate, toolCallId } = update.update
-        if (sessionUpdate === 'tool_call' && toolCallId) session.started.add(toolCallId)
+        const { sessionUpdate, toolCallId, status } = update.update
+        if (sessionUpdate === 'tool_call' && toolCallId) {
+          session.started.add(toolCallId)
+          if (status !== 'completed' && status !== 'failed') session.running.push(toolCallId)
+        }
         if (sessionUpdate === 'tool_call_update' && toolCallId && !session.started.has(toolCallId)) return
+        if (toolCallId && (status === 'completed' || status === 'failed')) session.running = session.running.filter((id) => id !== toolCallId)
         const content = update.update.content
         if (sessionUpdate === 'agent_message_chunk' && content?.type === 'text' && content.text !== undefined) {
           const text = session.hints.push(content.text)
