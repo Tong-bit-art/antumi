@@ -777,6 +777,8 @@ Qoder（国际版 `qoder`）与 Qoder CN（国内版 `qodercn`）注册为两个
 
 Kiro CLI（`kiro`）使用官方 `kiro-cli acp --agent-engine=v3` 和通用 ACP driver（要求 3.0.0+）。Kiro v3 的工作流 `mode` 与工具审批 `autopilot`（`off` = Supervised / `on` = Autopilot）互相独立，dialect 通过 `permissionConfigId: 'autopilot'` 映射审批开关，屏蔽同类的工作流 `mode`，新会话默认切换为 `off`（监督确认），只读阶段锁定 `off` 并由 `AcpDriver` 自动拒绝文件写入请求；ACP v3 不接受 `--trust-all-tools`，因此不声明 `bypass`。会话恢复通过 `loadMeta` 附带 `_meta.kiro.requireExisting: true`，避免缺失会话时被静默创建空会话；`additionalDirectories` 在 `initialize` 未声明能力位时仍随开会话传入；模型目录在临时 `KIRO_HOME` 下探测，不污染 `~/.kiro/sessions`，模型倍率从 `_meta.kiro.rateMultiplier` 读取；历史会话从 `$KIRO_HOME/sessions/*/*/messages.jsonl` 与 `session.json` 导入并支持原生 `session/load` 恢复。见 [Kiro CLI](KIRO.md)。
 
+豆包 CLI（`doubao`，npm 包 `@bytedance/doubao-cli`）使用官方 `doubao acp serve` 和通用 ACP driver。工具审批是独立于会话模式的 `_permissions` 配置项（始终询问、有风险时询问、全部放行，对应 ask、auto、bypass），它的计划模式要另行回复才执行，没有接入；模型和思考强度是会话配置项，切换模型的应答带上新模型的强度。它只发布 Windows x64、macOS arm64 和 Linux x64 的原生程序，所以只在这些平台提供安装。
+
 ### 项目 Star
 
 设置 → 支持与反馈集中提供项目地址、GitHub Star 和 GitHub Issues 反馈入口，交流尚未开放时显示文字占位；关于页保留版本、更新、连接状态、Git 与快捷键。支持页可查询并为 `flyhero/antumi` 点 Star。desktop 仅调用 `support.starStatus` / `support.star`，通过 `project-star` 能力判断 core 是否支持；旧 core 只提供 GitHub 网页入口。状态不写入本机偏好，进入支持页或返回窗口时自动检查，以 GitHub 的响应为准，不提供手动检测按钮。
