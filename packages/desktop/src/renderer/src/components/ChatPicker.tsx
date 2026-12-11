@@ -190,7 +190,7 @@ export function PickerItem({ option, checked, onSelect, onAction, checkAtStart =
 }
 
 // One setting: its options listed with what each means, the current one checked.
-export function ChatPicker({ id, label, value, placeholder, options, onChange, disabled = false, title, tone, align = 'start', placement, size, iconOnly = false, search, checkAtStart = false, footer }: {
+export function ChatPicker({ id, label, value, placeholder, options, onChange, disabled = false, title, tone, align = 'start', placement, size, iconOnly = false, buttonIcon, search, checkAtStart = false, footer }: {
   id?: string
   label: string
   value: string | null
@@ -206,6 +206,7 @@ export function ChatPicker({ id, label, value, placeholder, options, onChange, d
   size?: PickerSize
   // Only the picked option's icon on the button; every option then needs one.
   iconOnly?: boolean
+  buttonIcon?: ReactNode
   search?: { label: string; empty: string }
   // Marks the chosen option in a lead slot instead of at the row's end, for options that also
   // carry a mark of their own there, as the runtime location's add row does.
@@ -215,7 +216,8 @@ export function ChatPicker({ id, label, value, placeholder, options, onChange, d
 }) {
   const picked = options.find((option) => option.value === value)
   const current = picked?.label ?? placeholder
-  const shown = iconOnly ? picked?.icon : picked?.icon ? <><span className="chat-picker-icon" aria-hidden="true">{picked.icon}</span>{current}</> : current
+  const icon = buttonIcon ?? picked?.icon
+  const shown = iconOnly ? picked?.icon : buttonIcon ? <span className="chat-picker-button-icon-value"><span aria-hidden="true">{buttonIcon}</span><span>{current}</span></span> : icon ? <><span className="chat-picker-icon" aria-hidden="true">{icon}</span>{current}</> : current
   return (
     <PickerShell id={id} label={label} spoken={`${label}：${current}`} tone={tone} disabled={disabled} title={title} align={align} placement={placement} size={size} iconOnly={iconOnly} value={shown}>
       {(close) => (

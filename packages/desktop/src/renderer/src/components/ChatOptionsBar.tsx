@@ -10,6 +10,7 @@ import { askConfirm } from '../confirm-dialog'
 import { AccountPicker } from './AccountPicker'
 import { ChatModelPicker, ChatPicker, modelMeta, type PickerOption } from './ChatPicker'
 import { ContextUsage } from './ContextUsage'
+import { ShieldCheckIcon } from './icons'
 
 export type StateItem = Extract<ChatItem, { kind: 'state' }>
 // note: which mode the agent the draft goes to is set to, shown beside the picker.
@@ -184,6 +185,7 @@ export function ChatOptionsBar({ conversation, state, compact = false, repairPer
       {(repairPermission || modes.length > 0) && (
         <ChatPicker
           {...permission}
+          buttonIcon={<ShieldCheckIcon />}
           label={permissionLabel}
           placeholder={permissionLabel}
           tone={modeTone(permission.value)}

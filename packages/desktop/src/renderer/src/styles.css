@@ -9271,6 +9271,9 @@ div.inspector-empty > p { margin: 0 0 8px; }
 .chat-picker[aria-expanded='true'] { background: var(--surface-muted); color: var(--text); }
 .chat-picker:disabled { cursor: default; opacity: 0.6; }
 .chat-picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-picker-button-icon-value { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; vertical-align: middle; }
+.chat-picker-button-icon-value > span:first-child { display: flex; flex-shrink: 0; }
+.chat-picker-button-icon-value > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 /* An option's mark: an agent's logo before its name, in full colour while the label is tinted. */
 .chat-picker-icon { display: inline-grid; place-items: center; flex-shrink: 0; vertical-align: -2px; margin-right: 5px; }
 .chat-picker-icon .agent-mark, .chat-picker-icon .agent-avatar { width: 13px; height: 13px; }
