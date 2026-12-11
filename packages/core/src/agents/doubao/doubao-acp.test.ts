@@ -69,7 +69,15 @@ describe('Doubao CLI', () => {
     for (const frame of driver.due()) driver.apply({ dir: 'out', at: 1, frame })
     driver.apply({ dir: 'in', at: 2, frame: { id: 'doubao-init', result: { protocolVersion: 1 } } })
     for (const frame of driver.due()) driver.apply({ dir: 'out', at: 1, frame })
-    driver.apply({ dir: 'in', at: 2, frame: { id: 'doubao-session', error: { code: -32000, message: 'Authentication required', data: 'Run doubao login in a terminal and reconnect.' } } })
-    expect(driver.failure()).toBeTruthy()
+    // As its ACP router answers any request while signed out.
+    driver.apply({ dir: 'in', at: 2, frame: { id: 'doubao-session', error: { code: -32000, message: 'Authentication required: Run doubao login in a terminal and reconnect.' } } })
+    expect(driver.failure()).toBe('豆包 未登录，请先在终端运行 doubao login 后重试')
+  })
+
+  it('says to sign in when it exits before its handshake for want of an account', () => {
+    const driver = doubao.createDriver('stage', { cwd: '/work', extraDirs: [], resume: null })
+    // What 2.40.2 prints signed out on macOS, then exits 1 without answering initialize.
+    expect(driver.explainFailure?.('auth_unavailable: 设备注册失败：stage=3 error=11 net=0 http=0请运行 `doubao login` 后重试。\n')).toBe('豆包 未登录，请先在终端运行 doubao login 后重试')
+    expect(driver.explainFailure?.('panic: something else')).toBeNull()
   })
 })

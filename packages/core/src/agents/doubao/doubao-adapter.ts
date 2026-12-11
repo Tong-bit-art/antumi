@@ -7,12 +7,14 @@ import { AcpDriver } from '../acp/acp-driver'
 // Doubao CLI (@bytedance/doubao-cli) speaks ACP on `doubao acp serve`. Tool approval is its
 // _permissions config option, apart from its session modes; the model and its reasoning effort are
 // config options, and a model switch answers with the new model's efforts. It loads sessions but
-// does not resume them.
+// does not resume them. Signed out it answers auth_required, or, when it cannot register the device,
+// exits before its handshake with an auth_unavailable line.
 export const doubaoDialect: AcpDialect = {
   name: '豆包',
   idPrefix: 'doubao',
   permissionConfigId: '_permissions',
   modes: { ask: 'ask_always', auto: 'ask_risky', bypass: 'always_allow' },
+  signIn: { hint: '在终端运行 doubao login ', signedOut: /^auth_unavailable:/m },
   startNote: ({ extraDirs }) => extraDirs.length ? `此会话还包含以下项目，请按绝对路径访问：\n${extraDirs.join('\n')}` : null
 }
 
