@@ -255,8 +255,10 @@ describe('ConversationService', () => {
     service.setUserMcpProvider(mcp)
     service.setAccounts({ launch: account, activeOf: () => 'default', exists: () => true })
     const command = vi.spyOn(codex, 'command')
+    const driver = vi.spyOn(codex, 'createDriver')
     const probe = vi.spyOn(chatCatalog, 'probeChatCommands').mockResolvedValue([])
     expect(await service.chatCommands('codex', [root, extra], { profile, account: 'default' })).toEqual([])
+    expect(driver).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ skills: { dir: path.join(root, 'skills') } }))
     expect(skills).toHaveBeenCalledWith('codex', [])
     expect(mcp).toHaveBeenCalledWith('codex', true, [])
     expect(account).toHaveBeenCalledWith('codex', 'default')
@@ -264,6 +266,16 @@ describe('ConversationService', () => {
     expect(probe.mock.calls[0]?.[2]).toBe(realpathSync(root))
     expect(service.list()).toEqual([])
     expect(daemon.spawns).toEqual([])
+  })
+
+  it('gives a Codex conversation the skills its agent selected, as a skills root', async () => {
+    const profile = AgentProfile.parse({ id: randomUUID(), name: 'Writer', agent: 'codex', capability: 'develop', skills: [{ repo: 'notes-repo', skill: 'notes' }], mcpServers: [], archivedAt: null, createdAt: 1, updatedAt: 1 })
+    const bundle = path.join(root, 'bundle')
+    const skills = vi.fn(async () => ({ dir: bundle }))
+    service.setSkillsProvider(skills)
+    const chat = await codexOpens(service.create('codex', [], undefined, { profile }))
+    expect(skills).toHaveBeenCalledWith('codex', [{ repo: 'notes-repo', skill: 'notes' }])
+    expect(daemon.written(chat.sessionId!)).toContainEqual({ id: 'antumi-skill-roots', method: 'skills/extraRoots/set', params: { extraRoots: [path.join(bundle, '.agents', 'skills')] } })
   })
 
   it('reads an environment’s commands once for a while, and none from an agent that would open a session to list them', async () => {
