@@ -33,6 +33,13 @@ describe('Doubao CLI', () => {
     expect(doubao.installation?.('linux')?.command ?? null).toBe(doubaoSupported('linux') ? 'npm install -g @bytedance/doubao-cli' : null)
   })
 
+  it('opens its session without Antumi\'s MCP server', () => {
+    const driver = doubao.createDriver('stage', { cwd: '/work', extraDirs: [], resume: null, mcp: { command: '/antumi/node', args: ['/antumi/mcp.mjs'], env: {} } })
+    driver.apply({ dir: 'out', at: 1, frame: driver.due()[0] })
+    driver.apply({ dir: 'in', at: 2, frame: { id: 'doubao-init', result: { protocolVersion: 1, agentCapabilities: { loadSession: true } } } })
+    expect(driver.due()).toMatchObject([{ method: 'session/new', params: { mcpServers: [] } }])
+  })
+
   it('reads its permissions option as the modes and switches them through it', () => {
     const { driver, sendDue } = open()
     // Already in Always ask: nothing to set before the first prompt.

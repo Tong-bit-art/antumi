@@ -15,6 +15,9 @@ export const doubaoDialect: AcpDialect = {
   permissionConfigId: '_permissions',
   modes: { ask: 'ask_always', auto: 'ask_risky', bypass: 'always_allow' },
   signIn: { hint: '在终端运行 doubao login ', signedOut: /^auth_unavailable:/m },
+  // Given MCP servers in session/new, a Windows user's session failed to open ("MCP server startup
+  // failed", cause unknown), so it gets none until that is seen working: its own tools still run.
+  ownMcpOnCommand: true,
   startNote: ({ extraDirs }) => extraDirs.length ? `此会话还包含以下项目，请按绝对路径访问：\n${extraDirs.join('\n')}` : null
 }
 

@@ -17,7 +17,7 @@ export const doubao: AgentDescriptor = {
   defaultStartMode: 'ask',
   discussionMode: 'ask',
   readOnlyMode: 'ask',
-  capabilities: { readOnly: false, unattended: false, bypass: true, autoMode: true, pathMentions: false, optionsWhileBusy: false, skills: false, userMcp: true, modelProviders: [], accounts: false },
+  capabilities: { readOnly: false, unattended: false, bypass: true, autoMode: true, pathMentions: false, optionsWhileBusy: false, skills: false, userMcp: false, modelProviders: [], accounts: false },
   environment: {
     role: '通过 doubao acp serve 运行本机的豆包 CLI。',
     install,
