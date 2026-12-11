@@ -105,6 +105,15 @@ describe('environment check', () => {
     expect(authentication).not.toHaveBeenCalled()
   })
 
+  it('reports an agent whose detector throws as unknown and still checks the others', async () => {
+    vi.spyOn(codebuddy, 'detect').mockRejectedValue(new Error('command-needs-shell'))
+    writeTestNodeCommand(bin, 'claude', "console.log('2.1.263 (Claude Code)')")
+    const service = new EnvironmentService({ pathEnv: bin, platform: process.platform, applicationDirs: [], signedIn: {} })
+    const { checks } = await service.check()
+    expect(checks.find((check) => check.tool === 'codebuddy')).toEqual({ tool: 'codebuddy', status: 'unknown', version: null, path: null, signedIn: null, problem: 'probe-failed' })
+    expect(checks.find((check) => check.tool === 'claude')).toMatchObject({ status: 'ok', version: '2.1.263' })
+  }, 15_000)
+
   it('upgrades a signed-out custom detector when an active stored key account is signed in', async () => {
     writeTestNodeCommand(bin, 'codebuddy', "console.log('2.185.0')")
     const kept = new Map<string, CredentialRecord>()
