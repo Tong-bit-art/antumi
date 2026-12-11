@@ -3999,6 +3999,33 @@ describe('ConversationService', () => {
     } finally { catalog.mockRestore() }
   })
 
+  it('keeps a speed tier a Codex model lists, for the conversation’s next start', async () => {
+    const tiers = [{ id: 'priority', name: 'Fast', description: '' }]
+    const sol = { id: 'gpt-6.2-sol', label: 'Sol', description: null, efforts: ['low'], isDefault: true, serviceTiers: tiers }
+    const mini = { id: 'gpt-mini', label: 'Mini', description: null, efforts: [], isDefault: false, serviceTiers: [] }
+    const old = { id: 'gpt-old', label: 'Old', description: null, efforts: [], isDefault: false }
+    codex.catalog = vi.fn().mockResolvedValue({ models: [sol, mini, old] })
+    try {
+      const created = await service.create('codex', [], undefined, { serviceTier: 'priority', deferStart: true })
+      expect(service.get(created.id).chatOptions).toMatchObject({ serviceTier: 'priority' })
+      await expect(service.create('codex', [], undefined, { serviceTier: 'ultra', deferStart: true })).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+      await expect(service.create('claude', [], undefined, { serviceTier: 'priority', deferStart: true })).rejects.toMatchObject({ reason: 'invalid-params' })
+
+      await service.setOption(created.id, 'serviceTier', 'default')
+      expect(service.get(created.id).chatOptions).toMatchObject({ serviceTier: 'default' })
+      await expect(service.setOption(created.id, 'serviceTier', 'ultra')).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+      await service.setOption(created.id, 'serviceTier', 'priority')
+      // A model with only Standard keeps that; one with no tiers keeps none, which would not start.
+      await service.setOption(created.id, 'model', 'gpt-mini')
+      expect(service.get(created.id).chatOptions).toMatchObject({ model: 'gpt-mini', serviceTier: 'default' })
+      await service.setOption(created.id, 'model', 'gpt-old')
+      expect(service.get(created.id).chatOptions).not.toHaveProperty('serviceTier')
+
+      const plain = await service.create('claude', [], undefined, { deferStart: true })
+      await expect(service.setOption(plain.id, 'serviceTier', 'priority')).rejects.toMatchObject({ reason: 'invalid-params' })
+    } finally { delete codex.catalog }
+  })
+
   it('lists Codex models again for another active account', async () => {
     const listed = (id: string) => ({ models: [{ id, label: id, description: null, efforts: [], isDefault: true, serviceTiers: [] }] })
     let active = 'default'

@@ -1079,7 +1079,7 @@ export function createRpcHandlers(
       return { owns: await conversationOwnsProcess((params) => sessions.request('processUnder', params), id, pid, stageId) }
     },
     'conversations.helper': ({ id }) => conversations.helper(id),
-    'conversations.create': async ({ agent, projectPaths, worktree, branch, allowBypass, permissionMode, model, effort, deferStart, deferWorkspace, helperOf, modelProvider, profileId, account, codingRulesDisabled, codingRuleIds }, connection) => {
+    'conversations.create': async ({ agent, projectPaths, worktree, branch, allowBypass, permissionMode, model, effort, serviceTier, deferStart, deferWorkspace, helperOf, modelProvider, profileId, account, codingRulesDisabled, codingRuleIds }, connection) => {
       if (connection.mobile && (helperOf || profileId)) throw new Rejection('mobile-project-not-recent', 'pick a recent project')
       if (connection.mobile) {
         const recent = projects.recent()
@@ -1097,7 +1097,7 @@ export function createRpcHandlers(
         model: model ?? profile?.model ?? undefined, effort: effort ?? (model && model !== profile?.model ? undefined : profile?.effort ?? undefined), worktree, branch, deferStart, deferWorkspace, helperOf,
         codingRulesDisabled: codingRulesDisabled ? true : undefined,
         codingRuleIds: codingRuleIds ?? undefined,
-        modelProvider: profile?.modelProvider ?? modelProvider, profile, ...(account ? { account } : {}) })
+        modelProvider: profile?.modelProvider ?? modelProvider, profile, ...(account ? { account } : {}), ...(serviceTier ? { serviceTier } : {}) })
     },
     'conversations.chatCatalog': ({ agent, modelProvider, refresh }, connection) => conversations.chatCatalog(agent, modelProvider, !connection.mobile && refresh),
     'conversations.chatCatalogProblem': ({ agent }) => conversations.chatCatalogProblem(agent),

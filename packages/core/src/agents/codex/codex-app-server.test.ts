@@ -425,6 +425,44 @@ describe('CodexAppServer commands', () => {
     expect(handshake(new CodexAppServer('stage-1', OPTIONS)).open).not.toHaveProperty('params.serviceTier')
   })
 
+  it('switches the speed tier between turns to one the model lists, and shows what Codex reports', () => {
+    const tiers = [{ id: 'priority', name: 'Fast', description: '2x speed' }]
+    const driver = new CodexAppServer('stage-1', OPTIONS)
+    handshake(driver, 'thread-1', { model: 'gpt-6.2-sol' })
+    driver.apply({ dir: 'in', at, frame: { id: 'antumi-models', result: { data: [{ id: 'gpt-6.2-sol', serviceTiers: tiers }, { id: 'gpt-mini', serviceTiers: [] }, { id: 'gpt-old' }] } } })
+    const shown = () => driver.items.list().findLast((item) => item.kind === 'state')
+    expect(shown()).toMatchObject({ serviceTier: 'default' })
+    expect(driver.send('first').wire).not.toHaveProperty('params.serviceTier')
+    driver.apply({ dir: 'in', at, frame: { method: 'turn/completed', params: { threadId: 'thread-1', turn: { id: 'turn-1', status: 'completed', items: [] } } } })
+
+    // Codex takes any tier a turn names, so the model's list decides.
+    expect(() => driver.setOption('serviceTier', 'ultra')).toThrow(expect.objectContaining({ reason: 'chat-option-invalid' }))
+    expect(driver.setOption('serviceTier', 'priority')).toEqual([])
+    driver.apply({ dir: 'option', at, option: 'serviceTier', value: 'priority' })
+    expect(shown()).toMatchObject({ serviceTier: 'priority' })
+    expect(driver.send('second').wire).toMatchObject({ params: { serviceTier: 'priority' } })
+    const settings = { method: 'thread/settings/updated', params: { threadId: 'thread-1', threadSettings: { model: 'gpt-6.2-sol', serviceTier: 'priority' } } }
+    expect(driver.logged(settings)).toMatchObject({ params: { threadSettings: { serviceTier: 'priority' } } })
+    driver.apply({ dir: 'in', at, frame: { method: 'turn/completed', params: { threadId: 'thread-1', turn: { id: 'turn-2', status: 'completed', items: [] } } } })
+
+    // A model with only Standard takes the thread back to it; one with no tiers shows none.
+    driver.apply({ dir: 'option', at, option: 'model', value: 'gpt-mini' })
+    expect(shown()).toMatchObject({ model: 'gpt-mini', serviceTier: 'default' })
+    expect(driver.send('third').wire).toMatchObject({ params: { model: 'gpt-mini', serviceTier: 'default' } })
+    driver.apply({ dir: 'in', at, frame: { method: 'turn/completed', params: { threadId: 'thread-1', turn: { id: 'turn-3', status: 'completed', items: [] } } } })
+    driver.apply({ dir: 'option', at, option: 'model', value: 'gpt-old' })
+    expect(shown()).toMatchObject({ model: 'gpt-old', serviceTier: null })
+    expect(() => driver.setOption('serviceTier', 'default')).toThrow(expect.objectContaining({ reason: 'chat-option-invalid' }))
+  })
+
+  it('shows the tier a resumed thread reports', () => {
+    const driver = new CodexAppServer('stage-1', { ...OPTIONS, resume: 'saved' })
+    handshake(driver, 'thread-1', { model: 'gpt-6.2-sol' })
+    driver.apply({ dir: 'in', at, frame: { id: 'antumi-models', result: { data: [{ id: 'gpt-6.2-sol', serviceTiers: [{ id: 'priority', name: 'Fast', description: '' }] }] } } })
+    driver.apply({ dir: 'in', at, frame: { method: 'thread/settings/updated', params: { threadId: 'thread-1', threadSettings: { serviceTier: 'priority' } } } })
+    expect(driver.items.list().findLast((item) => item.kind === 'state')).toMatchObject({ serviceTier: 'priority' })
+  })
+
   // A thread in plan mode whose first turn ended with a plan.
   const planned = (options = OPTIONS) => {
     const driver = new CodexAppServer('stage-1', options)

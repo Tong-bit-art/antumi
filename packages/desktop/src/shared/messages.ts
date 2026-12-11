@@ -3630,6 +3630,7 @@ export const MESSAGES = {
     "zh": "沿用本次团队配置",
     "en": "Use this team's configuration"
   },
+  "ChatOptionsBar.changeSpeedAfterThisTurn": {"zh": "回合结束后才能换速度档", "en": "Change the speed after this turn ends"},
   "ChatOptionsBar.changeModelAndReasoningEffortAfterThisTurn": {
     "zh": "回合结束后才能换模型和推理强度",
     "en": "Change model and reasoning effort after this turn ends"
