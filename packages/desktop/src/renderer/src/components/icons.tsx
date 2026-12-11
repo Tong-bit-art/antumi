@@ -7,6 +7,7 @@ import codebuddyMark from '../assets/codebuddy.svg'
 import workbuddyMark from '../assets/workbuddy.svg'
 import codeartsMark from '../assets/codearts.svg'
 import doubaoMark from '../assets/doubao.png'
+import raccoonMark from '../assets/raccoon.png'
 
 // Line icons on a 20px grid; they take the button's text color.
 const stroked = {
@@ -336,7 +337,16 @@ function DoubaoMark() {
   )
 }
 
-const AGENT_MARKS = { claude: ClaudeMark, codex: CodexMark, cursor: CursorMark, opencode: OpenCodeMark, pi: PiMark, dsh: DeepSeekMark, antigravity: AntigravityMark, zcode: ZCodeMark, kimi: KimiMark, gemini: GeminiMark, codebuddy: CodeBuddyMark, codearts: CodeArtsMark, trae: TraeMark, omp: OmpMark, hermes: HermesMark, workbuddy: WorkBuddyMark, mcode: MiniMaxMark, qoder: QoderMark, qodercn: QoderMark, kiro: KiroMark, doubao: DoubaoMark } satisfies Record<AgentKind, () => ReactElement>
+// SenseTime Raccoon's app icon (xiaohuanxiong.com), downscaled to 64px, as Doubao's is.
+function RaccoonMark() {
+  return (
+    <svg className="agent-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <image href={raccoonMark} width="24" height="24" />
+    </svg>
+  )
+}
+
+const AGENT_MARKS = { claude: ClaudeMark, codex: CodexMark, cursor: CursorMark, opencode: OpenCodeMark, pi: PiMark, dsh: DeepSeekMark, antigravity: AntigravityMark, zcode: ZCodeMark, kimi: KimiMark, gemini: GeminiMark, codebuddy: CodeBuddyMark, codearts: CodeArtsMark, trae: TraeMark, omp: OmpMark, hermes: HermesMark, workbuddy: WorkBuddyMark, mcode: MiniMaxMark, qoder: QoderMark, qodercn: QoderMark, kiro: KiroMark, doubao: DoubaoMark, raccoon: RaccoonMark } satisfies Record<AgentKind, () => ReactElement>
 
 export function AgentIcon({ agent }: { agent: AgentKind | null }) {
   if (agent === null) return <NoAgentMark />

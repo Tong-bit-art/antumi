@@ -779,6 +779,8 @@ Kiro CLI（`kiro`）使用官方 `kiro-cli acp --agent-engine=v3` 和通用 ACP 
 
 豆包 CLI（`doubao`，npm 包 `@bytedance/doubao-cli`）使用官方 `doubao acp serve` 和通用 ACP driver。工具审批是独立于会话模式的 `_permissions` 配置项（始终询问、有风险时询问、全部放行，对应 ask、auto、bypass），它的计划模式要另行回复才执行，没有接入；模型和思考强度是会话配置项，切换模型的应答带上新模型的强度。它只发布 Windows x64、macOS arm64 和 Linux x64 的原生程序，所以只在这些平台提供安装。
 
+商汤小浣熊（`raccoon`）运行桌面版自带的 box-agent（macOS 的 `商汤小浣熊.app`、Windows 安装目录下的 `resources/box-agent-runtime`，或 PATH 上的 `box-agent-acp`），经一个桥（`raccoon-bridge-main.ts`，打包为 `raccoon-bridge.mjs`）：box-agent 只在打开会话时从 `_meta` 读模型（绑定到 Antumi 写的模型档案，思考档位才生效）、思考档位和权限模式，也不发会话配置，所以桥给每次打开加上 `_meta`、按模型目录补上配置项，`session/set_config_option` 由桥以新的 `_meta` 恢复会话（`session/resume` 不重放历史）后再应答；它还去掉回复末尾给自家应用的 `action_hint` 块和没有开始过的工具调用的更新（用量、输出快照等记账）。它的家目录（`BOX_AGENT_HOME`）是 Antumi 自己的 `~/.antumi/raccoon`，各会话共用以便恢复彼此的会话；登录从桌面版的 `~/.office-raccoon/agent/config/auth.json` 复制，去掉 refresh token，免得 box-agent 刷新时用掉桌面版的；MCP 只从配置文件读，所以每个进程写一份自己的。
+
 ### 项目 Star
 
 设置 → 支持与反馈集中提供项目地址、GitHub Star 和 GitHub Issues 反馈入口，交流尚未开放时显示文字占位；关于页保留版本、更新、连接状态、Git 与快捷键。支持页可查询并为 `flyhero/antumi` 点 Star。desktop 仅调用 `support.starStatus` / `support.star`，通过 `project-star` 能力判断 core 是否支持；旧 core 只提供 GitHub 网页入口。状态不写入本机偏好，进入支持页或返回窗口时自动检查，以 GitHub 的响应为准，不提供手动检测按钮。
