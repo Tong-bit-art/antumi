@@ -47,8 +47,9 @@ export async function windowsInstallLocations(read: Run = run): Promise<string[]
 function commandPath(printed: string | null): string | null {
   if (!printed) return null
   const quoted = /^"([^"]+)"/.exec(printed)
-  const file = quoted?.[1] ?? printed.split(/\s+/)[0] ?? null
-  return file ? file.replace(/,\d+$/, '') : null
+  // Unquoted, the path may hold spaces (C:\Program Files\…): it ends at the file's extension.
+  const file = quoted?.[1] ?? /^(.+?\.(?:exe|ico))(?=[\s,]|$)/i.exec(printed)?.[1] ?? printed.replace(/,-?\d+$/, '')
+  return file.replace(/,-?\d+$/, '') || null
 }
 
 // The box-agent-acp the desktop app runs, where it may be: the app is never on PATH, and Linux has

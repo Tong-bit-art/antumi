@@ -35,6 +35,17 @@ describe('finding box-agent-acp', () => {
     expect(locations).toEqual(['D:\\Apps\\raccoonoffice-desktop\\@raccoonoffice-desktop'])
   })
 
+  it('reads an unquoted uninstall path that holds spaces', async () => {
+    const locations = await windowsInstallLocations(async (_file, args) => {
+      if (args[1]!.includes('{90a89ad7') || !args[1]!.startsWith('HKLM\\Software\\Microsoft')) throw new Error('ERROR: The system was unable to find the specified registry key or value.')
+      return [
+        '    UninstallString    REG_SZ    C:\\Program Files\\Raccoon Office\\Uninstall 商汤小浣熊.exe /allusers',
+        '    DisplayIcon    REG_SZ    C:\\Program Files\\Raccoon Office\\商汤小浣熊.exe,0'
+      ].join('\r\n')
+    })
+    expect(locations).toEqual(['C:\\Program Files\\Raccoon Office'])
+  })
+
   it('looks in the app\'s runtime on macOS and Windows, never in an author\'s folders', async () => {
     expect(await desktopRuntimes('darwin', { home: '/Users/me' })).toEqual([
       { executable: '/Applications/商汤小浣熊.app/Contents/Resources/box-agent-runtime/bin/box-agent-acp', infoPlist: '/Applications/商汤小浣熊.app/Contents/Info.plist' },
