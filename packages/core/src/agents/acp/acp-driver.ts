@@ -1199,8 +1199,10 @@ export class AcpDriver implements ChatDriver {
     this.initial.set(keyOf(id), rpc(id, 'session/set_config_option', { sessionId: this.session, configId: config.id, value: target.value }))
   }
 
+  // Between turns only, so a model the agent switches to mid-turn gets its window once the turn ends.
+  // It waits in initial, so senders see the chat as starting and wait it out.
   private maybeEnsureContextWindow(): void {
-    if (!this.setup || this.changing() || this.initialChoices.length || this.deferredChoices.length || this.initial.size) return
+    if (!this.setup || this.turn || this.changing() || this.initialChoices.length || this.deferredChoices.length || this.initial.size) return
     this.ensureContextWindow()
   }
 
@@ -1900,6 +1902,7 @@ export class AcpDriver implements ChatDriver {
     this.queue.turnEnded(state)
     this.state.endTurn()
     this.turn = null
+    this.maybeEnsureContextWindow()
   }
 }
 

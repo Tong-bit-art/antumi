@@ -1250,4 +1250,22 @@ describe('ACP takeover edge cases', () => {
     expect(second).toMatchObject({ params: { configId: 'context_window', value: '1000000' } })
     expect(String(second!.id)).not.toBe(String(first!.id))
   })
+  it('waits for the turn to end before choosing the context window of a model switched mid-turn', () => {
+    const config = (model: string, window: boolean) => ({
+      configOptions: [
+        { id: 'model', name: 'Model', category: 'model', currentValue: model, options: [{ value: 'a', name: 'A' }, { value: 'b', name: 'B' }] },
+        ...(window ? [{ id: 'context_window', name: 'Context Window', category: 'context_window', currentValue: '300000', options: ['300000', '1000000'] }] : [])
+      ]
+    })
+    const driver = new AcpDriver(plain, 'stage', OPTIONS)
+    due(driver)
+    receive(driver, { id: 'plain-init', result: { protocolVersion: 1 } })
+    due(driver)
+    receive(driver, { id: 'plain-session', result: { sessionId: 'session', modes, ...config('a', false) } })
+    driver.apply({ dir: 'out', at: 3, frame: driver.send('hello').logged })
+    receive(driver, { method: 'session/update', params: { sessionId: 'session', update: { sessionUpdate: 'config_option_update', ...config('b', true) } } })
+    expect(due(driver)).toEqual([])
+    receive(driver, { id: 'plain-prompt-1', result: { stopReason: 'end_turn' } })
+    expect(due(driver)).toEqual([expect.objectContaining({ method: 'session/set_config_option', params: expect.objectContaining({ configId: 'context_window', value: '1000000' }) })])
+  })
 })
