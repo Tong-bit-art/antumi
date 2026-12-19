@@ -784,12 +784,20 @@ export class SquadService {
       }
       return
     }
+    const queuedRun = this.store.run(id)
+    const startable = (state: SquadRun, work: SquadWork): Member | null => {
+      if (state.works.some((each) => squadWorkActive(each) && (each.memberId === work.memberId || (work.capability === 'develop' && each.capability === 'develop')))) return null
+      const member = state.squad.members.find((each) => each.id === work.memberId)
+      return member && this.chats.capacityAvailable(member.agent) ? member : null
+    }
+    // Only release the idle leader when some queued work can actually start; otherwise a blocked
+    // queue would stop the leader on every tick and fight the user's next message.
+    if (!queuedRun.works.some((work) => work.state === 'queued' && startable(queuedRun, work))) return
     if (leader?.sessionId) await this.chats.stop(leader.id)
     for (const work of this.store.run(id).works.filter((each) => each.state === 'queued')) {
       run = this.store.run(id)
-      if (run.works.some((each) => squadWorkActive(each) && (each.memberId === work.memberId || (work.capability === 'develop' && each.capability === 'develop')))) continue
-      const member = run.squad.members.find((each) => each.id === work.memberId)!
-      if (!this.chats.capacityAvailable(member.agent)) continue
+      const member = startable(run, work)
+      if (!member) continue
       const conversationId = randomUUID()
       this.announce(this.store.patchWork(id, work.id, { conversationId, state: 'starting' }))
       try {

@@ -1117,6 +1117,54 @@ describe('squad execution', () => {
     expect(chats.messages(leaderId()).filter((message) => message.role === 'user' && message.text.includes('成员工作结果'))).toHaveLength(1)
   })
 
+  it('keeps an idle leader available while a queued task is blocked by the running member, then starts it once', async () => {
+    await start()
+    const first = await dispatch(id(2))
+    const second = await dispatch(id(2))
+    await releaseLeader()
+    await waitFor(() => current().works.find((work) => work.id === first.id)?.state === 'running')
+    expect(current().works.find((work) => work.id === second.id)?.state).toBe('queued')
+    await service.resumeChat(taskId)
+    await chats.send(leaderId(), 'Please keep the API stable')
+    const leaderSession = chats.get(leaderId()).sessionId!
+    complete(leaderSession, 'noted')
+    await waitFor(() => chats.get(leaderId()).chat?.turn === 'idle')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(chats.get(leaderId()).sessionId).toBe(leaderSession)
+    expect(daemon.killed.some((entry) => entry.sessionId === leaderSession)).toBe(false)
+    await chats.send(leaderId(), 'One more change')
+    expect(chats.get(leaderId()).chat?.turn).toBe('running')
+    complete(leaderSession, 'done')
+    await waitFor(() => chats.get(leaderId()).chat?.turn === 'idle')
+    complete(workSession(current().works.find((work) => work.id === first.id)!), 'first done')
+    await waitFor(() => current().works.find((work) => work.id === first.id)?.delivered === true)
+    await releaseLeader()
+    await waitFor(() => current().works.find((work) => work.id === second.id)?.state === 'running')
+    expect(current().works.filter((work) => work.id === second.id)).toHaveLength(1)
+    expect(current().works.filter((work) => work.state === 'running')).toHaveLength(1)
+  })
+
+  it('keeps the leader available when another developer blocks a queued development task', async () => {
+    await start()
+    const first = await dispatch(id(2))
+    const second = await dispatch(id(3))
+    await releaseLeader()
+    await waitFor(() => current().works.find((work) => work.id === first.id)?.state === 'running')
+    expect(current().works.find((work) => work.id === second.id)?.state).toBe('queued')
+    await service.resumeChat(taskId)
+    await chats.send(leaderId(), 'How is it going?')
+    const leaderSession = chats.get(leaderId()).sessionId!
+    complete(leaderSession, 'still working')
+    await waitFor(() => chats.get(leaderId()).chat?.turn === 'idle')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(chats.get(leaderId()).sessionId).toBe(leaderSession)
+    complete(workSession(current().works.find((work) => work.id === first.id)!), 'first done')
+    await waitFor(() => current().works.find((work) => work.id === first.id)?.delivered === true)
+    await releaseLeader()
+    await waitFor(() => current().works.find((work) => work.id === second.id)?.state === 'running')
+    expect(current().works.filter((work) => work.id === second.id)).toHaveLength(1)
+  })
+
   it('takes the user\'s message into a member\'s running turn, and nothing else from them', async () => {
     const timing = { ...STEER_TIMING }
     STEER_TIMING.settleMs = 50
