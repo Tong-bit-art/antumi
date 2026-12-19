@@ -10,7 +10,7 @@ import { squadLeaderPrompt, squadMemberPrompt, squadPlanBrief } from './squad-pr
 import { SquadStore } from './squad-store'
 
 type Events = { squad: (squad: Squad) => void; run: (run: SquadRun) => void; deferSubmit?: (taskId: string) => boolean; workFailed?: (notice: WorkFailureNotice) => void }
-type Chats = Pick<ConversationService, 'get' | 'create' | 'continue' | 'send' | 'stop' | 'interrupt' | 'delete' | 'chatPage' | 'endedWithUnfinishedTurn' | 'messages' | 'planForTransfer' | 'validateStartOptions' | 'startModesFor' | 'capacityAvailable' | 'followSquadLeaderModel' | 'turnOver' | 'steerUnsettled' | 'followSquadMode' | 'sentRef' | 'setOption' | 'allowsBypass'>
+type Chats = Pick<ConversationService, 'get' | 'create' | 'continue' | 'send' | 'steer' | 'stop' | 'interrupt' | 'delete' | 'chatPage' | 'endedWithUnfinishedTurn' | 'messages' | 'planForTransfer' | 'validateStartOptions' | 'startModesFor' | 'capacityAvailable' | 'followSquadLeaderModel' | 'turnOver' | 'steerUnsettled' | 'followSquadMode' | 'sentRef' | 'setOption' | 'allowsBypass'>
 const failure = (error: unknown) => error instanceof Rejection ? error.reason : error instanceof Error ? error.message : String(error)
 const refOf = (work: SquadWork) => `squad:${work.id}`
 const openingRef = (runId: string) => `squad-opening:${runId}`
@@ -337,6 +337,24 @@ export class SquadService {
       this.announce(this.store.patchRun(run.id, { works: [...this.store.run(run.id).works, work] }))
       this.tick()
       return work
+    })
+  }
+  // The leader passes a correction or extra instruction into the turn a member is running. A queued,
+  // finished, or unsupported member gets the reason back rather than a silent drop.
+  async steer(conversationId: string, workId: string, text: string): Promise<void> {
+    const current = this.forLeader(conversationId)
+    await this.serially(current.id, async () => {
+      const run = this.forLeader(conversationId)
+      const work = run.works.find((each) => each.id === workId)
+      if (!work) throw new Rejection('squad-work-not-found', '团队中没有这项正在进行的工作')
+      if (work.state === 'queued' || work.state === 'starting' || !work.conversationId) throw new Rejection('chat-no-steer', '成员还在排队或启动，没有正在进行的回合，消息没有发送')
+      if (!squadWorkActive(work)) throw new Rejection('chat-no-steer', '成员已经结束这一轮，消息没有发送')
+      try {
+        await this.chats.steer(work.conversationId, text)
+      } catch (error) {
+        if (error instanceof Rejection && error.reason === 'chat-not-running') throw new Rejection('chat-no-steer', '成员当前没有在运行，消息没有发送')
+        throw error
+      }
     })
   }
   async finish(conversationId: string, summary: string): Promise<void> {

@@ -908,6 +908,7 @@ export const MESSAGES = {
   "antumiTools.workList": {"zh": "查看手上的活", "en": "Check work on hand"},
   "antumiTools.squadRoster": {"zh": "查看团队成员", "en": "View team roster"},
   "antumiTools.squadDispatch": {"zh": "分派团队工作", "en": "Assign team work"},
+  "antumiTools.squadSteer": {"zh": "给团队成员补充指令", "en": "Guide a team member"},
   "antumiTools.squadFinish": {"zh": "提交团队成果", "en": "Submit team result"},
   "antumiTools.resultCount": {"zh": "{count} 项", "en": "{count} {count, plural, one {result} other {results}}"},
   "ChatCommandSettings.emptyTitle": {"zh": "把常用提示词存成命令", "en": "Turn frequent prompts into commands"},

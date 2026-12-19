@@ -1136,6 +1136,25 @@ describe('squad execution', () => {
     } finally { Object.assign(STEER_TIMING, timing) }
   })
 
+  it('lets the leader steer a running member and tells the leader why a member cannot take it', async () => {
+    await start()
+    const first = await dispatch(id(2))
+    const queued = await dispatch(id(3))
+    await expect(squads.steer(leaderId(), queued.id, 'Hold on')).rejects.toMatchObject({ reason: 'chat-no-steer', message: expect.stringContaining('排队') })
+    await releaseLeader()
+    await waitFor(() => current().works.find((work) => work.id === first.id)?.state === 'running')
+    await squads.steer(leaderId(), first.id, 'Keep the public API stable')
+    const running = current().works.find((work) => work.id === first.id)!
+    const member = running.conversationId!
+    expect(chats.chatPage(member).items.some((item) => item.kind === 'user' && item.steer === true && item.text.includes('Keep the public API stable'))).toBe(true)
+    complete(workSession(running), 'implemented, public API stable')
+    await waitFor(() => current().works.find((work) => work.id === first.id)?.state === 'completed')
+    expect(current().works.find((work) => work.id === first.id)?.result).toBe('implemented, public API stable')
+    await expect(squads.steer(leaderId(), first.id, 'One more thing')).rejects.toMatchObject({ reason: 'chat-no-steer', message: expect.stringContaining('结束') })
+    await expect(squads.steer(leaderId(), id(99), 'No such work')).rejects.toMatchObject({ reason: 'squad-work-not-found' })
+    await expect(squads.steer(member, first.id, 'Not the leader')).rejects.toMatchObject({ reason: 'squad-not-leader' })
+  })
+
   const providerError = { message: '503 from https://provider.invalid/private', codexErrorInfo: { httpConnectionFailed: { httpStatusCode: 503 } } }
   const frameSent = (sessionId: string, method: string) => daemon.written(sessionId)
     .find((frame) => typeof frame === 'object' && frame !== null && Reflect.get(frame, 'method') === method)

@@ -564,6 +564,9 @@ export const rpcMethods = {
   'squads.retry': { params: z.object({ id: z.string().uuid(), workId: z.string().uuid() }), result: SquadRun },
   'squads.roster': { params: ConversationRef, result: SquadRun.nullable() },
   'squads.dispatch': { params: ConversationRef.extend({ memberId: z.string().uuid(), instruction: SquadWork.shape.instruction, capability: SquadWork.shape.capability, retryOf: z.string().uuid().optional() }), result: SquadWork },
+  // The leader passing a correction or extra instruction into a member's running turn; refused with
+  // the reason when the member is queued, finished, or its agent cannot take a mid-turn message.
+  'squads.steer': { params: ConversationRef.extend({ workId: z.string().uuid(), text: z.string().trim().min(1).max(4000) }), result: Ok },
   'squads.finish': { params: ConversationRef.extend({ summary: z.string().trim().min(1).max(20000) }), result: Ok },
   'git.openProject': { params: z.object({ path: z.string().min(1) }), result: GitProject },
   'git.status': { params: GitTarget, result: GitStatus },

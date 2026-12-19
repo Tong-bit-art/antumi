@@ -34,6 +34,7 @@ describe('Antumi tool presentation', () => {
     expect(toolIconKind('antumi.antumi_chat_command_update')).toBe('edit')
     expect(toolLabel('antumi.antumi_agent_dispatch')).toBe('委派智能体')
     expect(toolLabel('antumi.antumi_squad_dispatch')).toBe('分派团队工作')
+    expect(toolLabel('antumi.antumi_squad_steer')).toBe('给团队成员补充指令')
     expect(runSummary([{ name: 'antumi.antumi_agent_profile_create' }, { name: 'antumi.antumi_skill_search' }])).toBe('创建智能体 1 次，搜索技能 1 次')
   })
 
@@ -72,6 +73,7 @@ describe('Antumi tool presentation', () => {
     expect(antumiToolTitle(call('antumi.antumi_agent_dispatch', { profileId: 'profile-id', ref: 'review' }))).toBe('review')
     expect(antumiToolTitle(call('antumi.antumi_agent_cancel', { callId: 'call-id' }))).toBe('call-id')
     expect(antumiToolTitle(call('antumi.antumi_squad_dispatch', { memberId: 'member-id', instruction: 'Long instructions' }))).toBe('member-id')
+    expect(antumiToolTitle(call('antumi.antumi_squad_steer', { workId: 'work-id', text: 'Keep the API stable\nDetails' }))).toBe('Keep the API stable')
     expect(antumiToolTitle(call('antumi.antumi_squad_finish', { summary: 'Delivered changes\nVerification follows' }))).toBe('Delivered changes')
   })
 
