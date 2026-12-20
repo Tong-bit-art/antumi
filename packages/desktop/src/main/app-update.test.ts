@@ -204,6 +204,15 @@ describe('AppUpdater', () => {
     expect(installed).toHaveLength(1)
   })
 
+  it('still finishes a feed download that carries no length', async () => {
+    const bytes = new Uint8Array([1, 2, 3, 4])
+    const sums = `${createHash('sha256').update(bytes).digest('hex')}  Antumi-0.19.5-arm64.dmg\n`
+    const { instance, states } = updater([], bytes, { apiStatus: 403, feed: feed('v0.19.5'), sums, downloadHeaders: {} })
+    await instance.check()
+    expect(states.filter((state) => state.status === 'downloading').every((state) => !state.progress)).toBe(true)
+    expect(instance.current()).toMatchObject({ status: 'ready', canInstall: true, error: null })
+  })
+
   it('refuses a feed download its checksum does not match', async () => {
     const sums = `${'0'.repeat(64)}  Antumi-0.19.5-arm64.dmg\n`
     const { instance, installed } = updater([], new Uint8Array(4), { apiStatus: 429, feed: feed('v0.19.5'), sums })
