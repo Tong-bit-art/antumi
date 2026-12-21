@@ -74,6 +74,16 @@ describe('settings sections', () => {
     useCore.setState({ settingsSection: 'workbuddy-plugins', rpc: { ...rpc, features: [...rpc.features, 'skills-library'] } })
     expect(render()).toContain('data-section="skills"')
   })
+
+  it('offers per-agent startup timeouts only on a core that supports them', () => {
+    const chatSettings = { promptSuggestions: true, maxConcurrentAgents: 20, agentConcurrency: {} }
+    const environment = { checkedAt: 1, searchPath: [], checks: [{ tool: 'cursor' as const, status: 'ok' as const, version: '1', path: '/cursor', signedIn: true }] }
+    useCore.setState({ settingsSection: 'run', environment, chatSettings })
+    expect(render()).not.toContain('各 Agent 的启动超时')
+    useCore.setState({ chatSettings: { ...chatSettings, agentStartTimeoutSeconds: {} } })
+    expect(render()).toContain('各 Agent 的启动超时')
+    expect(render()).toContain('留空时使用各 Agent 自带的启动时限')
+  })
 })
 
 describe('Git installation hints', () => {

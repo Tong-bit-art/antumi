@@ -2203,6 +2203,11 @@ export interface MessageValues {
   "SettingsPage.atTheLimitNewConversationsMustWaitAnd": NoValues
   "SettingsPage.items": NoValues
   "SettingsPage.concurrency": { value1: unknown }
+  "SettingsPage.startupTimeouts": NoValues
+  "SettingsPage.startupTimeout": { value1: unknown }
+  "SettingsPage.startupTimeoutDescription": NoValues
+  "SettingsPage.startupTimeoutDefault": NoValues
+  "SettingsPage.seconds": NoValues
   "SettingsPage.keepComputerAwake": NoValues
   "SettingsPage.agentsWaitingForYourInputDoNotPrevent": NoValues
   "SettingsPage.always": NoValues
