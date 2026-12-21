@@ -746,7 +746,7 @@ describe('DiscussionService', () => {
     expect(prompts(discussion, 'Ann').at(-1)).toContain('speaker="成员 B" round="2"')
   })
 
-  it('changes the projects after the first for every member, and leaves the first and a group without projects as they are', async () => {
+  it('changes the projects after the first for every member, and binds projects to a group that began without any', async () => {
     // Core keeps a project by its real path, which a temp folder's is not on macOS.
     const [app, docs] = ['app', 'docs'].map((name) => {
       const dir = path.join(realpathSync(root), name)
@@ -764,7 +764,12 @@ describe('DiscussionService', () => {
     expect(prompts(discussion, 'Ann').at(-1)).toContain(`相关项目：${app}、${docs}`)
     const bare = await discussions.create(fields())
     await until(() => state(bare.id) === 'done')
-    await expect(discussions.setProjects(bare.id, [app!])).rejects.toMatchObject({ reason: 'discussion-no-projects' })
+    const bound = await discussions.setProjects(bare.id, [app!, docs!])
+    expect(bound.projectPaths).toEqual([app, docs])
+    for (const member of bound.members) expect(conversations.get(member.conversationId).projectPaths).toEqual([app, docs])
+    await discussions.control(bare.id, 'nextRound')
+    await until(() => state(bare.id) === 'done')
+    expect(prompts(bare, 'Ann').at(-1)).toContain(`相关项目：${app}、${docs}`)
   })
 
   it('names members by code when anonymous', async () => {

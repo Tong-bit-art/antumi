@@ -534,8 +534,7 @@ function DiscussionViewBody({ id }: { id: string }) {
   const archived = (discussion?.archivedAt ?? null) !== null
   // Archived before it loaded is not archived just now.
   const membersEditable = useDiscussionMembersSupported() && !archived && !stepwise(discussion?.format)
-  // A group begun without projects has none to change.
-  const projectsEditable = useDiscussionProjectsSupported() && (discussion?.projectPaths.length ?? 0) > 0 && !archived
+  const projectsEditable = useDiscussionProjectsSupported() && discussion !== undefined && !archived
   const projectsBlocked = discussion ? checkEditDiscussionProjects(discussion) !== null : true
   const presetsSupported = useDiscussionPresetsSupported()
   const composer = useRef<DiscussionComposerHandle>(null)
@@ -618,10 +617,10 @@ function DiscussionViewBody({ id }: { id: string }) {
             })}
             {membersEditable && <AddMemberButton discussion={discussion} />}
             {projectsEditable && (
-              <li className="discussion-projects" data-tooltip={projectsBlocked ? t('DiscussionView.waitUntilThisRoundEndsToChangeProjects') : t('DiscussionView.theFirstProjectIsFixedOtherProjectsCan')} data-tooltip-align="start">
+              <li className="discussion-projects" data-tooltip={projectsBlocked ? t('DiscussionView.waitUntilThisRoundEndsToChangeProjects') : discussion.projectPaths.length > 0 ? t('DiscussionView.theFirstProjectIsFixedOtherProjectsCan') : t('DiscussionView.bindProjectsForAllMembers')} data-tooltip-align="start">
                 <ProjectPicker
                   projects={discussion.projectPaths.map((path) => ({ path, worktreePath: null }))}
-                  primaryLocked
+                  primaryLocked={discussion.projectPaths.length > 0}
                   locked={projectsBlocked}
                   onChange={(paths) => void setDiscussionProjects(id, paths)}
                 />
