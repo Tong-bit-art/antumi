@@ -454,7 +454,7 @@ export class DiscussionService {
     return this.serially(id, async () => {
       const discussion = this.writable(id)
       const blocked = checkEditDiscussionProjects(discussion)
-      if (blocked) throw new Rejection('discussion-member-busy', '成员正在回答，等本轮结束再修改项目')
+      if (blocked) throw new Rejection('discussion-member-busy')
       const [primary] = discussion.projectPaths
       let settled: readonly string[] = discussion.projectPaths
       if (!primary) {
