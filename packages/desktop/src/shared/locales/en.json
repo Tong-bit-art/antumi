@@ -2336,11 +2336,6 @@
     "atTheLimitNewConversationsMustWaitAnd": "At the limit, new conversations must wait and schedules queue. Agents awaiting approval count too. Lowering the limit does not stop running conversations. Per-Agent limits below also follow this total limit.",
     "items": "items",
     "concurrency": "{value1} concurrency",
-    "startupTimeouts": "Per-agent startup timeouts",
-    "startupTimeout": "{value1} startup timeout",
-    "startupTimeoutDescription": "Leave an Agent empty to use its built-in startup limit. Raise it when that Agent starts slowly on this machine.",
-    "startupTimeoutDefault": "Default",
-    "seconds": "seconds",
     "keepComputerAwake": "Keep computer awake",
     "agentsWaitingForYourInputDoNotPrevent": "Agents waiting for your input do not prevent sleep. Closing the laptop lid still puts it to sleep.",
     "always": "Always",
@@ -3101,7 +3096,11 @@
     "availableToInstall": "Available to install",
     "foundOnThisComputerButCannotRunIn": "Found on this computer but cannot run in Antumi yet. A version response does not confirm sign-in or chat support.",
     "antumiSearchesTheseDirectoriesForCommands": "Antumi searches these directories for commands ({value1})",
-    "pathUsedByCoreAndAgentsPlusCommon": "PATH used by core and external agents, plus common app directories. If your CLI is elsewhere, add its directory to PATH and restart Antumi."
+    "pathUsedByCoreAndAgentsPlusCommon": "PATH used by core and external agents, plus common app directories. If your CLI is elsewhere, add its directory to PATH and restart Antumi.",
+    "startupTimeout": "Startup timeout",
+    "startupTimeoutHint": "Leave empty to use this agent's built-in limit. Raise it if it starts slowly on this machine; it applies to conversations started afterwards.",
+    "startupTimeoutDefault": "Default",
+    "startupTimeoutSeconds": "seconds"
   },
   "ModelsUnavailable": {
     "text": "No models to pick: {reason}",

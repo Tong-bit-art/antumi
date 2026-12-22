@@ -6,7 +6,7 @@ import { providerOptions } from './ProviderPicker'
 import { ModelRoutePicker } from './ModelRoutePicker'
 import { servingProviders } from '../model-provider-choice'
 import { useProviderCatalog } from '../agent-models'
-import { AGENT_KINDS, AGENT_START_TIMEOUT_MAX, AGENT_START_TIMEOUT_MIN, ANTUMI_TOOL_COUNTS, ANTUMI_TOOL_GROUPS, agentDescriptor, antumiToolsOn, isManagementToolGroup, MANAGEMENT_TOOL_GROUPS, DEFAULT_AGENT_CONCURRENCY, HISTORY_TOOLS, LANGUAGE_NAMES, PROTOCOL_VERSION, quickModel, TODO_TOOLS, TRANSLATE_LANGUAGES, UNATTENDED_MODES, type AgentKind, type AntumiToolGroup, type SourceDescriptor, type UnattendedMode } from '@antumi/protocol'
+import { AGENT_KINDS, ANTUMI_TOOL_COUNTS, ANTUMI_TOOL_GROUPS, agentDescriptor, antumiToolsOn, isManagementToolGroup, MANAGEMENT_TOOL_GROUPS, DEFAULT_AGENT_CONCURRENCY, HISTORY_TOOLS, LANGUAGE_NAMES, PROTOCOL_VERSION, quickModel, TODO_TOOLS, TRANSLATE_LANGUAGES, UNATTENDED_MODES, type AgentKind, type AntumiToolGroup, type SourceDescriptor, type UnattendedMode } from '@antumi/protocol'
 import packageJson from '../../../../package.json'
 import { openProjectCodingRules, perform, setAwakeMode, setChatSettings, setSettingsOpen, useAwakeSupported, useCore, useBrowserSupported, useChatCommandsSupported, useCodingRulesSupported, useConfigTransferSupported, useConversationArchiveSupported, useKnowledgeBaseSupported, useMcpServersSupported, useModelProvidersSupported, useSessionImportSupported, useAccountsSupported, useAgentProxySupported, useProjectConfigEditSupported, useSkillsSupported, useTranslateSupported, useWireLogSupported } from '../core-store'
 import { MAX_PROJECT_NAME, setPreference, usePreferences, type Preferences } from '../preferences'
@@ -353,45 +353,12 @@ function useRunSettingsShown(): boolean {
   const awakeSupported = useAwakeSupported()
   const awake = useCore((s) => s.awake)
   const chatSettings = useCore((s) => s.chatSettings)
-  return chatSettings?.maxConcurrentAgents !== undefined || Boolean(chatSettings?.agentConcurrency) || chatSettings?.agentStartTimeoutSeconds !== undefined || (awakeSupported && Boolean(awake))
+  return chatSettings?.maxConcurrentAgents !== undefined || Boolean(chatSettings?.agentConcurrency) || (awakeSupported && Boolean(awake))
 }
 
 function usePermissionSettingsShown(): boolean {
   const chatSettings = useCore((s) => s.chatSettings)
   return chatSettings?.defaultPermissionMode !== undefined || Boolean(chatSettings?.unattendedMode)
-}
-
-function StartupTimeoutInput({ agent, value, labelId }: { agent: AgentKind; value: number | null | undefined; labelId: string }) {
-  const [draft, setDraft] = useState(value == null ? '' : String(value))
-  const [saving, setSaving] = useState(false)
-  useEffect(() => { setDraft(value == null ? '' : String(value)) }, [value])
-  const save = async (raw: string) => {
-    const text = raw.trim()
-    if (text === '') {
-      if (value == null) return
-      setSaving(true)
-      try { await setChatSettings({ agentStartTimeoutSeconds: { [agent]: null } }) } finally { setSaving(false) }
-      return
-    }
-    const seconds = Number(text)
-    if (!Number.isInteger(seconds) || seconds < AGENT_START_TIMEOUT_MIN || seconds > AGENT_START_TIMEOUT_MAX) {
-      setDraft(value == null ? '' : String(value))
-      return
-    }
-    if (seconds === value) { setDraft(String(seconds)); return }
-    setSaving(true)
-    try { await setChatSettings({ agentStartTimeoutSeconds: { [agent]: seconds } }) } finally { setSaving(false) }
-  }
-  return (
-    <label className="settings-number">
-      <input className="input" type="number" min={AGENT_START_TIMEOUT_MIN} max={AGENT_START_TIMEOUT_MAX} step={5}
-        aria-labelledby={labelId} placeholder={t('SettingsPage.startupTimeoutDefault')} disabled={saving} value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={(event) => void save(event.target.value)}
-        onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur() } }} />
-      <span>{t('SettingsPage.seconds')}</span>
-    </label>
-  )
 }
 
 function RunSettings() {
@@ -401,9 +368,7 @@ function RunSettings() {
   // Turned off still counts: its limit holds once it is back on.
   const found = detectedAgents(useCore((s) => s.environment))
   const [perAgentOpen, setPerAgentOpen] = useState(false)
-  const [timeoutOpen, setTimeoutOpen] = useState(false)
   const concurrency = chatSettings?.agentConcurrency
-  const timeouts = chatSettings?.agentStartTimeoutSeconds
   return (
     <>
       {chatSettings?.maxConcurrentAgents !== undefined && (
@@ -434,24 +399,6 @@ function RunSettings() {
           control={(labelId) => (
             <Stepper labelId={labelId} value={concurrency[agent] ?? DEFAULT_AGENT_CONCURRENCY} min={1} max={50} unit={t('SettingsPage.items')} onChange={(count) => void setChatSettings({ agentConcurrency: { [agent]: count } })} />
           )}
-        />
-      ))}
-      {timeouts && found.length > 0 && (
-        <SettingsRow
-          label={t('SettingsPage.startupTimeouts')}
-          description={t('SettingsPage.startupTimeoutDescription')}
-          control={() => (
-            <button type="button" className="button ghost" aria-expanded={timeoutOpen} onClick={() => setTimeoutOpen(!timeoutOpen)}>
-              {t(timeoutOpen ? 'ChatPlan.collapse' : 'SettingsPage.adjust')}
-            </button>
-          )}
-        />
-      )}
-      {timeouts && timeoutOpen && found.map((agent) => (
-        <SettingsRow
-          key={agent}
-          label={t('SettingsPage.startupTimeout', { value1: agentLabel(agent) })}
-          control={(labelId) => <StartupTimeoutInput agent={agent} value={timeouts[agent]} labelId={labelId} />}
         />
       ))}
       {awakeSupported && awake && (
@@ -1058,8 +1005,8 @@ const RUN_PANEL: SettingsPanel = localized(() => ({
   title: t('ChatCodeRun.run'),
   description: t('SettingsPage.runDescription'),
   keywords: [
-    t('SettingsPage.maximumConcurrentAgents'), t('SettingsPage.perAgentLimits'), t('SettingsPage.startupTimeouts'), t('SettingsPage.keepComputerAwake'),
-    '并发', 'concurrency', 'timeout', '启动超时', 'awake', t('ChatPlan.execute'), t('GitInspector.task'), t('SettingsPage.planning'), ...AGENT_KINDS
+    t('SettingsPage.maximumConcurrentAgents'), t('SettingsPage.perAgentLimits'), t('SettingsPage.keepComputerAwake'),
+    '并发', 'concurrency', 'awake', t('ChatPlan.execute'), t('GitInspector.task'), t('SettingsPage.planning'), ...AGENT_KINDS
   ],
   Body: RunSettings
 }))
