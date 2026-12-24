@@ -23,7 +23,7 @@ export type DeviceTarget = {
   stream(events: StreamEvents): Promise<DeviceScreenStream>
   screenshot(): Promise<{ data: Uint8Array; mimeType: 'image/png' | 'image/jpeg' }>
   // The screen's elements, in reading order, with bounds in the screenshot's own pixels.
-  elements(): Promise<DeviceElement[]>
+  elements(): Promise<DeviceElements>
   // Everything of DeviceAction but what the process does itself out of the parts above.
   act(action: Extract<DeviceAction, { type: 'install' | 'launch' | 'terminate' | 'openUrl' | 'logs' }>): Promise<string>
   // Without a stream open too: agents use these. Points are 0 to 1.
@@ -33,6 +33,9 @@ export type DeviceTarget = {
   key(code: string): Promise<void>
   button(button: DeviceButton): Promise<void>
 }
+
+// The size is the screenshot's, as the screen was turned when they were read.
+export type DeviceElements = { width: number; height: number; elements: DeviceElement[] }
 
 export type DeviceElement = {
   // button, text, input, switch, image, list… in the platform's own words, lower case.
