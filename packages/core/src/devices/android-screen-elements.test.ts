@@ -36,6 +36,11 @@ describe('an Android screen\'s elements', () => {
     expect(read(node({ ...field, text: 'a &lt;b&gt; &quot;c&quot; &#20013;&#10;' }))[0]).toMatchObject({ label: '搜索', value: 'a <b> "c" 中' })
   })
 
+  it('reads a value with quotes in it, which comes between single ones', () => {
+    expect(screenElements(`<hierarchy><node class="android.widget.EditText" text='a "b" &apos;c&apos;' bounds="[0,0][9,9]"><node class="android.widget.TextView" text="x" bounds="[0,0][9,9]" /></node></hierarchy>`, screen))
+      .toMatchObject([{ role: 'input', value: 'a "b" \'c\'' }, { label: 'x', depth: 1 }])
+  })
+
   it('names an icon without words by its id, and a disabled one takes no taps', () => {
     expect(read(node({ class: 'android.widget.ImageButton', clickable: true, 'resource-id': 'com.x:id/search_button' }))[0]).toMatchObject({ role: 'button', label: 'search_button' })
     expect(read(node({ class: 'android.widget.Button', clickable: true, text: '保存', enabled: false }))[0]).toMatchObject({ interactive: false, states: ['disabled'] })

@@ -16,16 +16,20 @@ function decode(value: string): string {
   })
 }
 
+// A value with a double quote in it is written between single ones.
+const TAG = /<(\/?)([A-Za-z][\w.-]*)((?:\s+[\w:.-]+=(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g
+const ATTRIBUTE = /([\w:.-]+)=(?:"([^"]*)"|'([^']*)')/g
+
 export function parseHierarchy(xml: string): Node {
   const root: Node = { attributes: new Map(), children: [] }
   const open = [root]
-  for (const [, closing, tag, attributes = '', alone] of xml.matchAll(/<(\/?)([A-Za-z][\w.-]*)((?:\s+[\w:.-]+="[^"]*")*)\s*(\/?)>/g)) {
+  for (const [, closing, tag, attributes = '', alone] of xml.matchAll(TAG)) {
     if (tag !== 'node') continue
     if (closing) {
       if (open.length > 1) open.pop()
       continue
     }
-    const node: Node = { attributes: new Map([...attributes.matchAll(/([\w:.-]+)="([^"]*)"/g)].map(([, name = '', value = '']) => [name, decode(value)])), children: [] }
+    const node: Node = { attributes: new Map([...attributes.matchAll(ATTRIBUTE)].map(([, name = '', value, quoted]) => [name, decode(value ?? quoted ?? '')])), children: [] }
     open.at(-1)?.children.push(node)
     if (!alone) open.push(node)
   }

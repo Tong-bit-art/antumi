@@ -85,6 +85,7 @@ describe('an Android emulator in use', () => {
     await target.text('我们的')
     connections[0]?.events.control(copied('我们的'))
     connections[0]?.events.control(copied('他们的'))
+    connections[0]?.events.control(copied('他们的'))
     expect(heard).toEqual([{ clipboard: '他们的' }])
     context.settings = { ...context.settings, androidClipboard: false }
     connections[0]?.events.control(copied('不要'))

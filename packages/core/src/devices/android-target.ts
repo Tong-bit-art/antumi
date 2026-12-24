@@ -16,7 +16,8 @@ import {
 // One running Android emulator: its screen and input over scrcpy's server, the rest over adb.
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-// Text put on the device comes back as if it had been copied there, within moments.
+// Text put on the device comes back as if it had been copied there, within moments, and what is
+// copied there may be told twice.
 const ECHO_MS = 2_000
 const PRESS_MS = 60
 const LONG_PRESS_MS = 800
@@ -102,7 +103,11 @@ export class AndroidTarget implements DeviceTarget {
         }
       },
       control: (chunk) => {
-        for (const text of clipboard.push(chunk)) if (this.context.settings.androidClipboard && !this.isEcho(text)) events.clipboard(text)
+        for (const text of clipboard.push(chunk)) {
+          if (!this.context.settings.androidClipboard || this.isEcho(text)) continue
+          this.expectEcho(text)
+          events.clipboard(text)
+        }
       },
       ended: (message) => {
         if (this.streaming === controls) this.streaming = null
@@ -273,9 +278,13 @@ export class AndroidTarget implements DeviceTarget {
   // there set to another language would make something else of the keys.
   private write(connection: ScrcpyConnection, text: string): void {
     if (text.length === 1 && isTypable(text)) return connection.send(typeMessage(text))
+    this.expectEcho(text)
+    connection.send(pasteMessage(text))
+  }
+
+  private expectEcho(text: string): void {
     const now = Date.now()
     this.echoes = [...this.echoes.filter((echo) => echo.until > now), { text, until: now + ECHO_MS }]
-    connection.send(pasteMessage(text))
   }
 
   // With auto-rotate on Android follows how the phone is held, and would turn straight back from
