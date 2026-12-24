@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { antumiToolName } from './chat'
 
 // The phone emulators of core's own machine (docs/DEVICES.md): Android's, HarmonyOS' and Apple's,
 // shown in a panel and driven there. Only emulators, never a phone that is plugged in.
@@ -164,3 +165,15 @@ export const DeviceActionResult = z.object({
   image: z.object({ data: z.string(), mimeType: z.string() }).optional()
 })
 export type DeviceActionResult = z.infer<typeof DeviceActionResult>
+
+export const DEVICE_TOOL_KINDS = ['list', 'open', 'close', 'snapshot', 'screenshot', 'tap', 'type', 'swipe', 'press', 'app', 'logs'] as const
+export type DeviceToolKind = (typeof DEVICE_TOOL_KINDS)[number]
+// Those that only read, served to a read-only conversation too and asking nothing of the user.
+export const DEVICE_READ_TOOL_KINDS = ['list', 'snapshot', 'screenshot', 'logs'] as const
+export function deviceToolName<K extends DeviceToolKind>(kind: K): `device_${K}` {
+  return `device_${kind}`
+}
+export function deviceToolKind(name: string): DeviceToolKind | null {
+  const own = antumiToolName(name)
+  return DEVICE_TOOL_KINDS.find((kind) => own === deviceToolName(kind)) ?? null
+}

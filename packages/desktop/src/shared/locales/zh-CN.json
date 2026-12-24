@@ -2096,7 +2096,18 @@
     "squadFinish": "提交团队成果",
     "resultCount": "{count} 项",
     "pullRequestStatus": "查看 PR 状态",
-    "pullRequestCreate": "创建 PR"
+    "pullRequestCreate": "创建 PR",
+    "deviceList": "列出模拟器",
+    "deviceOpen": "打开模拟器",
+    "deviceClose": "结束使用模拟器",
+    "deviceSnapshot": "模拟器快照",
+    "deviceScreenshot": "模拟器截图",
+    "deviceTap": "点击屏幕",
+    "deviceType": "在模拟器上输入",
+    "deviceSwipe": "滑动",
+    "devicePress": "按设备按键",
+    "deviceApp": "模拟器应用",
+    "deviceLogs": "模拟器日志"
   },
   "ChatCommandSettings": {
     "emptyTitle": "把常用提示词存成命令",
@@ -5711,7 +5722,10 @@
     "skills": "技能",
     "skillsDescription": "查看、搜索、安装技能，以及开启或停用。",
     "chatCommands": "聊天命令",
-    "chatCommandsDescription": "查看、新建和修改聊天里的斜杠命令。"
+    "chatCommandsDescription": "查看、新建和修改聊天里的斜杠命令。",
+    "devices": "手机模拟器",
+    "devicesDescription": "Agent 使用这台电脑上的模拟器：打开、读取画面、点击、输入、安装应用。",
+    "devicesOff": "要先在「设置 → 手机模拟器」里启用。"
   },
   "SourceSettingsList": {
     "sourceSettings": "{name} 的设置",
@@ -8985,6 +8999,8 @@
     "openingLast": "上次使用的设备",
     "openingAsk": "每次选择",
     "clipboard": "从 Android 复制到此电脑",
-    "clipboardDescription": "在模拟器里复制的文字会进入这台电脑的剪贴板。"
+    "clipboardDescription": "在模拟器里复制的文字会进入这台电脑的剪贴板。",
+    "agentTools": "允许智能体使用模拟器",
+    "agentToolsDescription": "从智能体下次启动起生效。"
   }
 }

@@ -1988,6 +1988,17 @@ export interface MessageValues {
   "antumiTools.resultCount": { count: number | string }
   "antumiTools.pullRequestStatus": NoValues
   "antumiTools.pullRequestCreate": NoValues
+  "antumiTools.deviceList": NoValues
+  "antumiTools.deviceOpen": NoValues
+  "antumiTools.deviceClose": NoValues
+  "antumiTools.deviceSnapshot": NoValues
+  "antumiTools.deviceScreenshot": NoValues
+  "antumiTools.deviceTap": NoValues
+  "antumiTools.deviceType": NoValues
+  "antumiTools.deviceSwipe": NoValues
+  "antumiTools.devicePress": NoValues
+  "antumiTools.deviceApp": NoValues
+  "antumiTools.deviceLogs": NoValues
   "ChatCommandSettings.emptyTitle": NoValues
   "ChatCommandSettings.emptyHint": NoValues
   "ChatCommandSettings.startFromExample": NoValues
@@ -5269,6 +5280,9 @@ export interface MessageValues {
   "AntumiToolSettings.skillsDescription": NoValues
   "AntumiToolSettings.chatCommands": NoValues
   "AntumiToolSettings.chatCommandsDescription": NoValues
+  "AntumiToolSettings.devices": NoValues
+  "AntumiToolSettings.devicesDescription": NoValues
+  "AntumiToolSettings.devicesOff": NoValues
   "SourceSettingsList.sourceSettings": { name: unknown }
   "SourceSettingsList.notSetUp": NoValues
   "SourceSettingsList.signedIn": NoValues
@@ -8259,4 +8273,6 @@ export interface MessageValues {
   "DeviceSettings.openingAsk": NoValues
   "DeviceSettings.clipboard": NoValues
   "DeviceSettings.clipboardDescription": NoValues
+  "DeviceSettings.agentTools": NoValues
+  "DeviceSettings.agentToolsDescription": NoValues
 }

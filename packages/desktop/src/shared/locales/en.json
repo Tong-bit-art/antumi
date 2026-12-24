@@ -2096,7 +2096,18 @@
     "squadFinish": "Submit team result",
     "resultCount": "{count} {count, plural, one {result} other {results}}",
     "pullRequestStatus": "Check PR status",
-    "pullRequestCreate": "Create PR"
+    "pullRequestCreate": "Create PR",
+    "deviceList": "List emulators",
+    "deviceOpen": "Open emulator",
+    "deviceClose": "Done with emulator",
+    "deviceSnapshot": "Emulator snapshot",
+    "deviceScreenshot": "Emulator screenshot",
+    "deviceTap": "Tap",
+    "deviceType": "Type on emulator",
+    "deviceSwipe": "Swipe",
+    "devicePress": "Press button",
+    "deviceApp": "Emulator app",
+    "deviceLogs": "Emulator logs"
   },
   "ChatCommandSettings": {
     "emptyTitle": "Turn frequent prompts into commands",
@@ -5711,7 +5722,10 @@
     "skills": "Skills",
     "skillsDescription": "List, search, install, and turn skills on or off.",
     "chatCommands": "Chat commands",
-    "chatCommandsDescription": "View, create, and edit slash commands for chat."
+    "chatCommandsDescription": "View, create, and edit slash commands for chat.",
+    "devices": "Phone emulators",
+    "devicesDescription": "Agents use this computer’s phone emulators: open them, read the screen, tap, type and install apps.",
+    "devicesOff": "Turn on emulators in Settings → Phone emulators first."
   },
   "SourceSettingsList": {
     "sourceSettings": "{name} settings",
@@ -8985,6 +8999,8 @@
     "openingLast": "Last used emulator",
     "openingAsk": "Ask every time",
     "clipboard": "Copy from Android to this computer",
-    "clipboardDescription": "Text copied in the emulator goes to this computer's clipboard."
+    "clipboardDescription": "Text copied in the emulator goes to this computer's clipboard.",
+    "agentTools": "Let agents use emulators",
+    "agentToolsDescription": "Takes effect the next time an agent starts."
   }
 }

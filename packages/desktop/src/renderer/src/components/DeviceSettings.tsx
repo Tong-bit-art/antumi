@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { DEVICE_PLATFORMS, type Device, type DevicePlatform, type DevicePlatformStatus, type DeviceSettingsChange, type DevicesStatus } from '@antumi/protocol'
-import { useCore, useHostKey, usePerform } from '../core-store'
+import { antumiToolsOn, DEVICE_PLATFORMS, type Device, type DevicePlatform, type DevicePlatformStatus, type DeviceSettingsChange, type DevicesStatus } from '@antumi/protocol'
+import { setChatSettings, useCore, useHostKey, usePerform } from '../core-store'
 import { canPickFolder, pickFolder } from '../desktop-bridge'
 import { DEVICE_PLATFORM_NAMES, devicesOfPlatform, receiveDevices } from '../devices'
 import { localized, t } from '../i18n'
@@ -74,10 +74,25 @@ export function DevicesSettingsPanel({ status, onStatus }: { status: DevicesStat
               description={t('DeviceSettings.clipboardDescription')}
               control={(labelId) => <Toggle labelId={labelId} checked={status.settings.androidClipboard} onChange={(androidClipboard) => change({ androidClipboard })} />}
             />
+            <AgentToolsRow />
           </>
         )}
       </SettingsGroup>
     </>
+  )
+}
+
+// The same switch as 设置 → Antumi 工具's.
+function AgentToolsRow() {
+  const host = useHostKey()
+  const groups = useCore((s) => s.chatSettings?.antumiTools)
+  if (!groups) return null
+  return (
+    <SettingsRow
+      label={t('DeviceSettings.agentTools')}
+      description={t('DeviceSettings.agentToolsDescription')}
+      control={(labelId) => <Toggle labelId={labelId} checked={antumiToolsOn(groups).devices} onChange={(devices) => void setChatSettings(host, { antumiTools: { devices } })} />}
+    />
   )
 }
 

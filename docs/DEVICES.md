@@ -41,3 +41,10 @@ Antumi 可以在面板里显示并操作这台电脑上的手机模拟器：Andr
 | iOS | Xcode 的 `simctl`（仅 Apple 芯片） | `@expo/serve-sim`，H.264 | `@expo/serve-sim` 及其依赖 |
 
 组件从作者发布的地方下载，版本和哈希写死在代码里，对不上就不用；Antumi 不转存，也不跑包里的安装脚本。
+
+## 智能体工具
+
+- 默认关闭。开关在「设置 → Antumi 工具」，手机模拟器页底部的「允许智能体使用模拟器」是同一个设置（`antumiTools.devices`）。MCP 服务只在开关打开、服务某个会话且 `devices.status` 为启用时提供，从 Agent 下次启动起生效。
+- 工具（`core/src/mcp-device-tools.ts`）：`device_list`、`device_open`、`device_close`、`device_snapshot`、`device_screenshot`、`device_tap`、`device_type`、`device_swipe`、`device_press`、`device_app`（安装、启动、结束、打开链接）、`device_logs`。MCP 进程记住最后用的模拟器，之后 `id` 可省。
+- 只读和计划模式只有列出、快照、截图、日志，这四个也不用审批；其余照浏览器的操作工具处理。`install` 只在模拟器里运行代码。
+- `device_open` 启动模拟器可能要几分钟，而 Agent 的单次工具调用大约只等一分钟：45 秒没开好就先回「还在启动」，启动继续，再调用一次接着等。
