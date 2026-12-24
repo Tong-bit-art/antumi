@@ -47,7 +47,7 @@ import {
   ContrastIcon,
   FolderIcon,
   GaugeIcon,
-  GlobeIcon,
+  EmulatorIcon, GlobeIcon,
   InboxIcon,
   MegaphoneIcon,
   ArrowUpIcon,
@@ -86,6 +86,8 @@ import { projectName } from './ProjectPicker'
 import { Segmented, SettingsGroup, SettingsRow, Stepper, Toggle } from './SettingsControls'
 import { WebhookSettings } from './WebhookSettings'
 import { MobileSettings, useMobileSupported } from './MobileSettings'
+import { useDevicesSupported } from '../devices'
+import { DeviceSettings } from './DeviceSettings'
 import { BrowserNotificationsRow, useWebAccessSupported, WebAccessSettings } from './WebAccessSettings'
 import { canUseVoiceBridge } from '../voice/voice-bridge'
 import { StorageSettings, useAttachmentSweepSupported } from './StorageSettings'
@@ -1323,6 +1325,18 @@ const BROWSER_SECTION: Section = localized(() => ({
   Body: BrowserRows
 }))
 
+// This computer's phone emulators, where its core shows them.
+const DEVICES_SECTION: Section = localized(() => ({
+  id: 'devices',
+  place: 'computer',
+  group: t('SettingsPage.integrations'),
+  title: t('DeviceSettings.title'),
+  description: t('DeviceSettings.description'),
+  keywords: [t('DeviceSettings.title'), 'emulator', 'simulator', 'Android', 'HarmonyOS', 'iOS', 'Xcode', 'DevEco', 'adb', '模拟器', '鸿蒙', '手机'],
+  Icon: EmulatorIcon,
+  Body: DeviceSettings
+}))
+
 const BACKEND_LOCATION_SECTION: Section = localized(() => ({
   id: 'backend-location',
   place: 'computer',
@@ -1414,6 +1428,7 @@ export function SettingsPage() {
   const plugins = has(useCore((s) => s.rpc?.features.includes('plugins') ?? false))
   const browser = has(useBrowserSupported())
   const phones = has(useMobileSupported())
+  const devices = useDevicesSupported()
   const webAccess = has(useWebAccessSupported())
   const webhooks = has(useCore((s) => s.rpc?.features.includes('webhook-notices') ?? false))
   const storage = has(useAttachmentSweepSupported())
@@ -1501,8 +1516,8 @@ export function SettingsPage() {
         }
         return [section]
       })
-    return [...own, ...(plugins ? [PLUGINS_SECTION] : []), ...sourcesSection(sources ?? [], away), ...(knowledge ? [KNOWLEDGE_SECTION] : []), ...(browser ? [BROWSER_SECTION] : []), ...(phones ? [MOBILE_SECTION] : []), ...(webAccess ? [WEB_ACCESS_SECTION] : []), ...(skills ? [SKILLS_SECTION] : []), ...(mcp ? [MCP_SECTION] : []), ...(configTransfer ? [CONFIG_TRANSFER_SECTION] : []), ...update, ...support, ...(wireLog ? [DEBUG_SECTION] : [])]
-  }, [sources, browser, phones, webAccess, pet, voice, storage, knowledge, skills, mcp, configTransfer, sessionImport, workbenchImport, archive, isolation, accounts, modelProviders, agentProxy, chatCommands, codingRules, wireLog, plugins, run, permissions, antumiTools, backendLocation, loginItem, closeBehavior, language, away])
+    return [...own, ...(plugins ? [PLUGINS_SECTION] : []), ...sourcesSection(sources ?? [], away), ...(knowledge ? [KNOWLEDGE_SECTION] : []), ...(browser ? [BROWSER_SECTION] : []), ...(devices ? [DEVICES_SECTION] : []), ...(phones ? [MOBILE_SECTION] : []), ...(webAccess ? [WEB_ACCESS_SECTION] : []), ...(skills ? [SKILLS_SECTION] : []), ...(mcp ? [MCP_SECTION] : []), ...(configTransfer ? [CONFIG_TRANSFER_SECTION] : []), ...update, ...support, ...(wireLog ? [DEBUG_SECTION] : [])]
+  }, [sources, browser, devices, phones, webAccess, pet, voice, storage, knowledge, skills, mcp, configTransfer, sessionImport, workbenchImport, archive, isolation, accounts, modelProviders, agentProxy, chatCommands, codingRules, wireLog, plugins, run, permissions, antumiTools, backendLocation, loginItem, closeBehavior, language, away])
   const requestedId = useWindow((state) => state.settingsSection)
   let activeId = requestedId ?? SECTIONS[0]?.id ?? ''
   if ((requestedId === 'run' && !run) || (requestedId === 'permissions' && !permissions)) activeId = 'run-permissions'
