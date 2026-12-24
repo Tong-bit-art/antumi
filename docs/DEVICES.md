@@ -32,6 +32,17 @@ Antumi 可以在面板里显示并操作这台电脑上的手机模拟器：Andr
 - 自动旋转打开时，「旋转」转的是模拟器本身（`emu rotate`），否则 Android 会立刻转回去。
 - 交给 `adb shell` 的每个词都按设备 shell 的规则加引号（`android-adb.ts` 的 `deviceCommand`）。
 
+## 鸿蒙
+
+- 工具都取自用户自己的 DevEco Studio：先看设置里指定的，再看各系统的常见目录；Linux 没有 DevEco Studio，显示为不支持。
+- 模拟器以实例名作 id（`harmony:<名字>`）。hdc 的端口每次可能不同，靠模拟器里的系统参数 `ohos.qemu.hvd.name` 认是哪一台；只看回环地址上的连接，真机不会被读取或操作，也从不执行 `hdc kill`。hdc 出错时照样以 0 退出，要看输出里的 `[Fail]`。
+- 启动用 `Emulator -start <名字> -noWindow`，实例目录和镜像目录取自 `Emulator -list -details`。系统镜像没下载的实例启动后会一直卡着，所以先查镜像目录，没有就直接提示。日志在 `devices/harmony/emulator-<名字>.log`。
+- 画面、触摸、按键和界面元素都走系统自带的测试服务 uitest。它要加载的 `uitest_agent_*.so` 来自 DevEco Studio 的屏幕镜像插件（`hosScrcpy-*.jar`），是华为的闭源文件：用到时从用户的 DevEco Studio 里读出来，按那个 jar 的路径、大小和修改时间缓存在 `devices/harmony/agents/`，不进仓库也不随应用分发。推到模拟器的 `/data/local/tmp/agent.so`，服务留着不停，因为 DevEco Studio 也可能在用。
+- 服务的消息格式见 `harmony-uitest.ts`。画面只在变化时才有，每张是完整的 JPEG，长边最多 1920；积压时只留最新一张。同一时间只能有一路画面。连接断了会自动重连三次。
+- 拿不到 agent 时退回截图循环和 `uinput` 命令，能用但慢（拖动时每秒约两张）。
+- 文字用 `uitest uiInput text` 写到光标处，不受输入法影响。滚轮换成手指拖动。没有「最近任务」键，用键盘快捷键 Meta+Tab；从底边上滑的手势经常落到主屏幕。没有应用能打开的链接会弹出系统提示，随即关掉。旋转转的是模拟器本身；旋转被锁定时再让屏幕转。
+- `ANTUMI_HARMONY_INSTANCES` 可另指一个实例目录，供实测时不碰用户的模拟器。
+
 ## 平台
 
 | 平台 | 工具 | 画面 | 按需下载 |
