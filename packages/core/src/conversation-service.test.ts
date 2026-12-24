@@ -126,6 +126,27 @@ describe('ConversationService', () => {
       await schedules.stop()
     }
   }
+
+  it('deletes an investigation with the task that only stands for it, but not one a repair task took over', async () => {
+    await withLimits(async (limits) => {
+      const rpc = chatRpc(limits)
+      const open = (id: string, key: string) => {
+        const source = { provider: 'demo', instance: 'default', key, name: 'Demo', url: `https://demo.test/${key}` }
+        return service.openInvestigation('claude', [], false, { readOnly: true, permissionMode: 'ask' }, { source, title: key, automaticId: id })
+      }
+      const plain = await open(randomUUID(), 'D-1')
+      const only = tasks.create('D-1', { source: plain.source }, { id: randomUUID(), investigationId: plain.id, investigationOnly: true, write() {} })
+      expect(await rpc['conversations.delete']({ id: plain.id }, connection)).toEqual({ ok: true })
+      expect(() => service.get(plain.id)).toThrow()
+      expect(tasks.get(only.id)).toBeNull()
+
+      const taken = await open(randomUUID(), 'D-2')
+      const repair = tasks.create('D-2', { source: taken.source }, { id: randomUUID(), investigationId: taken.id, write() {} })
+      await expect((async () => rpc['conversations.delete']({ id: taken.id }, connection))()).rejects.toMatchObject({ reason: 'task-conversation' })
+      expect(service.get(taken.id).id).toBe(taken.id)
+      expect(tasks.get(repair.id)).not.toBeNull()
+    })
+  })
   const sessionArg = (args: readonly string[]) => args[args.indexOf('--session-id') + 1]
 
   // Answers the next Codex start like app-server: the handshake, then the thread it asks for.

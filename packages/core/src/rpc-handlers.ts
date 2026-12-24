@@ -1405,7 +1405,17 @@ export function createRpcHandlers(
       sources.automatic?.takeover(id, 'user-stopped')
       return stopped
     },
-    'conversations.delete': async ({ id }) => { if (service.taskForInvestigation(id)) throw new Rejection('task-conversation', '请从关联任务管理这条会话'); profiles?.guardUser(id, true); await profiles?.cancelForParent(id); squads?.guardUser(id, true); await conversations.delete(id); return OK },
+    'conversations.delete': async ({ id }) => {
+      const task = service.taskForInvestigation(id)
+      if (task && !task.sourceInvestigationOnly) throw new Rejection('task-conversation', '请从关联任务管理这条会话')
+      profiles?.guardUser(id, true)
+      await profiles?.cancelForParent(id)
+      squads?.guardUser(id, true)
+      await conversations.delete(id)
+      // A task that only stands for this investigation on the board has nothing left to show.
+      if (task) await service.delete(task.id)
+      return OK
+    },
     'conversations.retireImpact': ({ ids }) => {
       const delegates = conversations.delegatesOf(ids)
       const callers = [...ids, ...delegates]
