@@ -18,6 +18,7 @@
 .device-panel-header h2 { display: flex; flex: 1; align-items: center; gap: 4px; min-width: 0; margin: 0; padding-inline: 4px; font-size: 12px; font-weight: 500; }
 .device-panel-header h2 > svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--text-muted); }
 .device-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--border-2); }
+.chat-picker-value .chat-picker-icon:has(.device-dot) { vertical-align: 2px; }
 .device-dot[data-running] { background: var(--status-done); }
 .device-toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 4px 6px; border-bottom: 1px solid var(--border); }
 

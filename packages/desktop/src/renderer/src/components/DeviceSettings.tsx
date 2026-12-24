@@ -6,8 +6,8 @@ import { DEVICE_PLATFORM_NAMES, devicesOfPlatform, receiveDevices } from '../dev
 import { localized, t } from '../i18n'
 import { formatBytes } from '../worktree-groups'
 import { ChatPicker, type PickerOption } from './ChatPicker'
-import { SettingsGroup, SettingsRow, Toggle } from './SettingsControls'
-import { CheckIcon, EmulatorIcon, InfoIcon, RefreshIcon, WarningIcon } from './icons'
+import { SettingsRow, Toggle } from './SettingsControls'
+import { CheckIcon, InfoIcon, RefreshIcon, WarningIcon } from './icons'
 import './devices.css'
 
 // 设置 → 手机模拟器 (docs/DEVICES.md), this computer's.
@@ -32,7 +32,7 @@ type Change = (status: DevicesStatus) => void
 export function DeviceSettings() {
   const status = useCore((s) => s.devices)
   const host = useHostKey()
-  if (!status) return <SettingsGroup><p className="muted device-settings-loading">{t('DevicePanel.loading')}</p></SettingsGroup>
+  if (!status) return <p className="muted device-settings-loading">{t('DevicePanel.loading')}</p>
   return <DevicesSettingsPanel status={status} onStatus={(next) => receiveDevices(host, next)} />
 }
 
@@ -42,42 +42,40 @@ export function DevicesSettingsPanel({ status, onStatus }: { status: DevicesStat
   const change = (settings: DeviceSettingsChange) => void perform((rpc) => rpc.call('devices.setSettings', settings)).then(apply)
   return (
     <>
-      <SettingsGroup title={t('DeviceSettings.title')} icon={<EmulatorIcon />}>
-        <SettingsRow
-          label={t('DeviceSettings.enable')}
-          description={t('DeviceSettings.enableDescription')}
-          control={(labelId) => <Toggle labelId={labelId} checked={status.enabled} onChange={(enabled) => void perform((rpc) => rpc.call('devices.setEnabled', { enabled })).then(apply)} />}
-        />
-        {status.enabled && (
-          <>
-            <Availability status={status} onStatus={onStatus} />
-            {DEVICE_PLATFORMS.map((platform) => {
-              const found = status.platforms.find((each) => each.platform === platform)
-              return found ? <PlatformRow key={platform} platform={found} status={status} onStatus={onStatus} change={change} /> : null
-            })}
-            <SettingsRow
-              label={t('DeviceSettings.opening')}
-              control={() => (
-                <ChatPicker
-                  label={t('DeviceSettings.opening')}
-                  placement="below"
-                  align="end"
-                  value={status.settings.opening}
-                  placeholder={t('DeviceSettings.openingLast')}
-                  options={openingOptions(status)}
-                  onChange={(opening) => change({ opening })}
-                />
-              )}
-            />
-            <SettingsRow
-              label={t('DeviceSettings.clipboard')}
-              description={t('DeviceSettings.clipboardDescription')}
-              control={(labelId) => <Toggle labelId={labelId} checked={status.settings.androidClipboard} onChange={(androidClipboard) => change({ androidClipboard })} />}
-            />
-            <AgentToolsRow />
-          </>
-        )}
-      </SettingsGroup>
+      <SettingsRow
+        label={t('DeviceSettings.enable')}
+        description={t('DeviceSettings.enableDescription')}
+        control={(labelId) => <Toggle labelId={labelId} checked={status.enabled} onChange={(enabled) => void perform((rpc) => rpc.call('devices.setEnabled', { enabled })).then(apply)} />}
+      />
+      {status.enabled && (
+        <>
+          <Availability status={status} onStatus={onStatus} />
+          {DEVICE_PLATFORMS.map((platform) => {
+            const found = status.platforms.find((each) => each.platform === platform)
+            return found ? <PlatformRow key={platform} platform={found} status={status} onStatus={onStatus} change={change} /> : null
+          })}
+          <SettingsRow
+            label={t('DeviceSettings.opening')}
+            control={() => (
+              <ChatPicker
+                label={t('DeviceSettings.opening')}
+                placement="below"
+                align="end"
+                value={status.settings.opening}
+                placeholder={t('DeviceSettings.openingLast')}
+                options={openingOptions(status)}
+                onChange={(opening) => change({ opening })}
+              />
+            )}
+          />
+          <SettingsRow
+            label={t('DeviceSettings.clipboard')}
+            description={t('DeviceSettings.clipboardDescription')}
+            control={(labelId) => <Toggle labelId={labelId} checked={status.settings.androidClipboard} onChange={(androidClipboard) => change({ androidClipboard })} />}
+          />
+          <AgentToolsRow />
+        </>
+      )}
     </>
   )
 }
