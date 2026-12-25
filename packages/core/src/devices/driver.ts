@@ -50,7 +50,9 @@ export type DeviceElement = {
 }
 
 export type StreamEvents = {
-  screen(screen: { width: number; height: number; codec: string }): void
+  // The size is the picture's as it is shown, once turned clockwise by `turn` where its frames lie
+  // on their side.
+  screen(screen: { width: number; height: number; codec: string; turn?: 90 | 180 | 270 }): void
   frame(kind: 'description' | 'key' | 'delta' | 'jpeg', data: Uint8Array): void
   clipboard(text: string): void
   ended(message: string | null): void

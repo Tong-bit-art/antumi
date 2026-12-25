@@ -63,17 +63,20 @@ export function DeviceScreenView({ device, status, shown }: { device: Device; st
     let cancelled = false
     let tap = 0
     let live = false
+    let turn: DeviceScreen['turn']
     setPhase({ kind: 'starting' })
     const draw = (picture: BrowserPicture) => {
       const target = canvas.current
       if (!target) return
       const width = 'displayWidth' in picture ? picture.displayWidth : picture.width
       const height = 'displayHeight' in picture ? picture.displayHeight : picture.height
-      if (target.width !== width || target.height !== height) {
-        target.width = width
-        target.height = height
-      }
-      target.getContext('2d')?.drawImage(picture, 0, 0, width, height)
+      const across = turn === 90 || turn === 270
+      const shown = across ? { width: height, height: width } : { width, height }
+      if (target.width !== shown.width || target.height !== shown.height) Object.assign(target, shown)
+      const context = target.getContext('2d')
+      context?.setTransform(1, 0, 0, 1, shown.width / 2, shown.height / 2)
+      if (turn) context?.rotate(turn * Math.PI / 180)
+      context?.drawImage(picture, -width / 2, -height / 2, width, height)
       if (!live) {
         live = true
         seen.current = true
@@ -87,8 +90,10 @@ export function DeviceScreenView({ device, status, shown }: { device: Device; st
         system: browserStreamSystem(),
         draw,
         onEvent: (event) => {
-          if (event.type === 'screen') setScreen(event)
-          else if (event.type === 'clipboard') {
+          if (event.type === 'screen') {
+            turn = event.turn
+            setScreen(event)
+          } else if (event.type === 'clipboard') {
             if (clipboard.current) void navigator.clipboard.writeText(event.text).catch(() => {})
           } else if (event.x !== null && event.y !== null) {
             const mark = { key: ++tap, x: event.x, y: event.y }

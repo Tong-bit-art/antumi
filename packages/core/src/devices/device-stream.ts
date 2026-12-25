@@ -161,7 +161,7 @@ export class SharedStream {
     }
   }
 
-  private onScreen(screen: { width: number; height: number; codec: string }): void {
+  private onScreen(screen: Parameters<StreamEvents['screen']>[0]): void {
     const { buttons, rotates } = this.options
     const text = wire({ type: 'screen', ...screen, buttons: [...buttons], rotates })
     if (text !== this.screen) {

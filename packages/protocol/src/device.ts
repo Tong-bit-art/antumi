@@ -108,10 +108,12 @@ export const DEVICE_FRAME = {
 
 export const DeviceStreamEvent = z.discriminatedUnion('type', [
   // Sent first, and again whenever the picture's size or the way it is turned changes. `codec` is
-  // what WebCodecs takes, or jpeg.
+  // what WebCodecs takes, or jpeg. With `turn`, frames lie on their side and are shown turned
+  // clockwise by that much, the size being the shown one.
   z.object({
     type: z.literal('screen'), width: z.number().int().positive(), height: z.number().int().positive(),
-    codec: z.string().max(100), buttons: z.array(DeviceButton), rotates: z.boolean()
+    codec: z.string().max(100), buttons: z.array(DeviceButton), rotates: z.boolean(),
+    turn: z.union([z.literal(90), z.literal(180), z.literal(270)]).optional()
   }),
   z.object({ type: z.literal('clipboard'), text: z.string().max(200_000) }),
   // An agent acted at a point, 0 to 1, for the panel to mark; without one it acted elsewhere.
