@@ -1361,17 +1361,16 @@ describe('reusable agent roles and delegated work', () => {
     expect(chats.messages(multi.id).some((message) => message.text.includes('Project A analysis done'))).toBe(true)
   })
 
-  it('tells the caller when a delegation result was cut and which member conversation has the rest', async () => {
+  it('tells the caller when a delegation result was cut and which tool returns the whole one', async () => {
     const call = await profiles.dispatch(parentId, reviewer.id, 'Review the module')
     await waitFor(() => store.call(call.id).state === 'running')
     const full = `start ${'y'.repeat(20_000)} TAIL`
     complete(chats.get(call.conversationId).sessionId!, full)
     await waitFor(() => store.call(call.id).delivered)
-    const message = chats.messages(parentId).find((entry) => entry.text.includes('完整结果见成员会话'))!
-    expect(message.text).toContain(`完整结果见成员会话 ${call.conversationId}`)
-    expect(message.text).toContain('已截断')
+    const message = chats.messages(parentId).find((entry) => entry.text.includes('已截断'))!
+    expect(message.text).toContain('完整结果用 antumi_agent_status 查看')
     expect(message.text).not.toContain('TAIL')
-    expect(store.call(call.id).result).toBe(full)
+    expect((await profiles.read(parentId)).find((each) => each.id === call.id)?.result).toBe(full)
   })
 
   it('does not block delivery on reference-only or fenced read-only overlap with another conversation writer', async () => {

@@ -1188,7 +1188,7 @@ export class SquadService {
     const next = run.works.find((each) => each.retryOf === work.id && each.handoff)
     if (next && member) return { member: member.name, workId: work.id, state: 'handedOff', newWorkId: next.id,
       note: `用户已把成员「${member.name}」的这项工作移交给 ${agentDescriptor(member.agent).label} 继续，结果稍后交回（新工作 ID ${next.id}），不用重试它。如果你已经把这项工作重新派了出去，由你决定那一项还要不要；不要的话用 ${SQUAD_TOOL_NAMES.steer} 让它停下。${next.handoff ? skippedNote(member, next.handoff) ?? '' : ''}` }
-    return { member: member?.name, workId: work.id, state: work.state, result: deliveredResult(work.result, work.conversationId), error: work.error }
+    return { member: member?.name, workId: work.id, state: work.state, result: deliveredResult(work.result, SQUAD_TOOL_NAMES.roster), error: work.error }
   }
   // The other developers editing the worktree while this work runs.
   private neighbours(run: SquadRun, work: SquadWork): SquadNeighbour[] {

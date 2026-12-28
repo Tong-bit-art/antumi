@@ -1338,7 +1338,7 @@ describe('squad execution', () => {
     expect(chats.messages(leaderId()).filter((message) => message.role === 'user' && message.text.includes('成员工作结果'))).toHaveLength(1)
   })
 
-  it('tells the leader when a member result was cut and where the whole one stayed', async () => {
+  it('tells the leader when a member result was cut and which tool returns the whole one', async () => {
     await start()
     const work = await dispatch(id(2))
     await releaseLeader()
@@ -1346,11 +1346,10 @@ describe('squad execution', () => {
     const full = `start ${'x'.repeat(20_000)} TAIL`
     complete(workSession(running), full)
     await waitFor(() => current().works.find((each) => each.id === work.id)?.delivered === true)
-    const message = chats.messages(leaderId()).find((entry) => entry.role === 'user' && entry.text.includes('完整结果见成员会话'))!
-    expect(message.text).toContain(`完整结果见成员会话 ${running.conversationId}`)
-    expect(message.text).toContain('已截断')
+    const message = chats.messages(leaderId()).find((entry) => entry.role === 'user' && entry.text.includes('已截断'))!
+    expect(message.text).toContain('完整结果用 antumi_squad_roster 查看')
     expect(message.text).not.toContain('TAIL')
-    expect(current().works.find((each) => each.id === work.id)?.result).toBe(full)
+    expect(squads.roster(leaderId())?.works.find((each) => each.id === work.id)?.result).toBe(full)
   })
 
   const isolated = (scope?: string[]) => squads.dispatch(leaderId(), id(2), 'Build on your branch', 'develop', undefined, scope, 'worktree')

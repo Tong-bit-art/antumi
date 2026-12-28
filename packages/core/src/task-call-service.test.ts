@@ -129,7 +129,7 @@ describe('a conversation handing a task out', () => {
     await waitFor(() => store.get(call.id).deliveredVersion === back.version)
   })
 
-  it('tells the caller when a task result was cut and which task conversation has the rest', async () => {
+  it('tells the caller when a task result was cut and which tool returns the whole one', async () => {
     const call = await dispatch()
     const session = await started(call.id)
     const full = `start ${'z'.repeat(20_000)} TAIL`
@@ -137,13 +137,11 @@ describe('a conversation handing a task out', () => {
     commit(taskService.get(store.get(call.id).taskId).repos[0]!.worktreePath!)
     complete(session, full)
     await waitFor(() => store.get(call.id).state === 'review')
-    await waitFor(() => sent(parentSession()!).some((text) => text.includes('完整结果见任务会话')))
-    const back = store.get(call.id)
-    const message = sent(parentSession()!).find((text) => text.includes('完整结果见任务会话'))!
-    expect(message).toContain(`完整结果见任务会话 ${back.conversationId}`)
-    expect(message).toContain('已截断')
+    await waitFor(() => sent(parentSession()!).some((text) => text.includes('已截断')))
+    const message = sent(parentSession()!).find((text) => text.includes('已截断'))!
+    expect(message).toContain('完整结果用 antumi_task_status 查看')
     expect(message).not.toContain('TAIL')
-    expect(back.result).toContain('TAIL')
+    expect(calls.list(call.parentId, true).find((each) => each.id === call.id)?.result).toContain('TAIL')
   })
 
   it('plans first where asked, the plan approved by itself, kept on the task, and carried out in the task\'s mode', async () => {

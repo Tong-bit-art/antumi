@@ -337,7 +337,7 @@ export class AgentProfileService {
       name: 'agent', parents: () => this.store.pendingParents(),
       pending: (id) => this.store.calls(id).filter((call) => !agentCallOpen(call) && !call.delivered).map((call) => ({
         source: 'agent', key: call.id, version: call.attempt,
-        body: { kind: 'agent', callId: call.id, name: call.profile.name, state: call.state, result: deliveredResult(call.result, call.conversationId), error: call.error, ...followUpNote(call), ...resumedNote(call), ...worktreeNote(call) }
+        body: { kind: 'agent', callId: call.id, name: call.profile.name, state: call.state, result: deliveredResult(call.result, AGENT_CALL_TOOLS.status), error: call.error, ...followUpNote(call), ...resumedNote(call), ...worktreeNote(call) }
       })),
       acknowledge: (entries) => { for (const entry of entries) { const call = this.store.call(entry.key); if (call.attempt === entry.version && !call.delivered) this.patch(call.id, { delivered: true }) } },
       active: (id) => this.store.calls(id).some((call) => ['queued', 'starting', 'running'].includes(call.state)),
