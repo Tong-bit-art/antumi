@@ -96,3 +96,32 @@ export async function squadChangedFiles(work: Pick<SquadWork, 'scope' | 'worktre
   if (truncated) lines.push(`文件列表已截断，列出前 ${changedFiles.length} 项。`)
   return { changedFiles, changedFilesTruncated: truncated, note: lines.join('\n') }
 }
+
+// Edits a scoped developer's chat shows outside the directories it was given. Only edit-tool paths
+// can be attributed per member in a shared checkout; commands that write files are not tracked.
+export async function squadOutOfScope(work: Pick<SquadWork, 'capability' | 'scope' | 'conversationId'>, task: { repos: readonly Pick<Task['repos'][number], 'path' | 'worktreePath' | 'reference'>[] }, chats: Pick<ConversationService, 'chatPage'>) {
+  const files: string[] = []
+  let chars = 0
+  let truncated = false
+  if (work.capability !== 'develop' || !work.scope?.length || !work.conversationId) return { files, truncated }
+  const repos = task.repos.filter((repo) => !repo.reference)
+  const primary = repos[0]?.worktreePath ?? repos[0]?.path
+  if (!primary) return { files, truncated }
+  const roots = repos.map((repo) => repo.worktreePath ?? repo.path)
+  const seen = new Set<string>()
+  for await (const entry of conversationEdits(chats, work.conversationId)) {
+    const absolute = path.isAbsolute(entry) ? path.normalize(entry) : path.resolve(primary, entry)
+    if (work.scope.some((scope) => within(scope, absolute))) continue
+    const shown = roots.map((root) => within(root, absolute) ? path.relative(root, absolute) : null)
+      .find((value): value is string => value !== null) ?? absolute
+    if (seen.has(shown)) continue
+    if (files.length >= MAX_FILES || chars + shown.length > MAX_PATH_CHARS) {
+      truncated = true
+      break
+    }
+    seen.add(shown)
+    files.push(shown)
+    chars += shown.length
+  }
+  return { files, truncated }
+}
