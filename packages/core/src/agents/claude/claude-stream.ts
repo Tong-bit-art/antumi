@@ -120,8 +120,8 @@ const SystemFrame = z.looseObject({
   permissionMode: z.string().optional(),
   // task_summary: what the agent is doing right now, null once it stops.
   detail: z.string().nullish(),
-  // compact_boundary: how much of the context the summary left filled.
-  compact_metadata: z.looseObject({ post_tokens: z.number().optional() }).optional().catch(undefined),
+  // compact_boundary: how full the context was before, and how much the summary left filled.
+  compact_metadata: z.looseObject({ pre_tokens: z.number().nonnegative().optional(), post_tokens: z.number().nonnegative().optional() }).optional().catch(undefined),
   skills: z.array(z.string()).optional().catch(undefined),
   fast_mode_state: z.string().optional(),
   fast_mode_disabled_reason: z.string().optional(),
@@ -132,6 +132,13 @@ const SystemFrame = z.looseObject({
 // The servers Antumi handed Claude that did not start, Antumi's own aside: the user's.
 function unreachableMcp(servers: z.infer<typeof SystemFrame>['mcp_servers']) {
   return (servers ?? []).filter((server) => server.status === 'failed' && server.source === 'dynamic' && server.name && server.name !== RESERVED_MCP_SERVER_NAME)
+}
+
+function compactionCounts(metadata: z.infer<typeof SystemFrame>['compact_metadata']) {
+  const before = metadata?.pre_tokens
+  const after = metadata?.post_tokens
+  if (before === undefined && after === undefined) return undefined
+  return { ...(before !== undefined ? { before } : {}), ...(after !== undefined ? { after } : {}) }
 }
 // What the CLI says of work it keeps in the background: a task started (a command run with
 // run_in_background is local_bash, a subagent local_agent), and one done, with how it ended.
@@ -874,8 +881,13 @@ export class ClaudeStream implements ChatDriver {
         const changed = CommandsChanged.safeParse(frame)
         if (changed.success) return { type: 'system', subtype: changed.data.subtype, commands: commandRows(changed.data.commands) }
         if (subtype !== 'compact_boundary') return null
-        const left = system.data.compact_metadata?.post_tokens
-        return { type: 'system', subtype, ...(left === undefined ? {} : { compact_metadata: { post_tokens: left } }) }
+        const metadata = system.data.compact_metadata
+        const before = metadata?.pre_tokens
+        const after = metadata?.post_tokens
+        return { type: 'system', subtype, ...(before === undefined && after === undefined ? {} : { compact_metadata: {
+          ...(before !== undefined ? { pre_tokens: before } : {}),
+          ...(after !== undefined ? { post_tokens: after } : {})
+        } }) }
       }
       case 'user': {
         const user = UserFrame.safeParse(frame)
@@ -1166,7 +1178,8 @@ export class ClaudeStream implements ChatDriver {
     if (subtype === 'task_summary') this.state.set({ activity: detail ?? null })
     if (subtype === 'task_started' || subtype === 'task_notification') this.backgroundTask(frame, at)
     if (subtype === 'compact_boundary') {
-      this.items.notice('info', CONTEXT_COMPACTED, at)
+      const compaction = compactionCounts(compact_metadata)
+      this.items.notice('info', CONTEXT_COMPACTED, at, compaction ? { compaction } : {})
       // The last request's fill is gone with what was compacted. An older CLI says nothing of
       // what is left, so the ring waits for the next request rather than show the old figure.
       const left = compact_metadata?.post_tokens

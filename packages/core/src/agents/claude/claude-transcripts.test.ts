@@ -63,12 +63,14 @@ describe('claudeTranscript', () => {
     const lines = [
       user('u1', null, 1, 'Start'),
       assistant('a1', 'u1', 2, 'msg_1', { type: 'text', text: 'Started' }),
-      { type: 'system', subtype: 'compact_boundary', uuid: 'c1', parentUuid: null, logicalParentUuid: 'a1', isSidechain: false, timestamp: at(3) },
+      { type: 'system', subtype: 'compact_boundary', uuid: 'c1', parentUuid: null, logicalParentUuid: 'a1', isSidechain: false, timestamp: at(3), compact_metadata: { pre_tokens: 120_000, post_tokens: 30_000 } },
       user('s1', 'c1', 3, 'This session is being continued from a previous conversation…', { isCompactSummary: true, isVisibleInTranscriptOnly: true }),
       user('u2', 's1', 4, 'Go on'),
       assistant('a2', 'u2', 5, 'msg_2', { type: 'text', text: 'Going on' })
     ].map((line) => JSON.stringify(line))
-    expect(claudeTranscript(lines).entries.map((entry) => entry.item.id)).toEqual(['u:u1', 'c:a1:0', 'n:c1', 'turn:u1', 'u:u2', 'c:a2:0', 'turn:u2'])
+    const { entries } = claudeTranscript(lines)
+    expect(entries.map((entry) => entry.item.id)).toEqual(['u:u1', 'c:a1:0', 'n:c1', 'turn:u1', 'u:u2', 'c:a2:0', 'turn:u2'])
+    expect(entries[2]!.item).toMatchObject({ compaction: { before: 120_000, after: 30_000 } })
   })
 
   it('reconstructs step_progress calls into a single in-place todos item per turn without tool cards', () => {

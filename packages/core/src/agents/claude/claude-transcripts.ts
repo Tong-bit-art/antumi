@@ -38,6 +38,7 @@ const Line = z.looseObject({
   isMeta: z.boolean().optional(),
   isCompactSummary: z.boolean().optional(),
   subtype: z.string().optional(),
+  compact_metadata: z.looseObject({ pre_tokens: z.number().nonnegative().optional(), post_tokens: z.number().nonnegative().optional() }).optional(),
   timestamp: z.string().optional(),
   cwd: z.string().optional(),
   message: z.looseObject({ content: z.union([z.string(), Blocks]).catch('') }).optional(),
@@ -186,7 +187,13 @@ export function claudeTranscript(texts: readonly string[]): Transcript {
     if (!line.uuid || !kept.has(line.uuid)) continue
     const at = timeOf(line.timestamp) ?? 0
     if (line.type === 'system' && line.subtype === 'compact_boundary') {
-      entries.push({ at, item: { id: `n:${line.uuid}`, kind: 'notice', level: 'info', text: CONTEXT_COMPACTED } })
+      const before = line.compact_metadata?.pre_tokens
+      const after = line.compact_metadata?.post_tokens
+      const compaction = before === undefined && after === undefined ? {} : { compaction: {
+        ...(before !== undefined ? { before } : {}),
+        ...(after !== undefined ? { after } : {})
+      } }
+      entries.push({ at, item: { id: `n:${line.uuid}`, kind: 'notice', level: 'info', text: CONTEXT_COMPACTED, ...compaction } })
       continue
     }
     if (line.type === 'user') {
