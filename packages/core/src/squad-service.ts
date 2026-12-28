@@ -1060,7 +1060,20 @@ export class SquadService {
       if (leader) await this.chats.stop(leader.id)
       this.announce(this.store.patchRun(id, { state: 'review' }))
       // Automatic source tasks still have to pass their project checks before review.
-      if (!this.events.deferSubmit?.(run.taskId)) this.tasks.submit(run.taskId)
+      if (!this.events.deferSubmit?.(run.taskId)) {
+        try {
+          await this.tasks.submitChecked(run.taskId, false)
+        } catch (error) {
+          if (!(error instanceof Rejection && error.reason === 'check-failed')) throw error
+          // The check goes back to the leader to fix, not straight to review.
+          this.announce(this.store.patchRun(id, { state: 'running', summary: null }))
+          if (leader) {
+            await this.tasks.resumeSquadLeader(run.taskId, this.leaderOptions(run))
+            await this.chats.send(leader.id, `提交验收前运行项目配置的检查，没有通过，任务没有提交：\n\n${error.message}\n\n请安排修复后再调用 ${SQUAD_TOOL_NAMES.finish} 提交。`)
+          }
+          this.tick()
+        }
+      }
       return
     }
     if (leaderBusy) return

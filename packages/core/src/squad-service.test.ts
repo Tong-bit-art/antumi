@@ -1961,6 +1961,43 @@ describe('squad execution', () => {
     await squads.reconcile()
     expect(deliveries).toHaveLength(1)
   })
+  it('runs the project check before a team task goes to review', async () => {
+    await start()
+    const check = vi.fn(async () => [] as string[])
+    service.setWorktreeSetup({ requireTrusted: async () => [], setUp: async () => [], check })
+    await squads.finish(leaderId(), 'Implemented; tests passed')
+    complete(chats.get(leaderId()).sessionId!, 'submitted')
+    await waitFor(() => service.get(taskId).status === 'review')
+    expect(check).toHaveBeenCalledOnce()
+    expect(current()).toMatchObject({ state: 'review', summary: 'Implemented; tests passed' })
+    expect(deliveries).toEqual([{ id: expect.any(String), taskId }])
+  })
+
+  it('sends a failed team check back to the leader instead of submitting', async () => {
+    await start()
+    let failures = ['test failed: login.spec']
+    const check = vi.fn(async () => failures)
+    service.setWorktreeSetup({ requireTrusted: async () => [], setUp: async () => [], check })
+    await squads.finish(leaderId(), 'Implemented')
+    complete(chats.get(leaderId()).sessionId!, 'submitted')
+    await waitFor(() => check.mock.calls.length === 1)
+    await waitFor(() => current().state === 'running' && chats.messages(leaderId()).some((message) => message.text.includes('test failed: login.spec')))
+    expect(service.get(taskId).status).toBe('running')
+    expect(current().summary).toBeNull()
+    expect(deliveries).toEqual([])
+    expect(chats.messages(leaderId()).findLast((message) => message.text.includes('test failed: login.spec'))?.text).toContain('请安排修复后再调用 antumi_squad_finish 提交')
+
+    // With the check fixed, the leader can submit the same run again.
+    complete(chats.get(leaderId()).sessionId!, 'fixed the failing check')
+    await waitFor(() => chats.get(leaderId()).chat?.turn === 'idle')
+    failures = []
+    await squads.finish(leaderId(), 'Fixed and verified')
+    await waitFor(() => service.get(taskId).status === 'review')
+    expect(check).toHaveBeenCalledTimes(2)
+    expect(current()).toMatchObject({ state: 'review', summary: 'Fixed and verified' })
+    expect(deliveries).toEqual([{ id: expect.any(String), taskId }])
+  })
+
 
   it('pauses rather than submitting when the leader fails after asking to finish', async () => {
     await start(); await squads.finish(leaderId(), 'Done')
