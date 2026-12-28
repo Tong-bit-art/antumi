@@ -3029,6 +3029,9 @@ export interface MessageValues {
   "SupportSettings.getHelp": NoValues
   "SupportSettings.newIssue": NoValues
   "SupportSettings.browseIssues": NoValues
+  "SupportSettings.discord": NoValues
+  "SupportSettings.discordDescription": NoValues
+  "SupportSettings.joinDiscord": NoValues
   "SupportSettings.wechat": NoValues
   "SupportSettings.enlarge": NoValues
   "SupportSettings.support": NoValues
@@ -5514,7 +5517,6 @@ export interface MessageValues {
   "SidebarSearch.clear": NoValues
   "SidebarTasks.tasks": { value1: unknown }
   "SidebarTasks.needYourResponse": { waiting: unknown }
-  "SidebarTasks.tasksNeedYourResponse": { waiting: number | string }
   "SmallModelStats.smallModelUsage": NoValues
   "SmallModelStats.estimatedAtApiListPrices": NoValues
   "SmallModelStats.savingsAreCalculatedPerRequestAndFlooredAt": { value1: unknown }
@@ -5621,6 +5623,8 @@ export interface MessageValues {
   "SquadWorkPanel.pastRuns": NoValues
   "SquadWorkPanel.teamPaused": NoValues
   "SquadWorkPanel.retryingLeader": NoValues
+  "SquadWorkPanel.handingIn": NoValues
+  "SquadWorkPanel.checkBlocked": NoValues
   "SquadWorkPanel.wakeTimeout": NoValues
   "SquadWorkPanel.resumeSquad": NoValues
   "SquadWorkPanel.stopSquad": NoValues
@@ -8136,6 +8140,8 @@ export interface MessageValues {
   "PluginSettingsForm.loadFailed": NoValues
   "PluginSettingsForm.required": NoValues
   "PluginSettingsForm.invalidUrl": NoValues
+  "PluginSettingsForm.invalidFolder": NoValues
+  "PluginSettingsForm.folderAllows": { name: unknown }
   "PluginSettingsForm.invalidValue": NoValues
   "PluginSettingsForm.secretSet": NoValues
   "PluginSettingsForm.secretWillClear": NoValues
