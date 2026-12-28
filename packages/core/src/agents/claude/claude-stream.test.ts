@@ -372,6 +372,8 @@ describe('ClaudeStream state', () => {
     expect(stateOf(preOnly)?.context).toBeNull()
     expect(ofKind(preOnly.items.list(), 'notice').at(-1)).toMatchObject({ text: CONTEXT_COMPACTED, compaction: { before: 180_000 } })
     expect(stateOf(replay([...records, compacted({ post_tokens: 0 })]))?.context?.used).toBe(0)
+    // A count that cannot be read does not take the other with it.
+    expect(stateOf(replay([...records, compacted({ pre_tokens: 'many', post_tokens: 9_881 })]))?.context?.used).toBe(9_881)
   })
 
   it('follows the permission mode as the CLI reports it change', () => {
