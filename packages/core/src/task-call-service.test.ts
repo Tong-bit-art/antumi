@@ -129,6 +129,23 @@ describe('a conversation handing a task out', () => {
     await waitFor(() => store.get(call.id).deliveredVersion === back.version)
   })
 
+  it('tells the caller when a task result was cut and which task conversation has the rest', async () => {
+    const call = await dispatch()
+    const session = await started(call.id)
+    const full = `start ${'z'.repeat(20_000)} TAIL`
+    writeFileSync(path.join(taskService.get(store.get(call.id).taskId).repos[0]!.worktreePath!, 'login.ts'), 'fixed')
+    commit(taskService.get(store.get(call.id).taskId).repos[0]!.worktreePath!)
+    complete(session, full)
+    await waitFor(() => store.get(call.id).state === 'review')
+    await waitFor(() => sent(parentSession()!).some((text) => text.includes('完整结果见任务会话')))
+    const back = store.get(call.id)
+    const message = sent(parentSession()!).find((text) => text.includes('完整结果见任务会话'))!
+    expect(message).toContain(`完整结果见任务会话 ${back.conversationId}`)
+    expect(message).toContain('已截断')
+    expect(message).not.toContain('TAIL')
+    expect(back.result).toContain('TAIL')
+  })
+
   it('plans first where asked, the plan approved by itself, kept on the task, and carried out in the task\'s mode', async () => {
     const call = await dispatch({ plan: true })
     const session = await started(call.id)
