@@ -42,6 +42,8 @@ describe('conversation files', () => {
     expect(await files.resolve('chat', 'src')).toMatchObject({ kind: 'directory' })
     expect(await files.resolve('chat', '~')).toMatchObject({ path: homedir(), kind: 'directory' })
     expect(await files.resolve('chat', path.join(root, 'outside.txt'))).toMatchObject({ root: null, relative: null })
+    expect(await files.read('chat', path.join(root, 'outside.txt'))).toMatchObject({ kind: 'text', text: 'outside' })
+    expect(await files.readBytes('chat', path.join(root, 'outside.txt'), 0, 7)).toMatchObject({ kind: 'bytes', size: 7 })
   })
 
   it('reads UTF-8 text and empty files, and distinguishes missing files and directories', async () => {
@@ -110,19 +112,6 @@ describe('conversation files', () => {
     await expect(deleted.resolve('deleted', primary)).rejects.toThrow('conversation not found')
   })
 
-  it('refuses to read outside the projects, directly or through a link', async () => {
-    const outside = path.join(root, 'outside.txt')
-    await writeFile(outside, 'outside')
-    await expect(files.read('chat', outside)).rejects.toMatchObject({ reason: 'file-path-invalid' })
-    await expect(files.readBytes('chat', outside, 0, 1)).rejects.toMatchObject({ reason: 'file-path-invalid' })
-    if (process.platform !== 'win32') {
-      const link = path.join(primary, 'link.txt')
-      await symlink(outside, link)
-      await expect(files.read('chat', link)).rejects.toMatchObject({ reason: 'file-outside-project' })
-      await expect(files.readBytes('chat', link, 0, 1)).rejects.toMatchObject({ reason: 'file-outside-project' })
-    }
-  })
-
   it('lists a project folder with folders first in natural order, hiding .git', async () => {
     await Promise.all([writeFile(path.join(primary, 'b10.ts'), ''), writeFile(path.join(primary, 'b2.ts'), ''), writeFile(path.join(primary, 'A.md'), '')])
     const listing = await files.list('chat', primary)
@@ -189,12 +178,8 @@ describe('conversation files', () => {
     expect(await files.resolve(scope, 'notes.md')).toMatchObject({ path: file, root: extra, relative: 'notes.md' })
     expect((await files.list(scope, extra)).entries.map((entry) => entry.name)).toEqual(['notes.md'])
     await expect(files.list(scope, primary)).rejects.toThrow('项目')
-    expect(await files.read(scope, file)).toMatchObject({ kind: 'text', text: 'before' })
-    expect(await files.readBytes(scope, file, 0, 6)).toMatchObject({ base64: Buffer.from('before').toString('base64') })
     expect(await files.write(scope, file, 'after', null)).toMatchObject({ kind: 'saved' })
     await writeFile(path.join(primary, 'x.ts'), 'x')
-    await expect(files.read(scope, path.join(primary, 'x.ts'))).rejects.toMatchObject({ reason: 'file-path-invalid' })
-    await expect(files.readBytes(scope, path.join(primary, 'x.ts'), 0, 1)).rejects.toMatchObject({ reason: 'file-path-invalid' })
     await expect(files.write(scope, path.join(primary, 'x.ts'), 'y', null)).rejects.toThrow('项目')
     expect(() => fileScope(undefined, undefined)).toThrow('需要会话或项目目录')
     expect(() => fileScope(undefined, ['relative'])).toThrow('绝对路径')

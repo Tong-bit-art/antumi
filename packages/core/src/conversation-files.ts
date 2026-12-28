@@ -71,34 +71,18 @@ export class ConversationFiles {
     return null
   }
 
-  // The file's real path when it is inside the scope's folders, directly or through a link; a
-  // missing or unreadable file comes back as unavailable, as reading it would. A path outside the
-  // folders is refused, the same as listing and saving.
-  private async readablePath(scope: FileScope, file: string): Promise<{ real: string } | { kind: 'unavailable'; reason: 'not-found' | 'unreadable' }> {
-    const roots = this.roots(scope)
-    if (!path.isAbsolute(file)) throw new Rejection('file-path-invalid', '读取文件需要绝对路径')
-    if (projectLocation(path.normalize(file), roots).root === null) throw new Rejection('file-path-invalid', '只能读取项目里的文件')
-    try {
-      const real = await realpath(file)
-      const realRoots = await Promise.all(roots.map((root) => realpath(root).catch(() => root)))
-      if (projectLocation(real, realRoots).root === null) throw new Rejection('file-outside-project', '只能读取项目里的文件')
-      return { real }
-    } catch (error) {
-      if (error instanceof Rejection) throw error
-      return { kind: 'unavailable', reason: missing(error) ? 'not-found' : 'unreadable' }
-    }
-  }
-
+  // Reading is not held to the scope's folders as listing and saving are: a chat opens files outside
+  // its projects too, such as a plan or a scratch file the agent wrote.
   async read(scope: FileScope, file: string): Promise<FileRead> {
-    const found = await this.readablePath(scope, file)
-    if (!('real' in found)) return found
+    this.roots(scope)
+    if (!path.isAbsolute(file)) throw new Rejection('file-path-invalid', '读取文件需要绝对路径')
     try {
-      const info = await stat(found.real)
+      const info = await stat(file)
       if (info.isDirectory()) return { kind: 'unavailable', reason: 'is-directory' }
       if (!info.isFile()) return { kind: 'unavailable', reason: 'binary' }
       if (info.size > MAX_FILE_PREVIEW_BYTES) return { kind: 'unavailable', reason: 'too-large' }
       // Nonblocking also protects against a regular file being replaced with a pipe before open.
-      const handle = await open(found.real, constants.O_RDONLY | constants.O_NONBLOCK)
+      const handle = await open(file, constants.O_RDONLY | constants.O_NONBLOCK)
       try {
         const opened = await handle.stat()
         if (!opened.isFile()) return { kind: 'unavailable', reason: opened.isDirectory() ? 'is-directory' : 'binary' }
@@ -128,14 +112,14 @@ export class ConversationFiles {
 
   // One piece of any file, for a plugin's viewer to join up; length 0 only looks at it.
   async readBytes(scope: FileScope, file: string, offset: number, length: number): Promise<FileBytes> {
-    const found = await this.readablePath(scope, file)
-    if (!('real' in found)) return found
+    this.roots(scope)
+    if (!path.isAbsolute(file)) throw new Rejection('file-path-invalid', '读取文件需要绝对路径')
     try {
-      const info = await stat(found.real)
+      const info = await stat(file)
       const refusal = bytesRefusal(info)
       if (refusal) return refusal
       if (length === 0) return { kind: 'bytes', base64: '', size: info.size, mtimeMs: info.mtimeMs }
-      const handle = await open(found.real, constants.O_RDONLY | constants.O_NONBLOCK)
+      const handle = await open(file, constants.O_RDONLY | constants.O_NONBLOCK)
       try {
         const opened = await handle.stat()
         const replaced = bytesRefusal(opened)
