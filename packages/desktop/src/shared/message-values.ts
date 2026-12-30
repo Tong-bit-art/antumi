@@ -8517,6 +8517,7 @@ export interface MessageValues {
   "PluginBeforeTool.or": NoValues
   "PluginBeforeTool.paused": { error: unknown }
   "PluginBeforeTool.resumed": NoValues
+  "PluginBeforeTool.members": NoValues
   "PluginRecords.title": NoValues
   "PluginRecords.broken": NoValues
   "PluginRecords.newer": NoValues

@@ -15,18 +15,18 @@ describe('asking plugins before an agent acts, through real plugin processes', (
   let root: string
   let backend: Awaited<ReturnType<typeof backendService>>
   let hook: PluginBeforeTool
-  let visible: boolean
+  let scope: 'visible' | 'member' | 'hidden'
   let lines: string[]
   const make = (limits = new PluginRateLimits()) => new PluginBeforeTool({
     targets: () => backend.plugins.beforeToolTargets(),
     ask: (id, call, signal) => backend.plugins.askBeforeTool(id, call, signal),
-    visible: () => visible, limits, changed: () => backend.plugins.refresh(), log: (line) => lines.push(line)
+    scope: () => scope, limits, changed: () => backend.plugins.refresh(), log: (line) => lines.push(line)
   })
   beforeEach(async () => {
     root = await mkdtemp(path.join(os.tmpdir(), 'antumi-plugin-before-tool-'))
     backend = await backendService(root, { beforeTool: { paused: (id) => hook?.paused(id) ?? null, reset: (id) => hook?.reset(id) } }, () => hook?.rebuild())
     hook = make()
-    visible = true
+    scope = 'visible'
     lines = []
   })
   afterEach(async () => { await backend.close(); await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) })
@@ -51,9 +51,26 @@ describe('asking plugins before an agent acts, through real plugin processes', (
     const info = await install('acme.guard', { beforeTool: { deny: 'no' } })
     expect(hook.ask({ ...push, command: 'git status' })).toBeNull()
     expect(hook.ask({ conversationId: 'c1', kind: 'edit', tool: 'Write', title: 'git push', paths: ['git push'] })).toBeNull()
-    visible = false
+    scope = 'hidden'
     expect(hook.ask(push)).toBeNull()
     expect(await calls(info.id)).toEqual([])
+  })
+
+  it('watches team and delegated members only for guards that opt in, and knows nothing of locked or group conversations', async () => {
+    const normal = await install('acme.guard', { beforeTool: { deny: 'no' } })
+    const member = await install('acme.members', { beforeTool: { deny: 'members no' } }, { label: 'Edits for members', match: { kinds: ['edit'] }, members: true })
+    expect(member.beforeTool).toEqual({ label: 'Edits for members', match: { kinds: ['edit'] }, members: true })
+    scope = 'member'
+    const edit = { conversationId: 'm1', kind: 'edit' as const, tool: 'Write', title: 'git push', paths: ['git push'] }
+    expect(hook.kinds('member')).toEqual(['edit'])
+    expect(hook.kinds('visible')).toEqual(expect.arrayContaining(['command', 'edit']))
+    expect(await hook.ask(edit)).toEqual({ refusedBy: { plugin: 'acme.members', name: 'members', text: 'members no' }, notes: [] })
+    expect(await hook.ask({ ...push, conversationId: 'm1' })).toBeNull()
+    expect(await calls(normal.id)).toEqual([])
+    expect(await calls(member.id)).toHaveLength(1)
+    scope = 'hidden'
+    expect(hook.ask(edit)).toBeNull()
+    expect(await calls(member.id)).toHaveLength(1)
   })
 
   it('collects notes, lets a refusal go before them without waiting for the rest, and asks three at most', async () => {
@@ -102,8 +119,8 @@ describe('asking plugins before an agent acts, through real plugin processes', (
   })
 
   it('looks at nothing while no plugin declares it', () => {
-    const see = vi.fn(() => true)
-    const idle = new PluginBeforeTool({ targets: () => [], ask: vi.fn(), visible: see, limits: new PluginRateLimits(), changed() {} })
+    const see = vi.fn(() => 'visible' as const)
+    const idle = new PluginBeforeTool({ targets: () => [], ask: vi.fn(), scope: see, limits: new PluginRateLimits(), changed() {} })
     idle.rebuild()
     const lower = vi.spyOn(String.prototype, 'toLowerCase')
     expect(idle.ask(push)).toBeNull()

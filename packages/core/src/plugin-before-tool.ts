@@ -3,6 +3,7 @@ import { EventBreaker } from './plugin-event-queue'
 import { PluginNeverRan } from './plugin-process-slots'
 import type { PluginRateLimits } from './plugin-rate-limits'
 import type { PluginBeforeToolTarget } from './plugin-service'
+import type { PluginBeforeToolScope } from './plugin-targets'
 
 export const BEFORE_TOOL_MS = 3000
 export const MAX_BEFORE_TOOL_PLUGINS = 3
@@ -10,8 +11,9 @@ export const MAX_BEFORE_TOOL_PLUGINS = 3
 export type BeforeToolDeps = {
   targets(): PluginBeforeToolTarget[]
   ask(id: string, call: PluginToolCall, signal: AbortSignal): Promise<PluginBeforeToolAnswer>
-  // Whether plugins may know of the conversation, as events are held to (pluginVisible).
-  visible(conversationId: string): boolean
+  // Whether plugins may know of the conversation, a team or delegated member guard may opt in to,
+  // or neither (pluginBeforeToolScope).
+  scope(conversationId: string): PluginBeforeToolScope
   limits: Pick<PluginRateLimits, 'take'>
   // Who is paused changed: the plugin listing carries it.
   changed(): void
@@ -50,7 +52,9 @@ export class PluginBeforeTool {
 
   get size(): number { return this.entries.length }
 
-  kinds(): BeforeToolKind[] { return [...new Set(this.entries.flatMap((entry) => entry.declaration.match.kinds))] }
+  kinds(scope: Exclude<PluginBeforeToolScope, 'hidden'> = 'visible'): BeforeToolKind[] {
+    return [...new Set(this.entries.filter((entry) => scope === 'visible' || entry.declaration.members === true).flatMap((entry) => entry.declaration.match.kinds))]
+  }
 
   paused(id: string): { error: string; at: number } | null { return this.breakers.get(id)?.paused ?? null }
 
@@ -63,11 +67,13 @@ export class PluginBeforeTool {
     if (this.entries.length === 0) return null
     let text: string | undefined
     let lowered: string | undefined
+    const scope = this.deps.scope(call.conversationId)
+    if (scope === 'hidden') return null
     const full = () => (text ??= beforeToolText(call))
     const lower = () => (lowered ??= full().toLowerCase())
-    const matched = this.entries.filter((entry) => entry.declaration.match.kinds.includes(call.kind) && !this.breakers.get(entry.id)?.paused
-      && (entry.matcher === null || promptMatches(entry.matcher, full(), lower)))
-    if (matched.length === 0 || !this.deps.visible(call.conversationId)) return null
+    const matched = this.entries.filter((entry) => (scope === 'visible' || entry.declaration.members === true) && entry.declaration.match.kinds.includes(call.kind)
+      && !this.breakers.get(entry.id)?.paused && (entry.matcher === null || promptMatches(entry.matcher, full(), lower)))
+    if (matched.length === 0) return null
     const asked = matched.slice(0, MAX_BEFORE_TOOL_PLUGINS)
     if (matched.length > asked.length) this.log(`before tool: ${matched.length} plugins matched, ${matched.slice(asked.length).map((entry) => entry.id).join(', ')} not asked`)
     const answers = asked.map(async (entry) => ({ entry, answer: await this.askOne(entry, call) }))
