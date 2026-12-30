@@ -1010,6 +1010,14 @@ describe('ChannelService', () => {
       expect(channels.openings(profile.id)).toContain(true)
       await expect(channels.save({ ...base, id: alone.id, allowedUsers: ['U1'] })).rejects.toMatchObject({ reason: 'agent-no-lockdown' })
     })
+
+    it('holds a save that leaves allowGroupMembers out to what is kept of it', async () => {
+      profiles = [{ ...developer, agent: 'opencode' }]
+      const base = { profileId: profile.id, platform: 'feishu' as const, open: false, ownerOpen: true }
+      const alone = await channels.save({ ...base, allowGroupMembers: true })
+      await expect(channels.save({ ...base, id: alone.id, allowedPlaces: ['C1'] })).rejects.toMatchObject({ reason: 'agent-no-lockdown' })
+      expect(await channels.save({ ...base, id: alone.id, allowedPlaces: ['C1'], allowGroupMembers: false })).toMatchObject({ allowedPlaces: ['C1'], allowGroupMembers: false })
+    })
   })
 
   it('takes an event once, however often it is delivered', async () => {
