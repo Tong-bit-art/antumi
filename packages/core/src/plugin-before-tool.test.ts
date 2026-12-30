@@ -24,16 +24,16 @@ describe('asking plugins before an agent acts, through real plugin processes', (
   })
   beforeEach(async () => {
     root = await mkdtemp(path.join(os.tmpdir(), 'antumi-plugin-before-tool-'))
-    backend = await backendService(root, { beforeTool: { paused: (id) => hook?.paused(id) ?? null, reset: (id) => hook?.reset(id) } }, () => hook?.rebuild())
+    backend = await backendService(root, { beforeTool: { paused: (id) => hook?.paused(id) ?? null, reset: (id) => hook?.reset(id) } }, () => hook?.rebuild(), '0.27.0')
     hook = make()
     scope = 'visible'
     lines = []
   })
   afterEach(async () => { await backend.close(); await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) })
 
-  const install = async (id: string, behavior: Record<string, unknown> = {}, declared: unknown = DECLARED) => {
+  const install = async (id: string, behavior: Record<string, unknown> = {}, declared: unknown = DECLARED, engines?: string) => {
     const from = path.join(root, `input-${id}`)
-    await pluginFixture(from, { id, source: null, behavior: { features: ['beforeTool'], ...behavior }, extra: { name: id.split('.')[1], access: ACCESS, contributes: { beforeTool: declared } } })
+    await pluginFixture(from, { id, source: null, behavior: { features: ['beforeTool'], ...behavior }, extra: { name: id.split('.')[1], access: ACCESS, contributes: { beforeTool: declared }, ...(engines ? { engines: { antumi: engines } } : {}) } })
     return backend.plugins.install({ kind: 'local', path: from })
   }
   const calls = async (id: string) => (await readFile(path.join(root, 'plugins', id, '1.0.0', 'calls.log'), 'utf8').catch(() => '')).split('\n').filter(Boolean).map((line) => JSON.parse(line) as { method: string; params: Record<string, unknown> })
@@ -41,7 +41,7 @@ describe('asking plugins before an agent acts, through real plugin processes', (
   it('lists the declaration, tells the plugin of a matching call and takes its refusal, on record', async () => {
     const info = await install('acme.guard', { beforeTool: { deny: ' No force pushes. ' } })
     expect(info.beforeTool).toEqual(DECLARED)
-    expect(hook.kinds()).toEqual(['command'])
+    expect(hook.kinds('visible')).toEqual(['command'])
     expect(await hook.ask(push)).toEqual({ refusedBy: { plugin: 'acme.guard', name: 'guard', text: 'No force pushes.' }, notes: [] })
     expect(await calls(info.id)).toMatchObject([{ method: 'beforeTool', params: { ...push, context: { dataDir: expect.any(String) } } }])
     expect(backend.plugins.runs(info.id).runs[0]).toMatchObject({ kind: 'beforeTool', name: 'Bash', outcome: 'ok' })
@@ -58,7 +58,7 @@ describe('asking plugins before an agent acts, through real plugin processes', (
 
   it('watches team and delegated members only for guards that opt in, and knows nothing of locked or group conversations', async () => {
     const normal = await install('acme.guard', { beforeTool: { deny: 'no' } })
-    const member = await install('acme.members', { beforeTool: { deny: 'members no' } }, { label: 'Edits for members', match: { kinds: ['edit'] }, members: true })
+    const member = await install('acme.members', { beforeTool: { deny: 'members no' } }, { label: 'Edits for members', match: { kinds: ['edit'] }, members: true }, '>=0.27.0')
     expect(member.beforeTool).toEqual({ label: 'Edits for members', match: { kinds: ['edit'] }, members: true })
     scope = 'member'
     const edit = { conversationId: 'm1', kind: 'edit' as const, tool: 'Write', title: 'git push', paths: ['git push'] }
@@ -71,6 +71,17 @@ describe('asking plugins before an agent acts, through real plugin processes', (
     scope = 'hidden'
     expect(hook.ask(edit)).toBeNull()
     expect(await calls(member.id)).toHaveLength(1)
+  })
+
+  it('looks the conversation up only for a call that matches', async () => {
+    await install('acme.guard')
+    const see = vi.fn(() => 'hidden' as const)
+    const own = new PluginBeforeTool({ targets: () => backend.plugins.beforeToolTargets(), ask: vi.fn(), scope: see, limits: new PluginRateLimits(), changed() {} })
+    own.rebuild()
+    expect(own.ask({ ...push, command: 'git status' })).toBeNull()
+    expect(see).not.toHaveBeenCalled()
+    expect(own.ask(push)).toBeNull()
+    expect(see).toHaveBeenCalledOnce()
   })
 
   it('collects notes, lets a refusal go before them without waiting for the rest, and asks three at most', async () => {

@@ -1308,7 +1308,7 @@ runPlugin({
 
 `keywords` 和 `pattern` 可以不写，不写就是这几类操作每次都问；写了则只在内容里找到时才问，写法和限制同[发送前补充上下文](#发送前补充上下文)。比对只看前 16,000 个字符。尽量写窄：每问一次就要启动一个进程，智能体也可能要多等一会儿。
 
-默认只问插件看得到的普通会话。加上 `"members": true` 后，团队成员和委派出去的成员在运行匹配的操作前也会问这个插件（被聊天平台锁死的会话、小助手和群聊仍不问；插件仍看不到这些会话的内容，只收到这次的 `PluginToolCall`，拒绝或提示显示在该成员的会话里）。
+**团队成员和委派出去的成员**默认不问。在 `beforeTool` 里加上 `"members": true`，它们运行匹配的操作前也会问；聊天平台锁定的会话、小助手和群聊仍不问。插件还是读不到成员的会话，只收到这次操作，拒绝和提示显示在那个成员的会话里。用了它，`engines.antumi` 必须从 `>=0.27.0` 或更高写起，否则拒绝安装。
 
 **收到什么**：`{ conversationId, kind, tool, title, command?, paths?, truncated? }`。`tool` 是智能体自己的叫法（`Bash`、`commandExecution`、`mcp__github__create_issue`），各家不同，判断时优先用 `kind`。`command` 最多 16,000 个字符，`paths` 最多 200 个、按智能体写的原样给，可能是相对路径；被截短时 `truncated` 为 `true`。要写进文件的内容不给。
 
@@ -1637,6 +1637,8 @@ SDK 0.11.0 在此之上加了视图、引用来源、补充上下文和页面订
 只读的会话（`conversations.create` 的 `readOnly` 和 `PluginConversation.readOnly`）要 SDK 0.23.0。旧 Antumi 会忽略 `readOnly`，把会话按用户的默认模式打开，所以 `engines.antumi` 要从 `>=0.24.0` 写起，或者检查返回的 `conversation.readOnly`。见[只读的会话](#只读的会话)。
 
 读取 PR（`pullRequests.*`）同样要 SDK 0.23.0。旧 Antumi 不认识范围 `pullRequests:read`，会拒绝安装用它的插件，所以 `engines.antumi` 要从 `>=0.24.0` 写起。见[读取 PR](#读取-pr)。
+
+`beforeTool` 的 `members` 要 SDK 0.26.0。旧 Antumi 会丢掉它，团队成员就没有检查，所以 `engines.antumi` 必须从 `>=0.27.0` 或更高写起，否则拒绝安装。见[在智能体动手前拦下](#在智能体动手前拦下)。
 
 一直运行的后台（`background`）要 SDK 0.26.0。旧 Antumi 会丢掉它，所以 `engines.antumi` 必须从 `>=0.27.0` 或更高写起，否则拒绝安装。见[一直运行的后台](#一直运行的后台)。
 
