@@ -1,3 +1,4 @@
+import type { Task } from '@antumi/protocol'
 import { localized, t, tr, useLocale } from '../i18n'
 import { failedUnseen } from '@antumi/protocol'
 import { useEffect, useRef, useState } from 'react'
@@ -8,7 +9,7 @@ import { hostName, useSeveralHosts } from '../host-links'
 import { openHostSettings } from '../front-host'
 import type { ConnectionState } from '../host-store'
 import { openGuide, setSchedulesOpen, setSettingsOpen, setWorktreesOpen, toggleBrowserPanel, toggleDevicesPanel, toggleFilesPanel, toggleGitPanel, togglePluginPanel, togglePortsPanel, useSchedulesOpen, useWindow } from '../window-store'
-import { ALL_TABS, useBrowserTabs } from '../browser-state'
+import { useBrowserTabCount } from '../browser-state'
 import { formatBytes, worktreeRows, worktreeSummary } from '../worktree-groups'
 import { useWorktrees } from '../worktree-store'
 import { useShortcutLabel } from '../keyboard-shortcuts'
@@ -197,8 +198,9 @@ function SupportButton() {
 function BrowserButton({ side }: { side?: TooltipSide }) {
   const shortcut = usePanelShortcut('toggle-browser')
   const supported = useBrowserSupported()
-  const open = useWindow((s) => s.browserPanelOpen || s.panelWindows.includes('browser'))
-  const count = useBrowserTabs((s) => s[ALL_TABS]?.tabs.length ?? 0)
+  const windowed = useWindow((s) => s.panelWindows.includes('browser'))
+  const open = useWindow((s) => s.browserPanelOpen) || windowed
+  const count = useBrowserTabCount(windowed)
   if (!supported) return null
   return (
     <button
@@ -462,12 +464,14 @@ function AwakeButton() {
   )
 }
 
+const EMPTY_TASKS: Record<string, Task> = {}
+
 // How many worktrees Antumi has laid out and what they take, and how many could go: they are never
 // removed of Antumi's own accord, so this is where the user sees them pile up.
 function WorktreeButton() {
   const supported = useWorktreesSupported()
   const list = useWorktrees((s) => s.list)
-  const tasks = useCore((s) => s.tasks)
+  const tasks = useCore((s) => (supported && list && list.length > 0 ? s.tasks : EMPTY_TASKS))
   const open = useWindow((s) => s.worktreesOpen && !s.marketOpen)
   if (!supported || !list || list.length === 0) return null
   const { count, bytes, cleanable } = worktreeSummary(worktreeRows(list, tasks))

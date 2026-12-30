@@ -682,6 +682,9 @@ export interface MessageValues {
   "Squads.newDevelopmentSquad": NoValues
   "Squads.aReadOnlyLeaderCoordinatesMembersBreaksDown": NoValues
   "Squads.newSquad_1931": { value1: unknown }
+  "Squads.teamToolSettings": NoValues
+  "Squads.callsOff": NoValues
+  "Squads.turnCallsOn": NoValues
   "TaskExecutorPicker.unavailable": NoValues
   "TaskExecutorPicker.chooseLater": NoValues
   "TaskExecutorPicker.recommendedSingleAgent": NoValues
@@ -3835,6 +3838,7 @@ export interface MessageValues {
   "BrowserSidePanel.maximize": NoValues
   "BrowserSidePanel.hideBrowser": NoValues
   "BrowserSidePanel.hideBrowserKeepsRunning": NoValues
+  "BrowserSidePanel.settings": NoValues
   "PanelWindow.openSeparate": NoValues
   "PanelWindow.openSeparateHint": NoValues
   "PanelWindow.returnToMain": NoValues
@@ -4387,6 +4391,7 @@ export interface MessageValues {
   "ConversationList.investigatedFrom": { value1: unknown }
   "ConversationList.forkedFromDeleted": NoValues
   "ConversationList.openSource": NoValues
+  "ConversationList.autoArchiveSettings": NoValues
   "ConversationBranches.switchedToAgentWillBeNotifiedWithYour": { branch: unknown }
   "ConversationBranches.thereAreUncommittedChangesCommitOrStashThem": { value1: unknown }
   "ConversationBranches.alsoUseThisDirectoryAndWillSeeDifferent": { count: number; value1: unknown }
@@ -6056,6 +6061,8 @@ export interface MessageValues {
   "TranslateButton.clickToRetry": { value1: unknown }
   "TranslateButton.translateUsingThisAgentSSmallModel": { what: unknown }
   "TranslateButton.retryTranslation": NoValues
+  "UsageBar.largeTasks": NoValues
+  "UsageBar.routineTasks": NoValues
   "UsageBar.toppedUpBalance": NoValues
   "UsageBar.grantedBalance": NoValues
   "UsageBar.signInCredentialsExpiredRunToRefresh": { value1: unknown }
@@ -6182,6 +6189,7 @@ export interface MessageValues {
   "WorktreeManager.tempNote": NoValues
   "WorktreeManager.othersTotal": { count: unknown; size: unknown; counting: string }
   "WorktreeManager.externalCaution": { count: number | string; recent: number }
+  "WorktreeManager.settings": NoValues
   "chatSurface.uncommittedProjectChangesMayIncludeYourOwnClick": NoValues
   "markdownLivePreview.clickToOpen": { PRIMARY_KEY_LABEL: unknown }
   "conversationState.justNow": NoValues
@@ -8336,6 +8344,9 @@ export interface MessageValues {
   "PluginRuns.mention": NoValues
   "PluginRuns.tool": NoValues
   "PluginRuns.beforeTool": NoValues
+  "PluginRuns.background": NoValues
+  "PluginRuns.memory": { size: unknown }
+  "PluginRuns.since": { time: unknown }
   "PluginRuns.quota": NoValues
   "PluginRuns.checkinInspect": NoValues
   "PluginRuns.checkinClaim": NoValues
@@ -8462,6 +8473,15 @@ export interface MessageValues {
   "PluginMemory.nameWithId": { name: unknown; id: unknown }
   "PluginMemory.paused": { error: unknown }
   "PluginMemory.resumed": NoValues
+  "PluginBackground.added": NoValues
+  "PluginBackground.stays": { label: unknown }
+  "PluginBackground.running": NoValues
+  "PluginBackground.restarting": { error: unknown }
+  "PluginBackground.waiting": { count: unknown }
+  "PluginBackground.paused": { error: unknown }
+  "PluginBackground.start": NoValues
+  "PluginBackground.installTitle": { name: unknown }
+  "PluginBackground.installBody": NoValues
   "PluginBeforeTool.when": { actions: unknown; label: unknown }
   "PluginBeforeTool.whenMatching": { actions: unknown; condition: unknown; label: unknown }
   "PluginBeforeTool.command": NoValues
