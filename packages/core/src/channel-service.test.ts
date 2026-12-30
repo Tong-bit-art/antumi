@@ -1038,6 +1038,21 @@ describe('ChannelService', () => {
     expect(store.outcomes(channel.id)).toEqual(['refused:acl', 'refused:acl', 'refused:acl', 'dropped:tenant', 'dropped:ignorable', 'dropped:ignorable'])
   })
 
+  it('lets anyone in an allowed group ask when allowGroupMembers is on, and keeps direct messages named', async () => {
+    await ask({ user: 'U9' })
+    expect(store.outcomes(channel.id)).toEqual(['refused:acl'])
+    channel = await channels.save({ ...channel, allowGroupMembers: true })
+    await ask({ user: 'U9' })
+    await ask({ user: 'U9', kind: 'direct', place: 'D1' })
+    await ask({ user: 'U9', place: 'C9' })
+    expect(store.outcomes(channel.id)).toEqual(['refused:acl', 'accepted', 'refused:acl', 'refused:acl'])
+    expect(channels.requests(channel.id, null, 10).items.map((request) => request.asker)).toEqual(['U9'])
+    // A save from a client that does not know the field keeps it.
+    const { allowGroupMembers: _unknown, ...older } = channel
+    channel = await channels.save(older)
+    expect(channel.allowGroupMembers).toBe(true)
+  })
+
   it('takes a direct message only where direct messages are let', async () => {
     await ask({ kind: 'direct', place: 'D1' })
     await deliverAll()

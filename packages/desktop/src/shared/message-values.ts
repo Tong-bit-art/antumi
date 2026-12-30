@@ -847,6 +847,9 @@ export interface MessageValues {
   "AgentChannels.followUpsScope": { scope: unknown }
   "AgentChannels.followUpsChip": NoValues
   "AgentChannels.allowDirect": NoValues
+  "AgentChannels.allowGroupMembers": NoValues
+  "AgentChannels.allowGroupMembersHint": NoValues
+  "AgentChannels.groupMembersChip": NoValues
   "AgentChannels.step5": NoValues
   "AgentChannels.dailyPerUser": NoValues
   "AgentChannels.dailyTotal": NoValues

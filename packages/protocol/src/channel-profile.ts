@@ -20,10 +20,13 @@ export function checkChannelProfile(profile: Answering, open: boolean): ChannelP
 // The ways a connection's conversations may run, as it is set: everyone else's (open) and, where it
 // sets one, the owner's. With nobody else named only the owner's counts, so an agent kind that
 // cannot be locked down can still answer its owner alone.
-export function channelOpenings(channel: Pick<ChannelFields, 'open' | 'ownerOpen'> & { allowedUsers?: readonly string[] }): boolean[] {
+export function channelOpenings(
+  channel: Pick<ChannelFields, 'open' | 'ownerOpen'> & { allowedUsers?: readonly string[]; allowedPlaces?: readonly string[]; allowGroupMembers?: boolean }
+): boolean[] {
   const others = channel.open === true
   if (channel.ownerOpen === undefined) return [others]
-  return channel.allowedUsers?.length ? [channel.ownerOpen, others] : [channel.ownerOpen]
+  const othersAnswer = Boolean(channel.allowedUsers?.length) || Boolean(channel.allowGroupMembers && channel.allowedPlaces?.length)
+  return othersAnswer ? [channel.ownerOpen, others] : [channel.ownerOpen]
 }
 
 // What keeps an agent from answering on the connections it has, each as it is set (the first

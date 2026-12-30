@@ -12,10 +12,13 @@ export function isOwner(channel: StoredChannel, user: string): boolean {
 }
 
 // Whether they may ask here. The owner always may in a direct chat; in a group, everyone needs it
-// named, as the answer is read by all in it.
+// named, as the answer is read by all in it, unless the connection lets anyone in an allowed group
+// ask (allowGroupMembers). Direct messages always need the asker named.
 export function mayAsk(channel: StoredChannel, user: string, direct: boolean, place: string): boolean {
   const owner = isOwner(channel, user)
-  return (owner || channel.allowedUsers.includes(user)) && (direct ? owner || channel.allowDirect : channel.allowedPlaces.includes(place))
+  const allowedPlace = !direct && channel.allowedPlaces.includes(place)
+  const named = owner || channel.allowedUsers.includes(user) || (allowedPlace && channel.allowGroupMembers === true)
+  return named && (direct ? owner || channel.allowDirect : channel.allowedPlaces.includes(place))
 }
 
 // Whether a conversation opened for them now runs open.
