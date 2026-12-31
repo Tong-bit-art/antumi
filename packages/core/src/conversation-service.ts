@@ -4789,7 +4789,7 @@ export class ConversationService {
   // own would go, if nobody has answered by then. Null where none is asked; else whether one refused.
   private askPlugins(conversationId: string, items: readonly ChatItem[], item: Approval): Promise<boolean> | null {
     const key = `${conversationId}:${item.stageId}:${item.requestId}`
-    if (!this.beforeTool?.size || item.resolution !== null || isPlanApproval(item) || isAntumiRequest(item.requestId) || antumiToolAnswer(item) || this.pluginsAsked.has(key)) return null
+    if (!this.beforeTool?.size || item.resolution !== null || isPlanApproval(item) || isAntumiRequest(item.requestId) || this.antumiAnswer(conversationId, item) || this.pluginsAsked.has(key)) return null
     // A call held for them before the agent asked was put to them then.
     const noted = item.toolItemId ? this.chats.notedOn(conversationId, item.toolItemId) : undefined
     const asked = noted ? (noted.length ? Promise.resolve({ refusedBy: null, notes: [...noted] }) : null)
@@ -4883,13 +4883,18 @@ export class ConversationService {
   // their own rules above, which this leaves as they are.
   private answerAntumiTools(conversationId: string, items: readonly ChatItem[]): void {
     for (const item of items) {
-      const answer = antumiToolAnswer(item)
+      const answer = this.antumiAnswer(conversationId, item)
       if (!answer || item.kind !== 'approval') continue
       const key = `${conversationId}:${item.stageId}:${item.requestId}`
       if (this.autoAnswered.has(key)) continue
       this.autoAnswered.add(key)
       void this.answerFor(conversationId, item.stageId, item.requestId, answer)
     }
+  }
+
+  private antumiAnswer(conversationId: string, item: ChatItem): ChatAnswer | null {
+    const agent = item.kind === 'approval' && item.resolution === null ? this.store.get(conversationId)?.agent : undefined
+    return agent ? antumiToolAnswer(item, adapterOf(agent).mcpApproval) : null
   }
 
   // A question its agent asks in a conversation opened for a chat platform's asker, while nobody

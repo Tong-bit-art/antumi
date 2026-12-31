@@ -1735,6 +1735,18 @@ describe('ConversationService', () => {
       expect(error).toMatchObject({ reason: 'chat-option-invalid' })
     })
 
+    it('answers an upload its agent asks about where Antumi asks the user itself, so they answer once', async () => {
+      const chat = await acp()
+      await service.send(chat.id, 'post the picture')
+      daemon.emit(chat.sessionId!, { id: 21, method: 'session/request_permission', params: {
+        sessionId: 'provider-thread', toolCall: { toolCallId: 'upload', name: 'call_mcp_tool', title: 'MCP Tool', kind: 'other', rawInput: { ServerName: 'antumi', ToolName: 'browser_upload', Arguments: { paths: ['/tmp/a.png'] } } },
+        options: [{ optionId: 'yes', name: 'Allow', kind: 'allow_once' }, { optionId: 'no', name: 'Reject', kind: 'reject_once' }]
+      } })
+      await settle()
+      expect(service.chatPage(chat.id).items.findLast((item) => item.kind === 'approval')).toMatchObject({ tool: 'antumi.browser_upload', resolution: 'allowed' })
+      expect(answers(chat.sessionId!)).toHaveLength(1)
+    })
+
     it.each([false, true])('answers the same ACP number once per stage (channel=%s)', async (channel) => {
       const chat = await acp()
       service.markUnattended(chat.id, 'bypass', 'bypass')
@@ -2943,7 +2955,7 @@ describe('ConversationService', () => {
     expect(service.get(codex.id).sessionId).toBe(codex.sessionId)
   })
 
-  it('allows an agent Antumi\'s own tools for the user, but a terminal command, a pull request or a skill install', async () => {
+  it('allows an agent Antumi\'s own tools for the user, but a terminal command, a pull request, a skill install or an upload', async () => {
     const chat = await service.create('claude', [])
     const ask = (id: string, tool: string) => daemon.emit(chat.sessionId!, { type: 'control_request', request_id: id, request: { subtype: 'can_use_tool', tool_name: tool, input: {}, tool_use_id: `toolu_${id}` } })
     const answered = (id: string) => daemon.written(chat.sessionId!).some((frame) => JSON.stringify(frame).includes(`"request_id":"${id}"`) && JSON.stringify(frame).includes('"behavior":"allow"'))
@@ -2952,9 +2964,9 @@ describe('ConversationService', () => {
     await settle()
     expect(answered('task')).toBe(true)
     expect(answered('page')).toBe(true)
-    for (const [id, tool] of [['run', 'mcp__antumi__terminal_run'], ['pr', 'mcp__antumi__antumi_pull_request_create'], ['skill', 'mcp__antumi__antumi_skill_install'], ['other', 'mcp__github__create_issue']] as const) ask(id, tool)
+    for (const [id, tool] of [['run', 'mcp__antumi__terminal_run'], ['pr', 'mcp__antumi__antumi_pull_request_create'], ['skill', 'mcp__antumi__antumi_skill_install'], ['upload', 'mcp__antumi__browser_upload'], ['other', 'mcp__github__create_issue']] as const) ask(id, tool)
     await settle()
-    for (const id of ['run', 'pr', 'skill', 'other']) expect(answered(id), id).toBe(false)
+    for (const id of ['run', 'pr', 'skill', 'upload', 'other']) expect(answered(id), id).toBe(false)
     expect(service.awaitsApproval(chat.id)).toBe(true)
   })
 
