@@ -12528,6 +12528,7 @@ button.island-compact:focus-visible { outline: 2px solid var(--focus); outline-o
 .agent-status-mark > .agent-avatar { width: 16px; height: 16px; }
 /* A saved agent's face (AgentAvatar); each place it stands in sets its size. */
 .agent-avatar { display: block; flex-shrink: 0; }
+.agent-avatar[data-picture] { border-radius: 50%; object-fit: cover; }
 /* A large face moves with how its agent stands (avatar-motion.ts), set only on the agent cards and
    delegation cards. The hop plays once, when the attribute turns to done; a failed face keeps still. */
 [data-avatar-motion] > .agent-avatar { transform-origin: 50% 90%; }

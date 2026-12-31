@@ -568,6 +568,7 @@ export interface MessageValues {
   "labels.followUpWorktreeUnclear": NoValues
   "labels.followUpQuota": NoValues
   "labels.followUpFull": NoValues
+  "labels.avatarImageInvalid": NoValues
   "AgentCoordinator.coordinatesHint": NoValues
   "AgentCoordinator.unattendedHint": NoValues
   "AgentCoordinator.confirm": { name: unknown }
@@ -611,6 +612,10 @@ export interface MessageValues {
   "SquadBadge.icon": NoValues
   "SquadBadge.color": NoValues
   "SquadBadge.reset": NoValues
+  "SquadBadge.picture": NoValues
+  "SquadBadge.upload": NoValues
+  "SquadBadge.replacePicture": NoValues
+  "SquadBadge.removePicture": NoValues
   "Squads.details": NoValues
   "Squads.oneLeader": NoValues
   "Squads.moreMembers": NoValues
@@ -931,6 +936,11 @@ export interface MessageValues {
   "AgentChannels.pairLocked": NoValues
   "AgentChannels.pairExpired": NoValues
   "AgentChannels.pairAgain": NoValues
+  "AvatarCrop.title": NoValues
+  "AvatarCrop.hint": NoValues
+  "AvatarCrop.zoom": NoValues
+  "AvatarCrop.tooLarge": NoValues
+  "AvatarCrop.tooSmall": NoValues
   "AvatarPicker.title": NoValues
   "AvatarPicker.bot": NoValues
   "AvatarPicker.people": NoValues
@@ -938,6 +948,11 @@ export interface MessageValues {
   "AvatarPicker.apply": NoValues
   "AvatarPicker.shape": { id: string }
   "AvatarPicker.color": { id: string }
+  "AvatarPicker.image": NoValues
+  "AvatarPicker.choose": NoValues
+  "AvatarPicker.replace": NoValues
+  "AvatarPicker.hint": NoValues
+  "AvatarPicker.unreadable": NoValues
   "ProfileEditor.createRoute": NoValues
   "ProfileEditor.basics": NoValues
   "ProfileEditor.modelPermissions": NoValues
@@ -5372,7 +5387,6 @@ export interface MessageValues {
   "OverviewStream.nothingWaiting": NoValues
   "OverviewStream.nothingNew": NoValues
   "OverviewStream.nothingNext": NoValues
-  "OverviewStream.nothingWaitingHint": NoValues
   "OverviewStream.allowed": NoValues
   "OverviewStream.denied": NoValues
   "OverviewStream.answered": NoValues
@@ -8936,6 +8950,15 @@ export interface MessageValues {
   "DeviceSettings.clipboardDescription": NoValues
   "DeviceSettings.agentTools": NoValues
   "DeviceSettings.agentToolsDescription": NoValues
+  "Letters.springOpen": NoValues
+  "Letters.springSeal": NoValues
+  "Letters.springHello": NoValues
+  "Letters.springVisit": NoValues
+  "Letters.springToast": NoValues
+  "Letters.springWish": NoValues
+  "Letters.springAuthor": { author: unknown }
+  "Letters.springYear": { year: unknown }
+  "Letters.springDate": { day: string; year: unknown }
   "Letters.open": NoValues
   "Letters.stampDay": { day: unknown }
   "Letters.hello": NoValues

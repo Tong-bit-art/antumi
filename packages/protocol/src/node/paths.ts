@@ -32,6 +32,8 @@ export type AntumiPaths = {
   legacyJiraConfig: string
   // Images, by content hash; owner-only.
   attachments: string
+  // Pictures the user uploaded for agents and teams (AvatarImageStore).
+  avatars: string
   sessions: string
   // The hosted browser: where the desktop app says its host listens (owner-only), for core to
   // connect to. Earlier versions kept a Chromium download and profile here too.
@@ -69,6 +71,7 @@ export function antumiPaths(home: string = antumiHome()): AntumiPaths {
     chatSettings: path.join(home, 'chat-settings.json'),
     legacyJiraConfig: path.join(home, 'jira.json'),
     attachments: path.join(home, 'attachments'),
+    avatars: path.join(home, 'avatars'),
     sessions: path.join(home, 'sessions'),
     browser: path.join(home, 'browser'),
     browserHostFile: path.join(home, 'browser', 'host.json'),

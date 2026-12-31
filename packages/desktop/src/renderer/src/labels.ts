@@ -460,7 +460,8 @@ const REASON_TEXT: Record<string, string> = localized(() => ({
   'memory-undone': t('labels.memoryUndone'),
   'memory-history-not-found': t('labels.memoryHistoryNotFound'),
   'memory-forget-held': t('labels.memoryForgetHeld'),
-  'memory-project-unreadable': t('labels.memoryProjectUnreadable')
+  'memory-project-unreadable': t('labels.memoryProjectUnreadable'),
+  'avatar-image-invalid': t('labels.avatarImageInvalid')
 }))
 
 // Reasons whose message says what went wrong in the agent's own words, kept after the summary.
