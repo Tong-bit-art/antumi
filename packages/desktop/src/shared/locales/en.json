@@ -9690,6 +9690,15 @@
     "agentToolsDescription": "Takes effect the next time an agent starts."
   },
   "Letters": {
+    "springOpen": "Open your Lunar New Year letter",
+    "springSeal": "Fu",
+    "springHello": "Happy Lunar New Year!",
+    "springVisit": "I didn’t expect to find you busy with Antumi over the holiday. Just in time to wish you a happy new year!",
+    "springToast": "I hope you get to raise a glass with friends and family and lose track of time catching up with people you’ve missed.",
+    "springWish": "Wishing you and your family a safe and peaceful year. I hope you often find yourself doing something that makes you smile just thinking about it.",
+    "springAuthor": "Warmly, {author}",
+    "springYear": "Lunar New Year {year}",
+    "springDate": "{day, select, 0 {Lunar New Year’s Eve} 15 {Lantern Festival} other {Lunar New Year · Day {day}}} · {year}",
     "open": "A letter for you. Open it",
     "stampDay": "Day {day}",
     "hello": "Hello,",

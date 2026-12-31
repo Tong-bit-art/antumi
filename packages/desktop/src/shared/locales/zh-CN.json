@@ -9690,6 +9690,15 @@
     "agentToolsDescription": "从智能体下次启动起生效。"
   },
   "Letters": {
+    "springOpen": "拆开新春来信",
+    "springSeal": "福",
+    "springHello": "过年好！",
+    "springVisit": "没想到过年了，你还在用 Antumi 忙活呢。\n正好，给你拜年啦！",
+    "springToast": "愿你这几天，和亲朋好友开怀畅饮，\n和惦记的人聊得忘了时间。",
+    "springWish": "新的一年，祝你和家里人都平平安安。\n也祝你常有兴致，\n做点儿光是想想就高兴的事。",
+    "springAuthor": "{author} 敬上",
+    "springYear": "{year, select, 2027 {丁未羊年} 2028 {戊申猴年} 2029 {己酉鸡年} 2030 {庚戌狗年} other {{year}年}}",
+    "springDate": "{year, select, 2027 {二〇二七年} 2028 {二〇二八年} 2029 {二〇二九年} 2030 {二〇三〇年} other {{year}年}} · {day, select, 0 {除夕} 1 {正月初一} 2 {正月初二} 3 {正月初三} 4 {正月初四} 5 {正月初五} 6 {正月初六} 7 {正月初七} 8 {正月初八} 9 {正月初九} 10 {正月初十} 11 {正月十一} 12 {正月十二} 13 {正月十三} 14 {正月十四} other {元宵节}}",
     "open": "有你的一封信，点开看看",
     "stampDay": "第{day}天",
     "hello": "你好：",

@@ -9690,6 +9690,15 @@
     "agentToolsDescription": "Vale a partir da próxima inicialização do agente."
   },
   "Letters": {
+    "springOpen": "Abrir sua carta de Ano-Novo Lunar",
+    "springSeal": "Fu",
+    "springHello": "Feliz Ano-Novo Lunar!",
+    "springVisit": "Não esperava encontrar você trabalhando com o Antumi em pleno feriado. Cheguei bem a tempo de desejar um feliz ano-novo!",
+    "springToast": "Espero que você possa brindar com a família e os amigos e perder a noção do tempo conversando com quem estava com saudade.",
+    "springWish": "Desejo um ano de paz e saúde para você e sua família. Que você sempre tenha vontade de fazer coisas que dão alegria só de pensar.",
+    "springAuthor": "Com carinho, {author}",
+    "springYear": "Ano-Novo Lunar {year}",
+    "springDate": "{day, select, 0 {Véspera do Ano-Novo Lunar} 15 {Festival das Lanternas} other {Ano-Novo Lunar · Dia {day}}} · {year}",
     "open": "Uma carta para você. Abra",
     "stampDay": "Dia {day}",
     "hello": "Olá,",

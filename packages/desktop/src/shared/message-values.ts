@@ -8927,6 +8927,15 @@ export interface MessageValues {
   "DeviceSettings.clipboardDescription": NoValues
   "DeviceSettings.agentTools": NoValues
   "DeviceSettings.agentToolsDescription": NoValues
+  "Letters.springOpen": NoValues
+  "Letters.springSeal": NoValues
+  "Letters.springHello": NoValues
+  "Letters.springVisit": NoValues
+  "Letters.springToast": NoValues
+  "Letters.springWish": NoValues
+  "Letters.springAuthor": { author: unknown }
+  "Letters.springYear": { year: unknown }
+  "Letters.springDate": { day: string; year: unknown }
   "Letters.open": NoValues
   "Letters.stampDay": { day: unknown }
   "Letters.hello": NoValues
