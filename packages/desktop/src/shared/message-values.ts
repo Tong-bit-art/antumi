@@ -5370,7 +5370,6 @@ export interface MessageValues {
   "OverviewStream.nothingWaiting": NoValues
   "OverviewStream.nothingNew": NoValues
   "OverviewStream.nothingNext": NoValues
-  "OverviewStream.nothingWaitingHint": NoValues
   "OverviewStream.allowed": NoValues
   "OverviewStream.denied": NoValues
   "OverviewStream.answered": NoValues
