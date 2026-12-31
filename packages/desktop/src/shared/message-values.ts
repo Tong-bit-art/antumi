@@ -5788,6 +5788,10 @@ export interface MessageValues {
   "SquadWorkPanel.modelBusy": NoValues
   "SquadWorkPanel.leaderModelHint": NoValues
   "SquadWorkPanel.memberModelHint": NoValues
+  "SquadWorkPanel.defaultSpeed": NoValues
+  "SquadWorkPanel.teamSettings": { settings: unknown }
+  "SquadWorkPanel.useTeamSettings": NoValues
+  "SquadWorkPanel.useMemberTeamSettings": { name: unknown }
   "SquadWorkPanel.working_1865": { working: unknown }
   "SquadWorkPanel.queued_1866": { queued: unknown }
   "SquadWorkPanel.completed": { done: unknown }

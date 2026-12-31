@@ -3566,7 +3566,7 @@ export class ConversationService {
   }
 
   // The leader's next start must not depend on the spent model acknowledging a live switch.
-  async followSquadLeaderModel(id: string, agent: AgentKind, choice: ModelChoice): Promise<void> {
+  async followSquadLeaderModel(id: string, agent: AgentKind, choice: ModelChoice & Pick<StageRoute, 'serviceTier'>): Promise<void> {
     const leader = this.get(id)
     if (leader.starting || leader.chat?.request || (leader.sessionId && (!this.agentIdle(id) || this.awaitingMessage(id)))) {
       throw new Rejection('chat-busy', '请等队长当前工作结束或先停止团队')

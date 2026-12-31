@@ -636,6 +636,8 @@ In the task's **Team** panel, click **Change model** under the lead or another m
 
 The lead uses the new model for the next message or member result. Other members use it on their next assignment or when you click **Retry**. For a paused team, click **Resume team**. The change applies only to this run. The branch, working folder, roles, permissions and team defaults stay the same.
 
+Where the model offers it, you can pick a speed here too. If you change this member's model in the team settings later, the panel shows the new settings; click **Use in this task** to switch to them.
+
 ### Export a task's chat
 
 Only tasks can be exported; an ordinary conversation has no export yet. On the desktop, open the task's details or chat and click **More actions → Export chat as Markdown** at the top right. The file lists, in order, the user messages, agent replies and plan text recorded in each stage of the chat, and marks turns that did not finish. Images are noted by count. When viewing a team member's chat, what is exported is that member's chat.

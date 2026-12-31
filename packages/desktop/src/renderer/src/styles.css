@@ -12899,8 +12899,8 @@ button.squad-member-main { cursor: pointer; }
 .squad-member-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .squad-member-name .muted { font-size: 12px; }
 .squad-run-model { display: flex; flex-direction: column; gap: 8px; margin: 0 8px 8px 36px; font-size: 12px; color: var(--text-muted); }
-.squad-run-model > div:first-child { display: flex; align-items: baseline; gap: 8px; }
-.squad-run-model > div:first-child > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.squad-run-model > div { display: flex; align-items: baseline; gap: 8px; }
+.squad-run-model > div > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .squad-run-model .link-button { flex-shrink: 0; margin: 0; }
 .squad-member-detail { grid-column: 2 / 4; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 12px; color: var(--text-muted); }
 .squad-member-doing { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
