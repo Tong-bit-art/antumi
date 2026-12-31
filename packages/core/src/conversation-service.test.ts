@@ -1160,6 +1160,39 @@ describe('ConversationService', () => {
     expect(store.get(kept.id)?.archivedAt).toBeNull()
   })
 
+  it('puts a finished member away by itself, where it stays when its caller is archived and taken out', async () => {
+    const caller = await service.create('claude', [], false, { deferStart: true })
+    const done = await delegateOf(caller.id)
+    const other = await delegateOf(caller.id)
+    await service.setArchived(done.id, true)
+    expect(store.get(done.id)?.archivedAt).toEqual(expect.any(Number))
+    expect([store.get(caller.id)?.archivedAt, store.get(other.id)?.archivedAt]).toEqual([null, null])
+
+    await service.setArchived(caller.id, true)
+    expect(store.get(other.id)?.archivedAt).toEqual(expect.any(Number))
+    // An archived caller holds its members.
+    await expect(service.setArchived(done.id, false)).rejects.toMatchObject({ reason: 'squad-managed' })
+    await service.setArchived(caller.id, false)
+    expect(store.get(other.id)?.archivedAt).toBeNull()
+    expect(store.get(done.id)?.archivedAt).toEqual(expect.any(Number))
+
+    await service.setArchived(done.id, false)
+    expect(store.get(done.id)).toMatchObject({ archivedAt: null, parentConversationId: caller.id })
+    // Taken out, it goes with its caller again.
+    await service.setArchived(caller.id, true)
+    await service.setArchived(caller.id, false)
+    expect(store.get(done.id)?.archivedAt).toBeNull()
+  })
+
+  it('keeps a member whose call is still open, though its turn is over', async () => {
+    const caller = await service.create('claude', [], false, { deferStart: true })
+    const member = await delegateOf(caller.id)
+    service.setCallOpen((callId) => callId === store.get(member.id)?.agentCallId)
+    await expect(service.setArchived(member.id, true)).rejects.toMatchObject({ reason: 'delegation-running' })
+    service.setCallOpen(() => false)
+    await expect(service.setArchived(member.id, true)).resolves.toMatchObject({ id: member.id })
+  })
+
   it('does not start or send an agent turn while Git holds its repository', async () => {
     const created = await service.create('claude', [], false, { deferStart: true })
     service.setGitGuard(async () => { throw new Error('Git is busy') })

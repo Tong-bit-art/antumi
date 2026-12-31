@@ -802,7 +802,10 @@ export const MIGRATIONS = [
   `CREATE INDEX IF NOT EXISTS conversation_stages_provider_session ON conversation_stages(provider_session_id) WHERE provider_session_id IS NOT NULL;
    CREATE INDEX IF NOT EXISTS conversations_parent ON conversations(parent_conversation_id) WHERE parent_conversation_id IS NOT NULL;
    CREATE INDEX IF NOT EXISTS conversations_routine ON conversations(routine_id) WHERE routine_id IS NOT NULL;
-   CREATE INDEX IF NOT EXISTS chat_turns_ended ON chat_turns(ended_at) WHERE task_id IS NULL;`
+   CREATE INDEX IF NOT EXISTS chat_turns_ended ON chat_turns(ended_at) WHERE task_id IS NULL;`,
+  // A delegated member the user archived by itself (ConversationStore.setArchived): 1, and it stays archived
+  // when its caller is taken out.
+  `ALTER TABLE conversations ADD COLUMN archived_apart INTEGER NOT NULL DEFAULT 0;`
 ]
 
 

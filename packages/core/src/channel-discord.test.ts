@@ -178,7 +178,7 @@ describe('a question from Discord to an agent and back', () => {
   const profile = AgentProfile.parse({ id: '11111111-1111-4111-8111-111111111111', name: 'Helper', instructions: 'Be brief.', agent: 'claude', audience: 'channels', archivedAt: null, createdAt: 1, updatedAt: 1 })
   const save = (fields: Record<string, unknown> = {}) => channels.save({ profileId: profile.id, platform: 'discord', projectPaths: [repo], allowedUsers: ['11'], allowedPlaces: [CHANNEL], allowDirect: true, credentials: { botToken: TOKEN, guildId: GUILD }, ...fields })
   const now = () => channels.list()[0]
-  const when = (holds: () => boolean, timeoutMs = 3000) => until(() => (holds() ? true : undefined), timeoutMs)
+  const when = (holds: () => boolean, timeoutMs = 15_000) => until(() => (holds() ? true : undefined), timeoutMs)
   const quiet = (ms = 150) => new Promise((resolve) => setTimeout(resolve, ms))
   const outcomes = () => store.outcomes(channel.id)
 

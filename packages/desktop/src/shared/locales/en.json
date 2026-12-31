@@ -579,7 +579,8 @@
     "followUpWorktreeMerged": "Its branch is merged. Delegate again from the code as it is now",
     "followUpWorktreeUnclear": "How its worktree stands cannot be told (branch switched, or Git cannot read it). Delegate it again",
     "followUpQuota": "Its quota is used up. Try again once it resets",
-    "followUpFull": "Too much is handed out already. Try again once something ends"
+    "followUpFull": "Too much is handed out already. Try again once something ends",
+    "avatarImageInvalid": "This picture cannot be used as an avatar."
   },
   "AgentCoordinator": {
     "coordinatesHint": "It changes no code itself: code work goes out as board tasks, analysis as read-only delegations, and it takes neither. It can lead a team. Only its instructions hold it to this; allowed everything, it may still act.",
@@ -626,7 +627,11 @@
     "shuffle": "Random badge",
     "icon": "Icon",
     "color": "Color",
-    "reset": "Restore default"
+    "reset": "Restore default",
+    "picture": "Picture",
+    "upload": "Upload a picture",
+    "replacePicture": "Choose another",
+    "removePicture": "Remove"
   },
   "Squads": {
     "details": "Team details",
@@ -963,6 +968,13 @@
     "pairExpired": "The code has expired.",
     "pairAgain": "New code"
   },
+  "AvatarCrop": {
+    "title": "Crop picture",
+    "hint": "Drag to move it, scroll to zoom.",
+    "zoom": "Zoom",
+    "tooLarge": "The picture is over 10 MB.",
+    "tooSmall": "The picture is too small: both sides need at least 128 pixels."
+  },
   "AvatarPicker": {
     "title": "Choose avatar",
     "bot": "AI Bot",
@@ -970,7 +982,12 @@
     "palette": "Color",
     "apply": "Apply",
     "shape": "{id, select, mochi {Orbit} drop {Inspector} kitten {Cat ears} bunny {Beacon} bear {Manager} penguin {Reviewer} chick {Lightning} octopus {Server} mushroom {Artist} star {Crown} cloud {Terminal} flame {Captain} sprout {Sprout} ghost {Night flight} frog {Sound wave} pudding {Heartbeat} robot {Helper} capsule {Fast forward} engineer {Programmer} frontend {Frontend engineer} backend {Backend engineer} algo {Algorithm engineer} devops {DevOps} qa {Tester} pm {Product manager} pjm {Project manager} designer {Designer} writer {Copywriter} marketing {Marketing} ops {Operations} sales {Sales} success {Customer success} support {Customer support} hr {Human resources} finance {Finance} legal {Legal} assistant {Administrative assistant} data {Data analyst} hardware {Hardware engineer} boss {Boss} architect {Architect} intern {Intern} other {{id}}}",
-    "color": "{id, select, coral {Coral} tangerine {Tangerine} honey {Honey} mint {Mint} aqua {Aqua} sky {Sky blue} lilac {Lilac} rose {Rose} other {{id}}}"
+    "color": "{id, select, coral {Coral} tangerine {Tangerine} honey {Honey} mint {Mint} aqua {Aqua} sky {Sky blue} lilac {Lilac} rose {Rose} other {{id}}}",
+    "image": "Picture",
+    "choose": "Choose a picture",
+    "replace": "Choose another",
+    "hint": "Click or drop a file here, then crop it.",
+    "unreadable": "This file cannot be read as a picture."
   },
   "ProfileEditor": {
     "createRoute": "Agent and model",
@@ -980,7 +997,7 @@
     "collaboration": "Collaboration",
     "expandEditor": "Expand editor",
     "updateDraft": "Apply to draft",
-    "previewHint": "Click the name to rename or the avatar to choose a design and color. Save to apply changes.",
+    "previewHint": "Click the name to rename, or the avatar to change its look or upload a picture. Save to apply.",
     "rename": "Click to rename",
     "work": "Work",
     "none": "None",
@@ -4656,6 +4673,7 @@
     "stopConversation": "Stop conversation",
     "restartConversation": "Restart",
     "archive": "Archive",
+    "waitUntilDelegatedWorkEnds": "Wait until this work is over",
     "waitUntilTheAgentFinishesThisTurn": "Wait until the Agent finishes this turn",
     "deleteConversation": "Delete conversation",
     "archiveThisConversationWithItsWorktree": "Archive this conversation? Its worktree is no longer needed once it is archived; unarchiving lays it out again from its branch.",
@@ -5293,7 +5311,7 @@
     "blockedReadOnly": "This conversation is read-only now, so a delegation that edits can't go on.",
     "blockedParentGone": "This conversation is archived.",
     "blockedQuota": "This agent's quota is used up; resume once it resets.",
-    "blockedGone": "This delegation's conversation is gone; delegate it again."
+    "blockedGone": "This delegation's conversation is deleted or archived. If archived, take it out first; otherwise delegate it again."
   },
   "DraftModeSwitch": {
     "label": "Start",
@@ -5808,7 +5826,6 @@
     "nothingWaiting": "Nothing is waiting on you",
     "nothingNew": "No new replies",
     "nothingNext": "Nothing coming up",
-    "nothingWaitingHint": "Start something new, or look in on what is running.",
     "allowed": "Allowed",
     "denied": "Denied",
     "answered": "Answered",
@@ -6282,6 +6299,10 @@
     "modelBusy": "Wait for this work to finish or stop the team before changing the model.",
     "leaderModelHint": "The lead uses the new model for the next message or member result. Team settings stay the same.",
     "memberModelHint": "The new model applies to the next assignment or retry. Team settings stay the same.",
+    "defaultSpeed": "Default speed",
+    "teamSettings": "Team settings: {settings}",
+    "useTeamSettings": "Use in this task",
+    "useMemberTeamSettings": "Use the team settings for {name} in this task",
     "working_1865": "{working} working",
     "queued_1866": "{queued} queued",
     "completed": "{done} completed",
@@ -7924,6 +7945,7 @@
     "translationAndPrompts": "Translation and prompts"
   },
   "ArchivedConversationSettings": {
+    "goesWithCaller": "Deleted together with the conversation that delegated it",
     "title": "Archived conversations",
     "none": "No archived conversations",
     "noneMatch": "No conversations match",
@@ -9701,6 +9723,15 @@
     "agentToolsDescription": "Takes effect the next time an agent starts."
   },
   "Letters": {
+    "springOpen": "Open your Lunar New Year letter",
+    "springSeal": "Fu",
+    "springHello": "Happy Lunar New Year!",
+    "springVisit": "I didn’t expect to find you busy with Antumi over the holiday. Just in time to wish you a happy new year!",
+    "springToast": "I hope you get to raise a glass with friends and family and lose track of time catching up with people you’ve missed.",
+    "springWish": "Wishing you and your family a safe and peaceful year. I hope you often find yourself doing something that makes you smile just thinking about it.",
+    "springAuthor": "Warmly, {author}",
+    "springYear": "Lunar New Year {year}",
+    "springDate": "{day, select, 0 {Lunar New Year’s Eve} 15 {Lantern Festival} other {Lunar New Year · Day {day}}} · {year}",
     "open": "A letter for you. Open it",
     "stampDay": "Day {day}",
     "hello": "Hello,",

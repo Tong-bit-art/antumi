@@ -256,9 +256,28 @@ describe('overview page', () => {
     connect()
     testCore.setState({ conversations: { [id(1)]: chat({ chat: { turn: 'running' } }) } })
     const markup = render()
-    expect(markup).toContain('没有等你的事了')
+    expect(markup).toContain('1 个在跑 · 没有等你的事了</p>')
+    expect(markup).not.toContain('overview-quiet')
+    expect(markup).not.toContain('data-lane="mine"')
+    expect(markup).not.toContain('data-lane="unread"')
+    expect(markup).toContain('data-background="running"')
     expect(markup).toContain('提交修复')
     expect(markup).not.toContain('暂时没有进行中的工作')
+  })
+
+  it('keeps the schedule alone until a reply arrives', () => {
+    connect()
+    testCore.setState({ routines: [routine()] })
+    const later = render()
+    expect(later).toContain('data-background="later"')
+    expect(later).not.toContain('data-lane="running"')
+    expect(later).toContain('定时巡检')
+
+    testCore.setState({ conversations: { [id(1)]: chat() }, unseen: { [id(1)]: true } })
+    captured.values.clear()
+    const active = render()
+    expect(active).not.toContain('data-background=')
+    for (const lane of ['mine', 'unread', 'running', 'later']) expect(active).toContain(`data-lane="${lane}"`)
   })
 
   it('gathers what is left to do, checks an item off and hands an agent\'s one to it', () => {
