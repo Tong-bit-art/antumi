@@ -1663,7 +1663,7 @@ SDK 0.11.0 在此之上加了视图、引用来源、补充上下文和页面订
 
 一个能用的完整例子是主仓库的 [`templates/view-plugin`](../templates/view-plugin/README.md)：任务的改动文件按状态分组显示在面板里，带一张概览卡片和一个给任务放徽标的按钮，有测试，构建和打包的做法与其他模板相同。
 
-手机上看不到这些，也不能从手机运行它们的按钮。需要 core 声明 `plugin-views`（徽标是 `plugin-badges`，聊天卡片是 `plugin-chat-cards`）；连到不支持的旧 core 时，桌面不显示对应的位置。
+手机上看不到这些，也不能从手机运行它们的按钮。需要 core 声明 `plugin-views`（徽标是 `plugin-badges`，侧栏页面徽标是 `plugin-page-badges`，聊天卡片是 `plugin-chat-cards`）；连到不支持的旧 core 时，桌面不显示对应的位置。
 
 面板的开关在状态栏里是一个小方框，框里是视图标题的第一个字，位置够时后面跟着完整的标题；鼠标停在上面会显示标题和插件名。两个插件的面板因此分得开，不需要插件提供图片。
 
@@ -1866,13 +1866,13 @@ await host.call('ui.clearBadge', { target: { kind: 'task', id: taskId } })
 
 ```ts
 await host.call('ui.setPageBadge', { page: 'todo', count: 3 })
-await host.call('ui.setPageBadge', { page: 'todo', error: true })
+await host.call('ui.setPageBadge', { page: 'todo', count: 3, error: true })
 await host.call('ui.clearPageBadge', { page: 'todo' })
 ```
 
 - `page` 必须是本插件在 manifest 的 `pages` 里声明的侧栏页面（设置页不算）；否则以 `not-found` 拒绝。`ui.setPageBadge`、`ui.clearPageBadge` 不需要额外范围。
 - `count` 是 0 到 9999 的整数：0 或省略隐藏数量；`error` 为 `true` 时显示错误标记，`false` 或省略去掉错误标记。两者都没有可见内容时徽标被清掉。`ui.clearPageBadge` 返回 `{ cleared }`，没有徽标时是 `false`。
-- 每个插件在每个页面上只有一个徽标，再设就是替换。徽标由 core 保存、推给客户端，重启后还在；侧栏渲染只读已推送的值，不会叫起插件后台或远端查询。
+- 每个插件在每个页面上只有一个徽标，再设就是整个替换：只传 `error` 会去掉原来的数量。侧栏收成图标时，两者都有只显示错误标记，数量仍在入口的名称里。徽标由 core 保存、推给客户端，重启后还在；侧栏渲染只读已推送的值，不会叫起插件后台或远端查询。
 - 同一个页面在多台主机都有时，入口只显示点击它将会打开的那台主机的徽标，不合并多台主机的数量；切换主机不会串值。
 - 插件被停用、卸载，或页面被移除、改成设置页时，它的页面徽标一起去掉；全部插件总开关关掉时和任务、会话徽标一样先保留，重新打开后恢复。插件主动更新即可，无需打开页面。
 - 需要插件接口 0.27.0。插件用 `host.has('ui.setPageBadge')` 判断宿主是否支持；旧桌面端不显示页面徽标。

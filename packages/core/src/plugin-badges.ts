@@ -149,7 +149,7 @@ export class PluginPageBadges {
     return [...this.held.values()].flatMap((badges) => [...badges.values()])
   }
 
-  // Zero count and no error clear the badge. False error drops the error, keeping a count if any.
+  // Replaces the page's badge whole: a count or error left out is gone. With neither, it is cleared.
   set(plugin: string, page: string, count: number | undefined, error: boolean | undefined): void {
     const nextCount = count !== undefined && count > 0 ? count : undefined
     const nextError = error === true

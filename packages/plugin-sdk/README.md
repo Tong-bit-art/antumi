@@ -122,12 +122,12 @@ runPlugin({
 ```ts
 if (host.has('ui.setPageBadge')) {
   await host.call('ui.setPageBadge', { page: 'todo', count: 3 }) // count: 0 隐藏数量
-  await host.call('ui.setPageBadge', { page: 'todo', error: true }) // error: false 去掉错误标记
+  await host.call('ui.setPageBadge', { page: 'todo', count: 3, error: true }) // 数量和错误一起显示
   await host.call('ui.clearPageBadge', { page: 'todo' })
 }
 ```
 
-- 数量复用侧栏计数样式，`count` 为 0 到 9999 的整数；`error` 为 `true` 时显示错误标记。两者都没有时徽标清除。
+- 数量复用侧栏计数样式，`count` 为 0 到 9999 的整数；`error` 为 `true` 时显示错误标记。每次设置都整个替换上一次的：要同时显示就在一次调用里都传，两者都没有时徽标清除。
 - 页面由多台主机提供时，入口只显示点击后会打开的那台主机的值，不跨主机合并。
 - 旧宿主没有这两个方法，先 `host.has('ui.setPageBadge')` 判断；完整说明见 Antumi 的 docs/PLUGINS.md「侧栏页面徽标」。
 

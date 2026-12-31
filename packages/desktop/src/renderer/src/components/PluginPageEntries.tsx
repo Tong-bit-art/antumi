@@ -25,7 +25,8 @@ function PluginPageEntry({ entry, hosts, open, label }: { entry: PageEntry; host
     <button type="button" className="inbox-entry sidebar-plugin-page" aria-current={open?.plugin === entry.plugin && open.page === entry.page} aria-label={name} title={name} onClick={openIt}>
       <PluginIconMark icon={entry.info.icon} />
       <span className="sidebar-navigation-label">{label}</span>
-      <CountBadge count={count} aria-hidden="true" />
+      {/* Another host's count is no change of this one's, so it is not marked as one. */}
+      <CountBadge key={host} count={count} aria-hidden="true" />
       {failed && <span className="inbox-entry-alert" aria-hidden="true">!</span>}
     </button>
   </HostScope>
@@ -47,8 +48,8 @@ export function PluginPageEntries({ afterInbox = false }: { afterInbox?: boolean
       else entries.set(key, { key, entry, hosts: [host] })
     }
   }
-  const shown = [...entries.values()]
-    .filter(({ entry }) => Boolean(entry.info.afterInbox) === afterInbox)
-    .sort((a, b) => a.entry.plugin.localeCompare(b.entry.plugin) || a.entry.page.localeCompare(b.entry.page))
+  const shown = [...entries.values()].filter(({ entry }) => Boolean(entry.info.afterInbox) === afterInbox)
+  // The rest keep the order core lists them in, which the user already knows.
+  if (afterInbox) shown.sort((a, b) => a.entry.plugin.localeCompare(b.entry.plugin) || a.entry.page.localeCompare(b.entry.page))
   return <>{shown.map(({ key, entry, hosts }) => <PluginPageEntry key={key} entry={entry} hosts={hosts} open={open} label={pluginPageLabel(entry.info, language)} />)}</>
 }

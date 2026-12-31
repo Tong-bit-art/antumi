@@ -1920,9 +1920,9 @@
     "heldInBackground": "Esta solicitação foi pausada enquanto a página estava em segundo plano; tente novamente"
   },
   "PluginPageEntries": {
-    "count": "{label}, {count} {count, plural, one {atualização} other {atualizações}}",
+    "count": "{label}, {count} {count, plural, one {item} other {itens}}",
     "error": "{label}, erro",
-    "countError": "{label}, {count} {count, plural, one {atualização} other {atualizações}}, erro"
+    "countError": "{label}, {count} {count, plural, one {item} other {itens}}, erro"
   },
   "ProjectIconStyle": {
     "label": "Ícones do projeto",

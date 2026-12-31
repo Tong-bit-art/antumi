@@ -48,6 +48,7 @@ describe('PluginPageEntries', () => {
   it('puts afterInbox pages in their own group in a stable plugin order, and keeps others in the original group', () => {
     setPlugins(local, [
       plugin('zeta.todo', [page('todo', '待办', true)]),
+      plugin('yard.board', [page('board', '看板')]),
       plugin('acme.notes', [page('notes', '笔记')]),
       plugin('alpha.inbox', [page('queue', '队列', true)])
     ])
@@ -56,7 +57,9 @@ describe('PluginPageEntries', () => {
     expect(after.indexOf('队列')).toBeLessThan(after.indexOf('待办'))
     expect(after).not.toContain('笔记')
     const usual = renderToStaticMarkup(createElement(PluginPageEntries))
-    expect(usual).toContain('笔记')
+    // Those that ask for nothing stay in the order core lists them in, not sorted.
+    expect(usual.indexOf('看板')).toBeGreaterThanOrEqual(0)
+    expect(usual.indexOf('看板')).toBeLessThan(usual.indexOf('笔记'))
     expect(usual).not.toContain('待办')
     expect(usual).not.toContain('队列')
   })
@@ -70,15 +73,15 @@ describe('PluginPageEntries', () => {
     receivePageBadges(BOX, [badge('acme.todo', 'todo', 5)])
 
     const onBox = renderToStaticMarkup(createElement(PluginPageEntries, { afterInbox: true }))
-    expect(onBox).toContain('aria-label="待办，5 条更新"')
+    expect(onBox).toContain('aria-label="待办，5 项"')
     expect(onBox).toContain('inbox-entry-count')
-    expect(onBox).not.toContain('7 条更新')
-    expect(onBox).not.toContain('2 条更新')
+    expect(onBox).not.toContain('7 项')
+    expect(onBox).not.toContain('2 项')
 
     useWindow.setState({ configurationHost: HERE })
     const onHere = renderToStaticMarkup(createElement(PluginPageEntries, { afterInbox: true }))
-    expect(onHere).toContain('aria-label="待办，2 条更新"')
-    expect(onHere).not.toContain('5 条更新')
+    expect(onHere).toContain('aria-label="待办，2 项"')
+    expect(onHere).not.toContain('5 项')
   })
 
   it('shows an error mark and a readable name when collapsed, and hides a zero count', () => {
@@ -90,7 +93,7 @@ describe('PluginPageEntries', () => {
     expect(html).not.toContain('inbox-entry-count')
 
     receivePageBadges(HERE, [badge('acme.todo', 'todo', 4, true)])
-    expect(renderToStaticMarkup(createElement(PluginPageEntries, { afterInbox: true }))).toContain('aria-label="待办，4 条更新，有错误"')
+    expect(renderToStaticMarkup(createElement(PluginPageEntries, { afterInbox: true }))).toContain('aria-label="待办，4 项，有错误"')
 
     forgetPageBadges(HERE)
     const plain = renderToStaticMarkup(createElement(PluginPageEntries, { afterInbox: true }))

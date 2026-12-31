@@ -1920,9 +1920,9 @@
     "heldInBackground": "页面在后台时暂停了这次请求，请重试"
   },
   "PluginPageEntries": {
-    "count": "{label}，{count} 条更新",
+    "count": "{label}，{count} 项",
     "error": "{label}，有错误",
-    "countError": "{label}，{count} 条更新，有错误"
+    "countError": "{label}，{count} 项，有错误"
   },
   "ProjectIconStyle": {
     "label": "项目图标",

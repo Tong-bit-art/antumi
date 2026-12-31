@@ -13,7 +13,7 @@ export const PLUGIN_INTERFACE_VERSION = '0.27.0'
 // on gets a line here. since: the first interface version that has it. declared: over the raw contributes, so
 // that core can say it in words before the manifest is parsed. The highest since comes first, so that
 // meeting the floor one names meets them all.
-export type PluginEngineFloor = { id: 'beforeToolMembers' | 'afterInbox' | 'folder' | 'panelWhen' | 'memory' | 'bindsCredential' | 'requiredUnless' | 'checkins' | 'background'; since: string; name: string; declared: (contributes: unknown) => boolean }
+export type PluginEngineFloor = { id: 'beforeToolMembers' | 'folder' | 'panelWhen' | 'memory' | 'bindsCredential' | 'requiredUnless' | 'checkins' | 'background' | 'afterInbox'; since: string; name: string; declared: (contributes: unknown) => boolean }
 const some = (shape: z.ZodType) => (contributes: unknown) => shape.safeParse(contributes).success
 const someSetting = (shape: z.ZodType) => some(z.object({ settings: z.array(z.unknown()).refine((settings) => settings.some((setting) => shape.safeParse(setting).success)) }))
 export const PLUGIN_ENGINE_FLOORS: readonly PluginEngineFloor[] = [
