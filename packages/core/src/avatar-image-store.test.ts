@@ -1,6 +1,7 @@
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { MAX_AVATAR_IMAGE_SIDE } from '@antumi/protocol'
 import { AgentProfileStore } from './agent-profile-store'
@@ -69,6 +70,37 @@ describe('uploaded avatars', () => {
     const squad = squads.create({ ...team, avatarImage })
     expect(squads.update(squad.id, team).avatarImage).toBe(avatarImage)
     expect(squads.update(squad.id, { ...team, avatarImage: null }).avatarImage).toBeNull()
+    squads.close(); profiles.close(); tasks.close()
+  })
+
+  it('removes a picture once nothing has it, but not one still waiting to be saved', () => {
+    const dir = path.join(root, 'avatars')
+    const before = new AvatarImageStore(dir)
+    const shared = before.put(base64(webpBytes(16, 16)))
+    const abandoned = before.put(base64(webpBytes(24, 24)))
+    const store = new AvatarImageStore(dir)
+    const replaced = store.put(base64(webpBytes(32, 32)))
+    store.prune([shared, replaced])
+    expect(readdirSync(dir).sort()).toEqual([shared, replaced].sort())
+    expect(store.data(abandoned)).toBeNull()
+    const draft = store.put(base64(webpBytes(48, 48)))
+    store.prune([shared])
+    expect(readdirSync(dir).sort()).toEqual([shared, draft].sort())
+  })
+
+  it('counts the pictures of every saved agent and team, archived or unreadable ones too', () => {
+    const database = path.join(root, 'antumi.db')
+    const tasks = new TaskStore(database)
+    const profiles = new AgentProfileStore(database)
+    const squads = new SquadStore(database)
+    const profile = profiles.save({ name: 'Reviewer', agent: 'claude', avatarImage: 'a'.repeat(64) })
+    profiles.save({ name: 'Plain', agent: 'claude' })
+    profiles.archive(profile.id, true)
+    const raw = new DatabaseSync(database)
+    raw.prepare('INSERT INTO agent_profiles(id, data) VALUES (?, ?)').run('newer', JSON.stringify({ avatarImage: 'b'.repeat(64) }))
+    raw.close()
+    expect(profiles.pictures().sort()).toEqual(['a'.repeat(64), 'b'.repeat(64)])
+    expect(squads.pictures()).toEqual([])
     squads.close(); profiles.close(); tasks.close()
   })
 })

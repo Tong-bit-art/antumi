@@ -911,8 +911,17 @@ function notifyWorkFailure(notice: WorkFailureNotice): void {
   webhooks.workFailed(notice)
 }
 
-const squads = new SquadService(new SquadStore(paths.database), service, conversations, {
-  squad: (squad) => server?.broadcast('squads.changed', { squad }),
+const squadStore = new SquadStore(paths.database)
+const profileStore = new AgentProfileStore(paths.database)
+function pruneAvatarImages(): void {
+  try { avatarImages.prune([...profileStore.pictures(), ...squadStore.pictures()]) } catch (error) { console.warn('[antumi-core] unused avatars were not removed', error) }
+}
+
+const squads = new SquadService(squadStore, service, conversations, {
+  squad: (squad) => {
+    server?.broadcast('squads.changed', { squad })
+    pruneAvatarImages()
+  },
   run: (run) => {
     server?.broadcast('squads.runChanged', { run })
     squadCalls?.tick()
@@ -921,8 +930,9 @@ const squads = new SquadService(new SquadStore(paths.database), service, convers
   deferSubmit: (id) => sourceFixes?.deferred(id) ?? false,
   workFailed: notifyWorkFailure
 }, (id) => terminals.stopForConversation(id))
-const profiles = new AgentProfileService(new AgentProfileStore(paths.database), conversations, {
+const profiles = new AgentProfileService(profileStore, conversations, {
   profile: (profile) => {
+    pruneAvatarImages()
     for (const connection of server?.connections ?? []) {
       if (readsAgent(connection, profile.agent)) connection.notify('agentProfiles.changed', { profile })
     }
@@ -931,7 +941,10 @@ const profiles = new AgentProfileService(new AgentProfileStore(paths.database), 
     service.profileChanged(profile)
     try { wechat?.agentChanged(profile) } catch { console.error('[antumi-core] WeChat remote could not process an agent change') }
   },
-  deleted: (id) => server?.broadcast('agentProfiles.deleted', { id }),
+  deleted: (id) => {
+    server?.broadcast('agentProfiles.deleted', { id })
+    pruneAvatarImages()
+  },
   groups: (groups) => server?.broadcast('agentGroups.changed', { groups }),
   call: (call) => {
     server?.broadcast('agentCalls.changed', { call })
