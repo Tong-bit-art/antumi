@@ -960,6 +960,13 @@
     "pairExpired": "O código expirou.",
     "pairAgain": "Novo código"
   },
+  "AvatarCrop": {
+    "title": "Recortar imagem",
+    "hint": "Arraste para mover e role para ampliar.",
+    "zoom": "Zoom",
+    "tooLarge": "A imagem tem mais de 10 MB.",
+    "tooSmall": "A imagem é pequena demais: os dois lados precisam de pelo menos 128 pixels."
+  },
   "AvatarPicker": {
     "title": "Escolher avatar",
     "bot": "AI Bot",
@@ -971,7 +978,7 @@
     "image": "Imagem",
     "choose": "Escolher imagem",
     "replace": "Escolher outra",
-    "hint": "Clique ou solte um arquivo aqui. Ele é recortado em um quadrado a partir do centro.",
+    "hint": "Clique ou solte um arquivo aqui e depois recorte.",
     "unreadable": "Não foi possível ler este arquivo como imagem."
   },
   "ProfileEditor": {

@@ -960,6 +960,13 @@
     "pairExpired": "The code has expired.",
     "pairAgain": "New code"
   },
+  "AvatarCrop": {
+    "title": "Crop picture",
+    "hint": "Drag to move it, scroll to zoom.",
+    "zoom": "Zoom",
+    "tooLarge": "The picture is over 10 MB.",
+    "tooSmall": "The picture is too small: both sides need at least 128 pixels."
+  },
   "AvatarPicker": {
     "title": "Choose avatar",
     "bot": "AI Bot",
@@ -971,7 +978,7 @@
     "image": "Picture",
     "choose": "Choose a picture",
     "replace": "Choose another",
-    "hint": "Click or drop a file here. It is cropped to a square from the middle.",
+    "hint": "Click or drop a file here, then crop it.",
     "unreadable": "This file cannot be read as a picture."
   },
   "ProfileEditor": {

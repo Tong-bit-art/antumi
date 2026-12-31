@@ -1839,6 +1839,13 @@ export async function composerLookup<M extends ComposerMethod>(method: M, params
   }
 }
 
+// A saved agent's uploaded picture as a data URL; null where the computer keeps none or is out of reach.
+export function fetchAvatarImage(id: string): Promise<string | null> {
+  const link = connection
+  if (!link?.welcome.features.includes('avatar-images')) return Promise.resolve(null)
+  return link.call('avatarImages.get', { id }).then(({ image }) => image, () => null)
+}
+
 export async function searchConversations(query: string): Promise<RpcResult<'conversations.search'> | null> {
   const link = connection
   if (!link) return null

@@ -936,6 +936,11 @@ export interface MessageValues {
   "AgentChannels.pairLocked": NoValues
   "AgentChannels.pairExpired": NoValues
   "AgentChannels.pairAgain": NoValues
+  "AvatarCrop.title": NoValues
+  "AvatarCrop.hint": NoValues
+  "AvatarCrop.zoom": NoValues
+  "AvatarCrop.tooLarge": NoValues
+  "AvatarCrop.tooSmall": NoValues
   "AvatarPicker.title": NoValues
   "AvatarPicker.bot": NoValues
   "AvatarPicker.people": NoValues

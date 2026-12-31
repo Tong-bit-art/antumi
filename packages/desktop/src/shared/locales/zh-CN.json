@@ -960,6 +960,13 @@
     "pairExpired": "配对码已过期。",
     "pairAgain": "重新生成"
   },
+  "AvatarCrop": {
+    "title": "裁剪图片",
+    "hint": "拖动调整位置，滚轮缩放。",
+    "zoom": "缩放",
+    "tooLarge": "图片超过 10 MB。",
+    "tooSmall": "图片太小：宽和高至少要 128 像素。"
+  },
   "AvatarPicker": {
     "title": "选择头像",
     "bot": "AI Bot",
@@ -971,7 +978,7 @@
     "image": "图片",
     "choose": "选择图片",
     "replace": "换一张",
-    "hint": "点击或把图片拖到这里，会从中间裁成正方形。",
+    "hint": "点击或把图片拖到这里，选好后可以裁剪。",
     "unreadable": "这个文件读不出图片。"
   },
   "ProfileEditor": {

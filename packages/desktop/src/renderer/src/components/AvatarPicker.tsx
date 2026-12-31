@@ -96,8 +96,7 @@ function PickerDialog({ id, avatar, image, onChange, dismiss }: Omit<Props, 'dis
         ...(pictures ? [{ value: 'image' as const, label: t('AvatarPicker.image') }] : [])
       ]} />
       {tab === 'image' ? <div className="avatar-picker-image">
-        <AvatarUpload className="avatar-picker-drop" disabled={uploading} onUnreadable={() => setError(t('AvatarPicker.unreadable'))}
-          onPick={(next) => { setError(null); setPicked(next) }}>
+        <AvatarUpload className="avatar-picker-drop" round disabled={uploading} onProblem={setError} onPick={setPicked}>
           <strong>{picture ? t('AvatarPicker.replace') : t('AvatarPicker.choose')}</strong>
           <span className="muted">{t('AvatarPicker.hint')}</span>
         </AvatarUpload>

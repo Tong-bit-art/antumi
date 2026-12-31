@@ -118,7 +118,7 @@ function BadgePicture({ image, disabled, onImage }: { image: string | null | und
   return <>
     <strong>{t('SquadBadge.picture')}</strong>
     <span className="squad-badge-picture">
-      <AvatarUpload className="button" disabled={disabled || uploading} onPick={(picked) => void upload(picked)} onUnreadable={() => setError(t('AvatarPicker.unreadable'))}>
+      <AvatarUpload className="button" disabled={disabled || uploading} onPick={(picked) => void upload(picked)} onProblem={setError}>
         {image ? t('SquadBadge.replacePicture') : t('SquadBadge.upload')}
       </AvatarUpload>
       {image && <button type="button" className="link-button" disabled={disabled || uploading} onClick={() => onImage(null)}>{t('SquadBadge.removePicture')}</button>}
