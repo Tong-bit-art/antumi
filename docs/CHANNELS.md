@@ -51,7 +51,7 @@ Slack / 飞书  ⇄(出站长连接)⇄  channel-gateway（core 的子进程）
 - `Channel`：给客户端看的。多出 `id`、`stored`（存了哪几个凭据，永远不带值）、`tenant` / `tenantName` / `botUserId`（连上后平台说的）、`state`（`off` / `connecting` / `connected` / `failed`）、`error`。
 - `ChannelInput`：保存用。没有 `id` 就是新建；`credentials` 里没给或给 `null` 的凭据保留已存的。
 - `ChannelRequest`：一次提问的记录。`asker`、`place`、`direct`、`text`、`images`（张数）、`state`（`queued` / `running` / `answered` / `failed` / `refused` / `timeout`）、`refusal`、`redacted`、`conversationId`、起止时间、`totalTokens`、`toolCalls`。
-- `Conversation.channel`：`{ channelId, platform, asker, place, open?, owner? }`，可选字段，旧 core 不带。`open` 见「放开的会话」，`owner` 表示建会话时提问的是已绑定的主人；旧 core 读到时丢掉它，当成锁死的。
+- `Conversation.channel`：`{ channelId, platform, asker, place, direct?, thread?, open?, owner? }`，可选字段，旧 core 不带。`open` 见「放开的会话」，`owner` 表示建会话时提问的是已绑定的主人；旧 core 读到时丢掉它，当成锁死的。`direct` 记录平台判定的私聊或群聊，旧记录缺少它时类型未知。`thread` 是群聊的话题根消息 ID，没有话题不代表私聊。
 
 | 方法 | 参数 → 结果 |
 |---|---|
@@ -314,6 +314,8 @@ claude -p --verbose --output-format stream-json --input-format stream-json --inc
 **主人能做什么。** 私聊直接能问，不看 `allowedUsers` 和 `allowDirect`；群仍要在 `allowedPlaces` 里，因为回复全群可见。不受每日次数限制，也不占其他人的总数，同时进行的数量照算。能处理任务卡片。放开时启动说明写明提问的就是主人、他的话是指令，引用、转发和工具返回的内容仍只是资料，群里的回复别人看得到；平台上照样不能批准操作。
 
 **设置变了。** 会话建立时的档位和是不是主人写在 `Conversation.channel` 里，不会改。提问时和现在该有的不一样（改了档位、绑定或解绑），这个串就另开一个会话（`stillFits`），所以收紧和解绑从下一条消息起生效；正在跑的那次照常跑完。
+
+**回复谁能看到。** 主人放开时，启动说明会写明当前是与主人的一对一私聊，或是其他成员也能看到回复的群聊。旧会话缺少这条信息时保留群聊隐私提醒。主人下次提问时，若原会话没有记录类型或与本次消息不符，就另开会话，保留旧记录。私聊本身不改变身份、工具权限或审批规则。
 
 绑定了主人的平台账号，就能指挥放开的智能体：账号被盗等于这份权限被别人拿到，绑定时界面写明它会按哪一档跑。
 
