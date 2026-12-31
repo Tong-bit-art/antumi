@@ -4,6 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PLUGIN_PAGE_BADGES_READ, PluginManifest, type PluginPageBadgesChange } from '@antumi/protocol'
 import { PluginPageBadges, pluginPageBadgeMethods } from './plugin-badges'
+import { pluginFixture, systemFixture } from './plugin-fixtures'
 import { PluginHost } from './plugin-host'
 import { PLUGIN_RATE_LIMITS, PluginRateLimits } from './plugin-rate-limits'
 import { pluginFeatureReady } from './plugin-rpc-handlers'
@@ -107,6 +108,28 @@ describe('page badges', () => {
     badges.retain(new Map([['acme.todo', new Set()]]))
     expect(changes.at(-1)).toEqual({ set: [], cleared: [{ plugin: 'acme.todo', page: 'todo' }] })
     expect(badges.list()).toEqual([])
+  })
+
+  it('keeps them while every plugin is off, and drops them with the page or the plugin\'s own switch', async () => {
+    const file = path.join(root, 'plugin-page-badges.json')
+    const saved = async () => JSON.parse(await readFile(file, 'utf8')).badges.map((badge: { page: string }) => badge.page)
+    const input = path.join(root, 'input')
+    await pluginFixture(input, { id: 'acme.todo', source: null, pages: [{ id: 'todo', label: 'Todo', entry: 'todo/index.html' }] })
+    const first = await systemFixture(root)
+    await first.plugins.install({ kind: 'local', path: input })
+    await first.close()
+
+    await writeFile(file, JSON.stringify({ version: 1, badges: [{ plugin: 'acme.todo', page: 'todo', count: 2, at: 1 }, { plugin: 'acme.todo', page: 'gone', count: 1, at: 2 }] }))
+    const second = await systemFixture(root)
+    await second.plugins.setAllOff(true)
+    await second.close()
+    expect(await saved()).toEqual(['todo'])
+
+    const third = await systemFixture(root)
+    await third.plugins.setAllOff(false)
+    await third.plugins.setEnabled('acme.todo', false)
+    await third.close()
+    expect(await saved()).toEqual([])
   })
 
   it('advertises the feature only while the page badge store exists', () => {
