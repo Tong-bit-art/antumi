@@ -4648,6 +4648,7 @@
     "stopConversation": "Pare a conversa",
     "restartConversation": "Reiniciar",
     "archive": "Arquivo",
+    "waitUntilDelegatedWorkEnds": "Espere até que este trabalho termine",
     "waitUntilTheAgentFinishesThisTurn": "Espere até que o Agent termine neste turno",
     "deleteConversation": "Excluir conversa",
     "archiveThisConversationWithItsWorktree": "Arquivar esta conversa? Seu worktree não é mais necessário depois de arquivado; o desarquivamento o expõe novamente a partir de seu ramo.",
@@ -4740,7 +4741,7 @@
     "forkedFrom": "Bifurcado de “{value1}”",
     "investigatedFrom": "Da investigação “{value1}”",
     "forkedFromDeleted": "Bifurcado de uma conversa excluída",
-    "openSource": "Conversa de código aberto",
+    "openSource": "Abrir conversa de origem",
     "autoArchiveSettings": "Configurações de arquivamento automático…"
   },
   "ConversationBranches": {
@@ -5285,7 +5286,7 @@
     "blockedReadOnly": "Esta conversa é somente leitura agora, portanto, uma delegação que edita não pode continuar.",
     "blockedParentGone": "Esta conversa está arquivada.",
     "blockedQuota": "A cota deste agente está esgotada; retome assim que for reiniciado.",
-    "blockedGone": "A conversa desta delegação acabou; delegue novamente."
+    "blockedGone": "A conversa desta delegação foi excluída ou arquivada. Se arquivada, desarquive-a primeiro; caso contrário, delegue novamente."
   },
   "DraftModeSwitch": {
     "label": "Começar",
@@ -5781,7 +5782,7 @@
     "selectGroupTodos": "Selecione todas as tarefas em “{value1}”",
     "deselectGroupTodos": "Desmarque todas as tarefas em “{value1}”",
     "fromConversations": "{value1} {value1, plural, one {conversa} other {conversas}}",
-    "openSourceConversation": "Conversa de código aberto: {value1}",
+    "openSourceConversation": "Abrir conversa de origem: {value1}",
     "remainingProjects": "{value1} mais {value1, plural, one {projeto} other {projetos}}",
     "expandRemainingItems": "Mostrar {value1} mais",
     "collapseItems": "Mostrar menos",
@@ -7916,6 +7917,7 @@
     "translationAndPrompts": "Tradução e prompts"
   },
   "ArchivedConversationSettings": {
+    "goesWithCaller": "Excluída junto com a conversa que a delegou",
     "title": "Conversas arquivadas",
     "none": "Nenhuma conversa arquivada",
     "noneMatch": "Nenhuma conversa corresponde",

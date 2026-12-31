@@ -4648,6 +4648,7 @@
     "stopConversation": "Stop conversation",
     "restartConversation": "Restart",
     "archive": "Archive",
+    "waitUntilDelegatedWorkEnds": "Wait until this work is over",
     "waitUntilTheAgentFinishesThisTurn": "Wait until the Agent finishes this turn",
     "deleteConversation": "Delete conversation",
     "archiveThisConversationWithItsWorktree": "Archive this conversation? Its worktree is no longer needed once it is archived; unarchiving lays it out again from its branch.",
@@ -5285,7 +5286,7 @@
     "blockedReadOnly": "This conversation is read-only now, so a delegation that edits can't go on.",
     "blockedParentGone": "This conversation is archived.",
     "blockedQuota": "This agent's quota is used up; resume once it resets.",
-    "blockedGone": "This delegation's conversation is gone; delegate it again."
+    "blockedGone": "This delegation's conversation is deleted or archived. If archived, take it out first; otherwise delegate it again."
   },
   "DraftModeSwitch": {
     "label": "Start",
@@ -7916,6 +7917,7 @@
     "translationAndPrompts": "Translation and prompts"
   },
   "ArchivedConversationSettings": {
+    "goesWithCaller": "Deleted together with the conversation that delegated it",
     "title": "Archived conversations",
     "none": "No archived conversations",
     "noneMatch": "No conversations match",

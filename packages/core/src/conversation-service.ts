@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { lstat, mkdir, realpath, rm, rmdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { CORE_FEATURES, chatImageLimit, MAX_CHAT_IMAGES_BYTES, pullRequestNoteText, type PullRequestNote, ASK_USER_TOOL, WAKE_NOTE, WAKE_TOOL, mayWake, leftOpen, type LeftOpen, type Wake, type WakeInput, type UserQuestionsInput, type Proposal, type EditedProposal, mayAskUser, isUserQuestion, splitUserQuestionNote, routineRunNoticeText, splitRoutineRunsNote, withoutRoutineRunsNote, withoutUserQuestionNote, type RoutineRunNote, accountsSupported, isAgentKind, isAuthoritativeCatalog, keptServiceTier, offersServiceTier, DEFAULT_AGENT_CONCURRENCY, hasReadOnlyFence, readOnlyManaged, workspaceReadOnlyFor, ownEntry, channelPlatform, coordinates, coordinating, agentMode, answersAttended, delegatesUnattended, heldMode, isHome, followedModel, agentMaybeLost, agentOutdated, agentTold, openedWith, tellsRole, agentUpdateMessage, hasAgentUpdateNote, withoutAgentUpdateNote, withoutMessageNotes, scheduledRunMessage, RENEWED_HOME_NOTE, renewedHomeMessage, hasRenewedHomeNote, hasWorkNote, withoutWorkNote, workNoteMessage, hasMemoryUpdateNote, withoutMemoryUpdateNote, memoryUpdateMessage, type KnownMemory, type MemoryChanges, branchSwitchMessage, delegationWritingMessage, withoutDelegationWritingNote, chatReferencesFor, chatReferencesIn, canHaveHelper, helperAllowsMode, isHelper, agentDescriptor, agentSupportsReadOnly, modelPrice, providerEndpoint, type CostBaseline, canAddConversationProject, checkEditAdditionalProjects, checkSwitchBranch, checkMoveConversationProject, conversationProject, handoffMessage, isPlanApproval, parseHandoffMessage, MAX_TASK_REPOS, type AgentKind, type ChatCatalog, type ChatImage, type ChatItem, type ChatModel, type ChatOption, type ChatSettings, type CommitPushResult, type CommitResult, type PushResult, type Conversation, type ConversationMessage, type ConversationSearchHit, type ConversationStage, type FileDiff, type FolderChanges, type ProjectBranches, type ProjectHead, type ChatDecision, type KnowledgeBase, type TaskSource, type UnattendedMode, ChatPermissionMode, needsCatalogForMode, startModes, unattendedPermission, agentBypassMode, restorePermissionMode, isAntumiRequest , PROCESS_OWNER_ENV, processOwner, parseProcessOwner } from '@antumi/protocol'
+import { archivesApart, CORE_FEATURES, chatImageLimit, MAX_CHAT_IMAGES_BYTES, pullRequestNoteText, type PullRequestNote, ASK_USER_TOOL, WAKE_NOTE, WAKE_TOOL, mayWake, leftOpen, type LeftOpen, type Wake, type WakeInput, type UserQuestionsInput, type Proposal, type EditedProposal, mayAskUser, isUserQuestion, splitUserQuestionNote, routineRunNoticeText, splitRoutineRunsNote, withoutRoutineRunsNote, withoutUserQuestionNote, type RoutineRunNote, accountsSupported, isAgentKind, isAuthoritativeCatalog, keptServiceTier, offersServiceTier, DEFAULT_AGENT_CONCURRENCY, hasReadOnlyFence, readOnlyManaged, workspaceReadOnlyFor, ownEntry, channelPlatform, coordinates, coordinating, agentMode, answersAttended, delegatesUnattended, heldMode, isHome, followedModel, agentMaybeLost, agentOutdated, agentTold, openedWith, tellsRole, agentUpdateMessage, hasAgentUpdateNote, withoutAgentUpdateNote, withoutMessageNotes, scheduledRunMessage, RENEWED_HOME_NOTE, renewedHomeMessage, hasRenewedHomeNote, hasWorkNote, withoutWorkNote, workNoteMessage, hasMemoryUpdateNote, withoutMemoryUpdateNote, memoryUpdateMessage, type KnownMemory, type MemoryChanges, branchSwitchMessage, delegationWritingMessage, withoutDelegationWritingNote, chatReferencesFor, chatReferencesIn, canHaveHelper, helperAllowsMode, isHelper, agentDescriptor, agentSupportsReadOnly, modelPrice, providerEndpoint, type CostBaseline, canAddConversationProject, checkEditAdditionalProjects, checkSwitchBranch, checkMoveConversationProject, conversationProject, handoffMessage, isPlanApproval, parseHandoffMessage, MAX_TASK_REPOS, type AgentKind, type ChatCatalog, type ChatImage, type ChatItem, type ChatModel, type ChatOption, type ChatSettings, type CommitPushResult, type CommitResult, type PushResult, type Conversation, type ConversationMessage, type ConversationSearchHit, type ConversationStage, type FileDiff, type FolderChanges, type ProjectBranches, type ProjectHead, type ChatDecision, type KnowledgeBase, type TaskSource, type UnattendedMode, ChatPermissionMode, needsCatalogForMode, startModes, unattendedPermission, agentBypassMode, restorePermissionMode, isAntumiRequest , PROCESS_OWNER_ENV, processOwner, parseProcessOwner } from '@antumi/protocol'
 import type { DaemonEvent, SessionInfo } from '@antumi/protocol/node'
 import { type AntumiToolGroup, AGENT_CALL_TOOLS, ALLOW_SITE_ALWAYS, BACKGROUND_ASSISTANT_PREFIX, CHANNEL_MCP_SERVER_NAME, MEMORY_NOTE_TOOL, SQUAD_CALL_TOOLS, canReuseConversation, conversationAsking, conversationWaiting, forChannels, isLocked, DEFAULT_ACCOUNT, plainTeamMentions, UNNAMED_CONVERSATION, type ConversationChannel, type ConversationConfiguration, type TaskLaunchOptions } from '@antumi/protocol'
 import { channelPrompt, openChannelNote } from './channel-prompt'
@@ -306,6 +306,9 @@ export class ConversationService {
   // Whether delegations it made are still open: archiving would cancel them and drop their results.
   private delegationOpen: ((id: string) => boolean) | null = null
   setDelegationOpen(open: (id: string) => boolean): void { this.delegationOpen = open }
+  // Whether the call a member's conversation was opened for is still open.
+  private callOpen: ((callId: string) => boolean) | null = null
+  setCallOpen(open: (callId: string) => boolean): void { this.callOpen = open }
   private callCleanup: ((id: string) => Promise<void>) | null = null
   setCallCleanup(cleanup: (id: string) => Promise<void>): void { this.callCleanup = cleanup }
   // Refuses a start or a message the conversation may not take now. byUser: the user's own doing,
@@ -1751,13 +1754,16 @@ export class ConversationService {
   }
 
   // Puts a free conversation away, or takes it out again. An archived one is read-only, so its
-  // agent, which must be idle, is let go; the next message after taking it out resumes it.
+  // agent, which must be idle, is let go; the next message after taking it out resumes it. A
+  // delegated member goes by itself once its work is over, while its caller is not archived.
   async setArchived(id: string, archived: boolean): Promise<Conversation> {
     const current = this.free(id)
     if (this.configurationChanges.has(id)) throw new Rejection('chat-busy')
-    if (current.squadRunId || current.parentConversationId) throw new Rejection('squad-managed')
+    const member = Boolean(current.parentConversationId)
+    if (current.squadRunId || (member && !archivesApart(current, this.store.get(current.parentConversationId!)))) throw new Rejection('squad-managed')
     if (current.discussionId) throw new Rejection('discussion-member', 'a group chat member is put away with its group chat')
     if ((current.archivedAt != null) === archived) return current
+    if (archived && current.agentCallId && this.callOpen?.(current.agentCallId)) throw new Rejection('delegation-running', '这项委派还没结束，等它结束或先取消再归档')
     if (archived) {
       if (this.launching.has(id)) throw new Rejection('conversation-running')
       if (current.sessionId && !this.chats.idle(id)) throw new Rejection('chat-busy', 'the agent is still working')
@@ -1769,16 +1775,17 @@ export class ConversationService {
         const helper = this.store.helper(id)
         if (helper) await this.remove(helper.id)
         await this.archiveDelegates(id)
-        return this.changed(this.announce('archived', this.store.setArchived(id, archived)))
+        return this.changed(this.announce('archived', this.store.setArchived(id, archived, member)))
       } finally { this.retiring.delete(id) }
     }
     await this.restoreWorktrees(id)
     const restored = this.changed(this.store.setArchived(id, archived))
-    for (const child of this.store.children(id)) if (child.archivedAt != null) this.changed(this.store.setArchived(child.id, false))
+    for (const child of this.store.archivedWith(id)) this.changed(this.store.setArchived(child, false))
     return restored
   }
 
   // A delegated member goes with its caller: put away with it, taken out with it, deleted with it.
+  // One the user put away by itself stays there when the caller is taken out.
   private async archiveDelegates(parentId: string): Promise<void> {
     for (const child of this.store.children(parentId)) {
       if (child.archivedAt != null) continue

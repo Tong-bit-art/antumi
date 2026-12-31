@@ -4335,6 +4335,7 @@ export interface MessageValues {
   "ConversationActions.stopConversation": NoValues
   "ConversationActions.restartConversation": NoValues
   "ConversationActions.archive": NoValues
+  "ConversationActions.waitUntilDelegatedWorkEnds": NoValues
   "ConversationActions.waitUntilTheAgentFinishesThisTurn": NoValues
   "ConversationActions.deleteConversation": NoValues
   "ConversationActions.archiveThisConversationWithItsWorktree": NoValues
@@ -7261,6 +7262,7 @@ export interface MessageValues {
   "ConversationSettings.titlesAndArchiving": NoValues
   "ConversationSettings.worktreesAndTasks": NoValues
   "ConversationSettings.translationAndPrompts": NoValues
+  "ArchivedConversationSettings.goesWithCaller": NoValues
   "ArchivedConversationSettings.title": NoValues
   "ArchivedConversationSettings.none": NoValues
   "ArchivedConversationSettings.noneMatch": NoValues

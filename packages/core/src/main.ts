@@ -972,6 +972,7 @@ conversations.setProfiles((id) => profiles.saved(id))
 conversations.setHandedText((conversation, eventKey) => profiles.handedText(conversation, eventKey))
 conversations.setCallCleanup((id) => profiles.cancelForParent(id))
 conversations.setDelegationOpen((id) => profiles.busy(id))
+conversations.setCallOpen((callId) => profiles.callOpen(callId))
 service.setDelegationBusy((id) => profiles.busy(id) || Boolean(squadCalls?.summary(id).open))
 conversations.setDelegationStatus((id) => {
   const agents = profiles.summary(id)

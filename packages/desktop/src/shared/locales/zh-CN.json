@@ -4648,6 +4648,7 @@
     "stopConversation": "停止会话",
     "restartConversation": "重新启动",
     "archive": "归档",
+    "waitUntilDelegatedWorkEnds": "等这项委派结束",
     "waitUntilTheAgentFinishesThisTurn": "等 Agent 这一轮结束",
     "deleteConversation": "删除会话",
     "archiveThisConversationWithItsWorktree": "归档这条会话？归档后它的 worktree 就用不上了，之后取出归档会从分支重新建好。",
@@ -5285,7 +5286,7 @@
     "blockedReadOnly": "主会话现在只读，不能继续会修改文件的委派。",
     "blockedParentGone": "主会话已归档。",
     "blockedQuota": "这个智能体的额度已用完，等额度恢复后再继续。",
-    "blockedGone": "这项委派的子会话已不在，请重新委派。"
+    "blockedGone": "这项委派的子会话已删除或归档。已归档的先取消归档，否则重新委派。"
   },
   "DraftModeSwitch": {
     "label": "新建",
@@ -7916,6 +7917,7 @@
     "translationAndPrompts": "翻译与提示词"
   },
   "ArchivedConversationSettings": {
+    "goesWithCaller": "它随派出它的会话一起删除",
     "title": "已归档会话",
     "none": "没有已归档的会话",
     "noneMatch": "没有符合条件的会话",
