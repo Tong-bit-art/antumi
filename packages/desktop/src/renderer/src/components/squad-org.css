@@ -141,6 +141,8 @@ button.squad-chart-seat:hover:not(:disabled), .squad-chart-add:hover:not(:disabl
 
 .squad-badge-panel .segmented { display: flex; }
 .squad-badge-panel .segmented button { flex: 1; }
+.squad-badge-picture { display: flex; align-items: center; gap: 12px; }
+.squad-badge-picture .button[data-over] { border-color: var(--accent); }
 .squad-badge-options.squad-crest-options { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .squad-crest-options button { height: 44px; }
 .squad-crest-options .squad-crest { width: min(40px, 100%); height: 40px; }

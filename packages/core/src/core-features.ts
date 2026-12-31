@@ -34,6 +34,7 @@ export type CoreFeatureGates = {
   wechat: boolean
   channels: boolean
   attachmentSweeper: boolean
+  avatarImages: boolean
   discussionPresets: boolean
   codingRules: boolean
   configTransfer: boolean
@@ -53,6 +54,7 @@ export function enabledCoreFeatures(gates: CoreFeatureGates): CoreFeature[] {
   requireAll(gates.web, ['web-access', 'web-scan-sign-in', 'web-lan-http'])
   requireAll(gates.devices, ['devices'])
   requireAll(gates.milestones, ['milestones'])
+  requireAll(gates.avatarImages, ['avatar-images'])
   requireAll(gates.analytics, ['annual-review'])
   requireAll(gates.profiles, [
     'agent-profiles', 'agent-delegation-fast', 'mobile-agent-calls', 'agent-call-pages', 'agent-groups',

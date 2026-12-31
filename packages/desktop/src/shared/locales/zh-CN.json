@@ -578,7 +578,8 @@
     "followUpWorktreeMerged": "它的分支已经合并，请从现在的代码重新委派",
     "followUpWorktreeUnclear": "确认不了它的 worktree 现在的状态（分支换了，或 Git 读不出来），请重新委派",
     "followUpQuota": "它的额度用完了，等恢复后再提",
-    "followUpFull": "派出去还没结束的活太多了，等其中一项结束后再提"
+    "followUpFull": "派出去还没结束的活太多了，等其中一项结束后再提",
+    "avatarImageInvalid": "这张图片不能用作头像。"
   },
   "AgentCoordinator": {
     "coordinatesHint": "它不自己改代码：代码活派成看板任务，分析派只读委派，自己不接任务和委派，可以当团队的队长。只靠说明约束，全部放行时仍可能自己动手。",
@@ -625,7 +626,11 @@
     "shuffle": "随机更换徽章",
     "icon": "图标",
     "color": "颜色",
-    "reset": "恢复默认"
+    "reset": "恢复默认",
+    "picture": "图片",
+    "upload": "上传图片",
+    "replacePicture": "换一张",
+    "removePicture": "移除图片"
   },
   "Squads": {
     "details": "团队详情",
@@ -962,7 +967,12 @@
     "palette": "配色",
     "apply": "确定",
     "shape": "{id, select, mochi {星轨} drop {巡检} kitten {猫耳} bunny {信标} bear {总管} penguin {复核} chick {闪电} octopus {机房} mushroom {画师} star {星冠} cloud {终端} flame {队长} sprout {新芽} ghost {夜航} frog {声波} pudding {心跳} robot {助手} capsule {快进} engineer {程序员} frontend {前端工程师} backend {后端工程师} algo {算法工程师} devops {运维} qa {测试} pm {产品经理} pjm {项目经理} designer {设计师} writer {文案} marketing {市场} ops {运营} sales {销售} success {客户成功} support {客服} hr {人力资源} finance {财务} legal {法务} assistant {行政助理} data {数据分析} hardware {硬件工程师} boss {老板} architect {架构师} intern {实习生} other {{id}}}",
-    "color": "{id, select, coral {珊瑚红} tangerine {橘橙} honey {蜂蜜黄} mint {薄荷绿} aqua {湖蓝} sky {天蓝} lilac {丁香紫} rose {玫瑰粉} other {{id}}}"
+    "color": "{id, select, coral {珊瑚红} tangerine {橘橙} honey {蜂蜜黄} mint {薄荷绿} aqua {湖蓝} sky {天蓝} lilac {丁香紫} rose {玫瑰粉} other {{id}}}",
+    "image": "图片",
+    "choose": "选择图片",
+    "replace": "换一张",
+    "hint": "点击或把图片拖到这里，会从中间裁成正方形。",
+    "unreadable": "这个文件读不出图片。"
   },
   "ProfileEditor": {
     "createRoute": "Agent 与模型",
@@ -972,7 +982,7 @@
     "collaboration": "协作",
     "expandEditor": "展开编辑",
     "updateDraft": "更新草稿",
-    "previewHint": "点击名称可改名，点击头像可选择造型和配色。保存后生效。",
+    "previewHint": "点击名称可改名，点击头像可换造型、配色或上传图片。保存后生效。",
     "rename": "点击修改名称",
     "work": "工作",
     "none": "没有",

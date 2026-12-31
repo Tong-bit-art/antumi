@@ -578,7 +578,8 @@
     "followUpWorktreeMerged": "Its branch is merged. Delegate again from the code as it is now",
     "followUpWorktreeUnclear": "How its worktree stands cannot be told (branch switched, or Git cannot read it). Delegate it again",
     "followUpQuota": "Its quota is used up. Try again once it resets",
-    "followUpFull": "Too much is handed out already. Try again once something ends"
+    "followUpFull": "Too much is handed out already. Try again once something ends",
+    "avatarImageInvalid": "This picture cannot be used as an avatar."
   },
   "AgentCoordinator": {
     "coordinatesHint": "It changes no code itself: code work goes out as board tasks, analysis as read-only delegations, and it takes neither. It can lead a team. Only its instructions hold it to this; allowed everything, it may still act.",
@@ -625,7 +626,11 @@
     "shuffle": "Random badge",
     "icon": "Icon",
     "color": "Color",
-    "reset": "Restore default"
+    "reset": "Restore default",
+    "picture": "Picture",
+    "upload": "Upload a picture",
+    "replacePicture": "Choose another",
+    "removePicture": "Remove"
   },
   "Squads": {
     "details": "Team details",
@@ -962,7 +967,12 @@
     "palette": "Color",
     "apply": "Apply",
     "shape": "{id, select, mochi {Orbit} drop {Inspector} kitten {Cat ears} bunny {Beacon} bear {Manager} penguin {Reviewer} chick {Lightning} octopus {Server} mushroom {Artist} star {Crown} cloud {Terminal} flame {Captain} sprout {Sprout} ghost {Night flight} frog {Sound wave} pudding {Heartbeat} robot {Helper} capsule {Fast forward} engineer {Programmer} frontend {Frontend engineer} backend {Backend engineer} algo {Algorithm engineer} devops {DevOps} qa {Tester} pm {Product manager} pjm {Project manager} designer {Designer} writer {Copywriter} marketing {Marketing} ops {Operations} sales {Sales} success {Customer success} support {Customer support} hr {Human resources} finance {Finance} legal {Legal} assistant {Administrative assistant} data {Data analyst} hardware {Hardware engineer} boss {Boss} architect {Architect} intern {Intern} other {{id}}}",
-    "color": "{id, select, coral {Coral} tangerine {Tangerine} honey {Honey} mint {Mint} aqua {Aqua} sky {Sky blue} lilac {Lilac} rose {Rose} other {{id}}}"
+    "color": "{id, select, coral {Coral} tangerine {Tangerine} honey {Honey} mint {Mint} aqua {Aqua} sky {Sky blue} lilac {Lilac} rose {Rose} other {{id}}}",
+    "image": "Picture",
+    "choose": "Choose a picture",
+    "replace": "Choose another",
+    "hint": "Click or drop a file here. It is cropped to a square from the middle.",
+    "unreadable": "This file cannot be read as a picture."
   },
   "ProfileEditor": {
     "createRoute": "Agent and model",
@@ -972,7 +982,7 @@
     "collaboration": "Collaboration",
     "expandEditor": "Expand editor",
     "updateDraft": "Apply to draft",
-    "previewHint": "Click the name to rename or the avatar to choose a design and color. Save to apply changes.",
+    "previewHint": "Click the name to rename, or the avatar to change its look or upload a picture. Save to apply.",
     "rename": "Click to rename",
     "work": "Work",
     "none": "None",

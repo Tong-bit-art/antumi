@@ -578,7 +578,8 @@
     "followUpWorktreeMerged": "O branch dele já foi mesclado. Delegue de novo a partir do código atual",
     "followUpWorktreeUnclear": "Não dá para saber o estado do worktree (branch trocado ou ilegível pelo Git). Delegue de novo",
     "followUpQuota": "A cota dele acabou. Tente de novo quando for renovada",
-    "followUpFull": "Já há trabalho demais em andamento. Tente de novo quando algo terminar"
+    "followUpFull": "Já há trabalho demais em andamento. Tente de novo quando algo terminar",
+    "avatarImageInvalid": "Esta imagem não pode ser usada como avatar."
   },
   "AgentCoordinator": {
     "coordinatesHint": "Ele não altera o código em si: o trabalho do código sai como tarefas do conselho, a análise como delegações somente leitura, e ele não recebe nenhum dos dois. Pode liderar uma equipe. Somente suas instruções o obrigam a isso; permitiu tudo, ainda pode agir.",
@@ -625,7 +626,11 @@
     "shuffle": "Emblema aleatório",
     "icon": "Ícone",
     "color": "Cor",
-    "reset": "Restaurar padrão"
+    "reset": "Restaurar padrão",
+    "picture": "Imagem",
+    "upload": "Enviar imagem",
+    "replacePicture": "Escolher outra",
+    "removePicture": "Remover"
   },
   "Squads": {
     "details": "Ver equipe",
@@ -962,7 +967,12 @@
     "palette": "Cor",
     "apply": "Aplicar",
     "shape": "{id, select, mochi {Órbita} drop {Inspetor} kitten {Orelhas de gato} bunny {Farol} bear {Gerente} penguin {Revisor} chick {Raio} octopus {Servidor} mushroom {Artista} star {Coroa} cloud {Terminal} flame {Capitão} sprout {Broto} ghost {Voo noturno} frog {Onda sonora} pudding {Batimento} robot {Ajudante} capsule {Avançar} engineer {Programador} frontend {Engenheiro de front-end} backend {Engenheiro de back-end} algo {Engenheiro de algoritmos} devops {DevOps} qa {Testes} pm {Gerente de produto} pjm {Gerente de projeto} designer {Designer} writer {Redator} marketing {Marketing} ops {Operações} sales {Vendas} success {Sucesso do cliente} support {Atendimento ao cliente} hr {Recursos humanos} finance {Finanças} legal {Jurídico} assistant {Assistente administrativo} data {Analista de dados} hardware {Engenheiro de hardware} boss {Chefe} architect {Arquiteto} intern {Estagiário} other {{id}}}",
-    "color": "{id, select, coral {Coral} tangerine {Tangerina} honey {Mel} mint {Menta} aqua {Turquesa} sky {Azul-celeste} lilac {Lilás} rose {Rosa} other {{id}}}"
+    "color": "{id, select, coral {Coral} tangerine {Tangerina} honey {Mel} mint {Menta} aqua {Turquesa} sky {Azul-celeste} lilac {Lilás} rose {Rosa} other {{id}}}",
+    "image": "Imagem",
+    "choose": "Escolher imagem",
+    "replace": "Escolher outra",
+    "hint": "Clique ou solte um arquivo aqui. Ele é recortado em um quadrado a partir do centro.",
+    "unreadable": "Não foi possível ler este arquivo como imagem."
   },
   "ProfileEditor": {
     "createRoute": "Agente e modelo",
@@ -972,7 +982,7 @@
     "collaboration": "Colaboração",
     "expandEditor": "Expandir editor",
     "updateDraft": "Atualizar rascunho",
-    "previewHint": "Clique no nome para editar ou no avatar para escolher o desenho e a cor. Salve para aplicar.",
+    "previewHint": "Clique no nome para renomear ou no avatar para mudar o visual ou enviar uma imagem. Salve para aplicar.",
     "rename": "Clique para renomear",
     "work": "Trabalhar",
     "none": "Nenhum",
