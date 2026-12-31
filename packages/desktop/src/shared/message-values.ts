@@ -3763,6 +3763,10 @@ export interface MessageValues {
   "BrowserActions.captureElement": NoValues
   "BrowserActions.includeStyles": NoValues
   "BrowserActions.pickElementHint": NoValues
+  "BrowserActions.pickedElements": { count: number }
+  "BrowserActions.donePicking": NoValues
+  "BrowserActions.elementNote": NoValues
+  "BrowserActions.addElement": NoValues
   "BrowserActions.pickRegionHint": NoValues
   "BrowserActions.share": NoValues
   "BrowserActions.shared": NoValues
@@ -5308,6 +5312,9 @@ export interface MessageValues {
   "OverviewView.upNext": NoValues
   "OverviewView.unread": NoValues
   "OverviewView.starting": NoValues
+  "OverviewView.hideEarlierItems": { count: number | string }
+  "OverviewView.includeEarlierItems": { count: number | string }
+  "OverviewView.noRecentToDos": NoValues
   "OverviewView.hideArchivedItems": { count: number | string }
   "OverviewView.includeArchivedItems": { count: number | string }
   "OverviewView.today": NoValues
