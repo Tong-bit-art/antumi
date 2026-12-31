@@ -346,7 +346,7 @@ Agents you no longer use can be archived: after **Archive** in the card's “⋯
 | Home conversation | The fixed way to reach it. Pinned to the **Agents** section at the top of the chat list, click and chat; WeChat remote can connect straight to it too |
 | Work | Board tasks, routines and item automation can all be given to it, carried out with its instructions, memory and permissions. Its tasks, delegations and routine runs are listed under **Work** on the agent's page |
 | Routines | Run daily, on weekdays, weekly or by Cron expression, each time in a new conversation or all in the home conversation. Turn on **Patrol on a schedule** and by default it takes a read-only look every weekday at 10:00 and notes what awaits review, what is waiting on you and what failed as to-dos |
-| Chat platforms | Connect to Feishu, Lark, DingTalk, WeCom or Slack so colleagues can mention it. Read-only answers by default; set a connection to **Open** and what colleagues ask it simply does, leaving steps that need confirmation to you |
+| Chat platforms | Connect to Feishu, Lark, DingTalk, WeCom, Slack or Discord so colleagues can mention it. Read-only answers by default; set a connection to **Open** and what colleagues ask it simply does, leaving steps that need confirmation to you |
 | Memory | The chat shows what it “remembered”; under **Memory** you can view, edit and clear it, or let it tidy entries for you to confirm. It does not read or write the CLI's own memory files |
 | Permissions | Not a section of its own: set under **Ask me before acting?** in Configuration, from ask each time to allow everything, per agent |
 
@@ -613,6 +613,16 @@ The steps are the same; click **Add 钉钉**. What differs:
 - Enter the Client ID and Client Secret from the app's credentials and save; wait for “Connected”.
 - Member IDs are the userIds of the address book, shown in a member's details in the admin console. Group IDs (starting `cid`) are shown nowhere: have the colleague mention the robot once and take them from the “no access” reply.
 - A DingTalk robot can neither answer in a thread nor add 👀: its answer is a new message in the group that mentions the asker, and each mention is a new question that does not remember the last. In a direct message it remembers what came before.
+
+### On Discord
+
+The steps are the same; click **Add Discord**. What differs:
+
+- In the Discord developer portal, create an application. Leave every privileged intent on its Bot page off. Under OAuth2 → URL Generator, choose the `bot` scope and the permissions View Channels, Send Messages, Create Public Threads, Send Messages in Threads, Read Message History and Add Reactions, then open the generated URL to add the bot to your server.
+- Enter the Bot Token (Bot page → Reset Token) and the Server ID. With Developer Mode on in Discord's advanced settings, right-click a server, channel or member to copy its ID. A connection answers in one server only.
+- A channel on the list covers its threads. Mentioned in a channel, the bot starts a thread and answers there; mentioned in an existing thread, it answers in that thread.
+- It sees only the message that mentions it, not the discussion before it, so put what it needs in the question.
+- To keep a moderators' channel apart from public ones, make two agents, each with a Discord application of its own, and leave the public one locked down. [Chat platform connections](https://github.com/flyhero/antumi/blob/main/docs/CHANNELS.md#discord) (Chinese) says why.
 
 ## Features
 

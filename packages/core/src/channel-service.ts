@@ -346,6 +346,11 @@ export class ChannelService {
         throw new Rejection('channel-wecom-duplicate', 'This WeCom bot is already connected')
       }
     }
+    // Every connection of a bot hears every message for it, so a second one would answer, or refuse, them all again.
+    if (fields.platform === 'discord' && payload.botToken && this.store.channels().some((other) => other.platform === 'discord' && other.id !== id &&
+      this.options.credentials.get(credentialProvider(other), other.id)?.payload.botToken === payload.botToken)) {
+      throw new Rejection('channel-discord-duplicate', 'This Discord bot is already connected')
+    }
     const now = this.now()
     // A new connection finds out afresh which workspace it is; an unchanged one keeps what it found.
     const reconnects = !existing || descriptor.credentials.some(({ key }) => payload[key] !== kept[key])

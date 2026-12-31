@@ -5,7 +5,7 @@ import { MAX_TASK_REPOS } from './task-limits'
 // from the projects it is given, locked down unless the user opens the connection. What core and the
 // desktop share about it.
 
-export const CHANNEL_PLATFORMS = ['slack', 'feishu', 'lark', 'dingtalk', 'wecom'] as const
+export const CHANNEL_PLATFORMS = ['slack', 'feishu', 'lark', 'dingtalk', 'wecom', 'discord'] as const
 export const ChannelPlatform = z.enum(CHANNEL_PLATFORMS)
 export type ChannelPlatform = z.infer<typeof ChannelPlatform>
 
@@ -115,7 +115,7 @@ export function channelTurnTimeoutSec(channel: Pick<ChannelFields, 'turnTimeoutS
 }
 
 // A credential's name on its platform's descriptor (channel-platforms.ts).
-export const ChannelCredentialKey = z.enum(['appToken', 'botToken', 'appId', 'appSecret', 'botId', 'secret'])
+export const ChannelCredentialKey = z.enum(['appToken', 'botToken', 'appId', 'appSecret', 'botId', 'secret', 'guildId'])
 export type ChannelCredentialKey = z.infer<typeof ChannelCredentialKey>
 
 // The owner's account on the platform, known by the code they sent the bot (channels.pairOwner),

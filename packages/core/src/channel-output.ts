@@ -10,6 +10,8 @@ const SECRETS = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
   /\bxox[abeoprs]-[A-Za-z0-9-]{10,}/g,
   /\bxapp-[A-Za-z0-9-]{10,}/g,
+  // A Discord bot token: its bot's ID, a timestamp and a signature.
+  /\b[MNO][A-Za-z0-9_-]{22,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}/g,
   /\bsk-[A-Za-z0-9_-]{20,}/g,
   /\bgh[pousr]_[A-Za-z0-9]{20,}/g,
   /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
@@ -157,8 +159,52 @@ export function toDingtalk(markdown: string): string {
   return out.join('\n')
 }
 
+// Markdown outside code, as Discord reads it: a link only to an http(s) address, a picture as a link,
+// and nothing that names everyone or a member. The connector allows no mention either way.
+function discordInline(text: string): string {
+  return text
+    .replace(/!\[([^\]\n]*)\]\(([^)\s]+)\)/g, (_all, label: string, url: string) => (/^https?:\/\//i.test(url) ? `[${label || url}](${url})` : label))
+    .replace(/(?<!!)\[([^\]\n]+)\]\(([^)\s]+)\)/g, (all, label: string, url: string) => (/^https?:\/\//i.test(url) ? all : `${label} (${url})`))
+    .replace(/(?<!\w)@(everyone|here)\b/gi, '@\u200b$1')
+    .replace(/<@/g, '<\u200b@')
+}
+
+// Discord's Markdown has headings to the third level, lists, quotes and code blocks, but no table:
+// one is kept as typed, in a block that lines its columns up.
+export function toDiscord(markdown: string): string {
+  const out: string[] = []
+  let fenced = false
+  let table: string[] = []
+  const flush = () => {
+    if (table.length) out.push('```', ...table, '```')
+    table = []
+  }
+  for (const raw of markdown.split('\n')) {
+    if (!fenced && TABLE_ROW.test(raw)) {
+      table.push(raw.trim())
+      continue
+    }
+    flush()
+    if (/^\s*```/.test(raw)) {
+      fenced = !fenced
+      out.push(raw)
+      continue
+    }
+    if (fenced) {
+      out.push(raw)
+      continue
+    }
+    const deep = /^\s{0,3}#{4,6}\s+(.*)$/.exec(raw)
+    const line = deep ? `**${(deep[1] ?? '').replaceAll('**', '')}**` : raw
+    out.push(line.split(/(`[^`\n]*`)/).map((part, index) => (index % 2 ? part : discordInline(part))).join(''))
+  }
+  if (fenced) out.push('```')
+  flush()
+  return out.join('\n')
+}
+
 // As the platform writes text: its escaping and its marks for bold, links and code.
-const FORMATTERS = { slack: toSlack, feishu: toFeishu, lark: toFeishu, dingtalk: toDingtalk, wecom: (text) => toFeishu(text)
+const FORMATTERS = { slack: toSlack, feishu: toFeishu, lark: toFeishu, dingtalk: toDingtalk, discord: toDiscord, wecom: (text) => toFeishu(text)
   .replace(/@(all|everyone)\b/gi, '@\u200b$1')
   .replace(/<@/g, '<\u200b@') } satisfies Record<ChannelPlatform, (markdown: string) => string>
 

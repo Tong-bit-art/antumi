@@ -83,7 +83,7 @@ import { TodoStore } from './todo-store'
 import { DiscussionService } from './discussion-service'
 import { DiscussionPresetService } from './discussion-preset-service'
 import { DiscussionPresetStore } from './discussion-preset-store'
-import { readsAgent, readsTask, startRpcServer, type RpcServer } from './rpc-server'
+import { readsAgent, readsConversation, readsPlatform, readsTask, startRpcServer, type RpcServer } from './rpc-server'
 import { TaskService } from './task-service'
 import { ProjectRegistry } from './project-registry'
 import { GitFavoriteStore } from './git-favorite-store'
@@ -309,7 +309,7 @@ const conversations = new ConversationService(
       const task = conversation.taskId ? store.get(conversation.taskId) : null
       const ordinaryTask = conversation.taskId ? Boolean(task && !task.squadId) : undefined
       for (const connection of server?.connections ?? []) {
-        if (readsAgent(connection, conversation.agent)) connection.notify('conversations.changed', { conversation, ...(ordinaryTask === undefined ? {} : { ordinaryTask }) })
+        if (readsConversation(connection, conversation)) connection.notify('conversations.changed', { conversation, ...(ordinaryTask === undefined ? {} : { ordinaryTask }) })
       }
       mobile.conversationChanged(conversation, () => Boolean(task?.squadId))
       webhooks.conversationChanged(conversation, () => Boolean(task?.squadId))
@@ -1065,7 +1065,9 @@ channels = new ChannelService(channelStore, {
   recentProjects: () => projects.recent(),
   isRepo: async (dir) => (await gitTopLevel(dir)) !== null,
   keepImage: (bytes) => attachments.put(bytes),
-  changed: (list) => server?.broadcast('channels.changed', { channels: list }),
+  changed: (list) => {
+    for (const connection of server?.connections ?? []) connection.notify('channels.changed', { channels: list.filter((each) => readsPlatform(connection, each.platform)) })
+  },
   identity: async (agent) => accounts.list().accounts.find((account) => account.agent === agent && account.id === accounts.activeOf(agent))?.email ?? null,
   daemon: async () => {
     const info = await daemon.request('info', {})

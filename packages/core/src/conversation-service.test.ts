@@ -58,7 +58,7 @@ import { UsageLimitResumes } from './usage-limit-resume'
 import { CredentialStore } from './credential-store'
 import { ModelProviderStore } from './model-providers'
 import type { Conversation, ModelProvider, ModelProviderInput, PluginToolCall } from '@antumi/protocol'
-import { agentDescriptor, AgentProfile, ALLOW_SITE_ALWAYS, branchSwitchMessage, ChatItem, PLUGIN_CHAT_CARDS_READ, parseProcessOwner, PROCESS_OWNER_ENV, PROTOCOL_VERSION } from '@antumi/protocol'
+import { agentDescriptor, AgentProfile, ALLOW_SITE_ALWAYS, branchSwitchMessage, CHANNEL_READS, ChatItem, PLUGIN_CHAT_CARDS_READ, parseProcessOwner, PROCESS_OWNER_ENV, PROTOCOL_VERSION } from '@antumi/protocol'
 import { MAX_FRAME_BYTES } from '@antumi/protocol/mobile'
 import * as chatCatalog from './chat-catalog'
 import { codex } from './agents/codex/codex-adapter'
@@ -283,6 +283,23 @@ describe('ConversationService', () => {
       await rpc['system.hello']({ protocolVersion: PROTOCOL_VERSION, reads: ['agent-openclaw'] }, current)
       expect((await rpc['conversations.list']({}, old)).map((c) => c.id)).toEqual([codex.id])
       expect((await rpc['conversations.list']({}, current)).map((c) => c.id).sort()).toEqual([codex.id, claw.id].sort())
+    })
+  })
+
+  it('sends a conversation on Discord only to clients that know the platform', async () => {
+    const asked = { channelId: '22222222-2222-4222-8222-222222222222', asker: '11', place: '21' }
+    const slack = store.create('codex', root, [root])
+    store.setChannel(slack.id, { ...asked, platform: 'slack', open: true })
+    const discord = store.create('codex', root, [root])
+    store.setChannel(discord.id, { ...asked, platform: 'discord', open: true })
+    await withLimits(async (limits) => {
+      const rpc = chatRpc(limits)
+      const old = { ...connection }
+      const current = { ...connection }
+      await rpc['system.hello']({ protocolVersion: PROTOCOL_VERSION }, old)
+      await rpc['system.hello']({ protocolVersion: PROTOCOL_VERSION, reads: CHANNEL_READS }, current)
+      expect((await rpc['conversations.list']({}, old)).map((c) => c.id)).toEqual([slack.id])
+      expect((await rpc['conversations.list']({}, current)).map((c) => c.id).sort()).toEqual([slack.id, discord.id].sort())
     })
   })
 

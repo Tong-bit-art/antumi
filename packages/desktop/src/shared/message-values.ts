@@ -498,6 +498,7 @@ export interface MessageValues {
   "labels.pushRejected": NoValues
   "labels.conversationInUseArchiveOrDeleteBeforeCleaning": NoValues
   "labels.channelWecomDuplicate": NoValues
+  "labels.channelDiscordDuplicate": NoValues
   "labels.channelManaged": NoValues
   "labels.profileHasChannels": NoValues
   "labels.connectorNotInstalled": NoValues
@@ -787,6 +788,13 @@ export interface MessageValues {
   "AgentChannels.dingtalk.create": NoValues
   "AgentChannels.dingtalk.tokens": NoValues
   "AgentChannels.dingtalk.ids": NoValues
+  "AgentChannels.discord.create": NoValues
+  "AgentChannels.discord.tokens": NoValues
+  "AgentChannels.discord.ids": NoValues
+  "AgentChannels.discord-invalid-token": NoValues
+  "AgentChannels.discord-not-in-server": NoValues
+  "AgentChannels.discord-intents": NoValues
+  "AgentChannels.discord-too-many-servers": NoValues
   "AgentChannels.tokenStored": NoValues
   "AgentChannels.step3": NoValues
   "AgentChannels.projectsHint": NoValues

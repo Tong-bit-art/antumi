@@ -46,7 +46,7 @@ import { condensedReport, condensePrompt } from './source-report-prompt'
 import type { SourceUpdates } from './source-updates'
 import type { SourceService } from './source-service'
 import type { Connection, RpcHandlers } from './rpc-server'
-import { holdToChannelTools, ownsChannelTools, readsAgent, readsTask } from './rpc-server'
+import { holdToChannelTools, ownsChannelTools, readsAgent, readsConversation, readsPlatform, readsTask } from './rpc-server'
 import { fitMobileCalls, fitMobileChatPage } from './mobile-chat-page'
 import { conversationOwnsProcess } from './agent-process-check'
 import type { TaskService } from './task-service'
@@ -874,7 +874,7 @@ export function createRpcHandlers(
     'agentProfiles.delete': ({ id }) => profileService().delete(id, profileDeletionDependencies(id)),
     'agentProfiles.openHome': ({ id }) => profileService().openHome(id),
     'agentProfiles.resetHome': ({ id }) => profileService().resetHome(id),
-    'agentProfiles.work': ({ id }) => {
+    'agentProfiles.work': ({ id }, connection) => {
       if (!profileService().saved(id)) throw new Rejection('profile-not-found', '智能体不存在')
       const connections = channels?.list(id) ?? []
       return agentWork(id, {
@@ -882,7 +882,7 @@ export function createRpcHandlers(
         title: (conversationId) => { try { return conversations.get(conversationId).title } catch { return '' } },
         routines: routines.list(), runs: (routineId, limit) => routines.runs(routineId, null, limit),
         // Its open threads and its own conversations are among the listed ones.
-        conversations: conversations.list(),
+        conversations: conversations.list().filter((chat) => readsPlatform(connection, chat.channel?.platform)),
         handedOut: (conversationId) => ({
           calls: profileService().calls(conversationId), teams: squadCalls?.list(conversationId) ?? [], tasks: taskCalls?.list(conversationId) ?? []
         }),
@@ -1041,14 +1041,14 @@ export function createRpcHandlers(
       }
       return hello()
     },
-    'channels.list': ({ profileId }) => channelService().list(profileId),
+    'channels.list': ({ profileId }, connection) => channelService().list(profileId).filter((each) => readsPlatform(connection, each.platform)),
     'channels.save': async (input) => {
       // Saving credentials can yield before the connection's profile references are on disk.
       savingChannels.add(input)
       try { return await channelService().save(input) }
       finally { savingChannels.delete(input) }
     },
-    'channels.remove': ({ id }) => channelService().remove(id),
+    'channels.remove': async ({ id }, connection) => (await channelService().remove(id)).filter((each) => readsPlatform(connection, each.platform)),
     'channels.pairOwner': ({ id }) => channelService().pairOwner(id),
     'channels.unpairOwner': ({ id }) => channelService().unpairOwner(id),
     'channels.requests': ({ channelId, before, limit }) => channelService().requests(channelId, before ?? null, limit),
@@ -1366,7 +1366,7 @@ export function createRpcHandlers(
     'tasks.changes': ({ id }) => service.changes(id),
     'tasks.diff': ({ id, repo, file }) => service.diff(id, repo, file),
     'conversations.list': ({ includeTasks, includeSquads, includeDelegates, includeWaitingMembers, membersOnly }, connection) =>
-      conversations.list(includeTasks, includeSquads, includeDelegates, includeWaitingMembers, membersOnly).filter((chat) => readsAgent(connection, chat.agent)),
+      conversations.list(includeTasks, includeSquads, includeDelegates, includeWaitingMembers, membersOnly).filter((chat) => readsConversation(connection, chat)),
     'conversations.get': ({ id }) => conversations.get(id),
     'conversations.startReport': ({ id }) => conversations.startReport(id),
     'conversations.configuration': ({ id }) => conversations.configuration(id),
