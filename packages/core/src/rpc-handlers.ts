@@ -94,6 +94,7 @@ import { chatItemsFor } from './plugin-chat-cards'
 import { MessageAdditions, withAsked } from './message-additions'
 import { withPromptAddition, type PromptAddition } from './plugin-prompt-context'
 import { enabledCoreFeatures } from './core-features'
+import type { AvatarImageStore } from './avatar-image-store'
 import { pluginRpcHandlers, type PluginRpcParts } from './plugin-rpc-handlers'
 import { TranslationService } from './translation-service'
 import { FormatSuggestions } from './discussion-format-suggestion'
@@ -204,7 +205,8 @@ export function createRpcHandlers(
   autostart = new BackendAutostartService(),
   hostId?: string,
   devices?: DeviceService,
-  milestones?: MilestoneStore
+  milestones?: MilestoneStore,
+  avatarImages?: AvatarImageStore
 ): RpcHandlers {
   const savingChannels = new Set<ChannelInput>()
   const pluginOrigins = pluginParts?.origins
@@ -295,6 +297,7 @@ export function createRpcHandlers(
       devices: Boolean(devices),
       milestones: Boolean(milestones),
       analytics: Boolean(analytics),
+      avatarImages: Boolean(avatarImages),
       profiles: Boolean(profiles),
       memories: Boolean(memories),
       projectStar: Boolean(projectStar),
@@ -356,6 +359,10 @@ export function createRpcHandlers(
   const phoneProject = (folder: string, recent: readonly string[]) => recent.includes(folder) ? folder : mobileService().sharedProject(folder)
   const teamCalls = () => { if (!squadCalls) throw new Rejection('squad-calls-unavailable'); return squadCalls }
   const handedOutTasks = () => { if (!taskCalls) throw new Rejection('task-calls-unavailable'); return taskCalls }
+  const avatarImageStore = () => {
+    if (!avatarImages) throw new Rejection('avatar-images-unavailable', '这个后台不支持上传头像')
+    return avatarImages
+  }
   const profileService = () => {
     if (!profiles) throw new Rejection('profile-unavailable')
     return profiles
@@ -863,6 +870,8 @@ export function createRpcHandlers(
     'prompts.enhance': (ask) => promptEnhancer.enhance(ask),
     'agentProfiles.fetchMarkdown': ({ url }) => fetchAgentMarkdown(url),
     'agentProfiles.listMarkdown': ({ url }) => listAgentMarkdown(url),
+    'avatarImages.upload': ({ data }) => ({ id: avatarImageStore().put(data) }),
+    'avatarImages.get': ({ id }) => ({ image: avatarImageStore().dataUrl(id) }),
     'agentProfiles.list': (_params, connection) => profileService().list().filter((profile) => readsAgent(connection, profile.agent)),
     'agentProfiles.save': ({ id, groupId, ...fields }) => profileService().save(fields, id, groupId),
     'agentProfiles.setGroup': ({ ids, groupId }) => profileService().setGroup(ids, groupId),

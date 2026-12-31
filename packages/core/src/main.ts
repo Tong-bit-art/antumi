@@ -79,6 +79,7 @@ import { ConfigImportStore, ConfigTransferService } from './config-transfer'
 import { SessionImports } from './session-imports'
 import { SquadService } from './squad-service'
 import { SquadStore } from './squad-store'
+import { AvatarImageStore } from './avatar-image-store'
 import { TodoStore } from './todo-store'
 import { DiscussionService } from './discussion-service'
 import { DiscussionPresetService } from './discussion-preset-service'
@@ -205,6 +206,7 @@ const pluginOrigins = new PluginOrigins(paths.database)
 // that reaches a plugin.
 let pluginSystem: PluginSystem | undefined
 const attachments = new AttachmentStore(paths.attachments)
+const avatarImages = new AvatarImageStore(paths.avatars)
 const mobileStore = new MobileStore(paths.database)
 const channelStore = new ChannelStore(paths.database)
 // Made once what it needs is (profiles, accounts); the conversation events below reach it from then on.
@@ -909,8 +911,17 @@ function notifyWorkFailure(notice: WorkFailureNotice): void {
   webhooks.workFailed(notice)
 }
 
-const squads = new SquadService(new SquadStore(paths.database), service, conversations, {
-  squad: (squad) => server?.broadcast('squads.changed', { squad }),
+const squadStore = new SquadStore(paths.database)
+const profileStore = new AgentProfileStore(paths.database)
+function pruneAvatarImages(): void {
+  try { avatarImages.prune([...profileStore.pictures(), ...squadStore.pictures()]) } catch (error) { console.warn('[antumi-core] unused avatars were not removed', error) }
+}
+
+const squads = new SquadService(squadStore, service, conversations, {
+  squad: (squad) => {
+    server?.broadcast('squads.changed', { squad })
+    pruneAvatarImages()
+  },
   run: (run) => {
     server?.broadcast('squads.runChanged', { run })
     squadCalls?.tick()
@@ -919,8 +930,9 @@ const squads = new SquadService(new SquadStore(paths.database), service, convers
   deferSubmit: (id) => sourceFixes?.deferred(id) ?? false,
   workFailed: notifyWorkFailure
 }, (id) => terminals.stopForConversation(id))
-const profiles = new AgentProfileService(new AgentProfileStore(paths.database), conversations, {
+const profiles = new AgentProfileService(profileStore, conversations, {
   profile: (profile) => {
+    pruneAvatarImages()
     for (const connection of server?.connections ?? []) {
       if (readsAgent(connection, profile.agent)) connection.notify('agentProfiles.changed', { profile })
     }
@@ -929,7 +941,10 @@ const profiles = new AgentProfileService(new AgentProfileStore(paths.database), 
     service.profileChanged(profile)
     try { wechat?.agentChanged(profile) } catch { console.error('[antumi-core] WeChat remote could not process an agent change') }
   },
-  deleted: (id) => server?.broadcast('agentProfiles.deleted', { id }),
+  deleted: (id) => {
+    server?.broadcast('agentProfiles.deleted', { id })
+    pruneAvatarImages()
+  },
   groups: (groups) => server?.broadcast('agentGroups.changed', { groups }),
   call: (call) => {
     server?.broadcast('agentCalls.changed', { call })
@@ -1311,7 +1326,7 @@ const modelProviders = new ModelProviderStore(paths.modelProviders, credentials,
 await modelProviders.load()
 const configTransfer = new ConfigTransferService({
   profiles, squads, presets: discussionPresets, chatCommands, providers: modelProviders, mcp: mcpServers,
-  registry: new ConfigImportStore(path.join(paths.home, 'config-imports.json')),
+  registry: new ConfigImportStore(path.join(paths.home, 'config-imports.json')), avatarImages,
   version: packageJson.version, platform: process.platform
 })
 conversations.setModelProviders(modelProviders)
@@ -1790,7 +1805,7 @@ server = await startRpcServer({
     { store: pullRequestStore, changed: (taskId, links) => {
       server?.connections.forEach((connection) => connection.notify('pullRequests.changed', { taskId, links: linksFor(connection, links) }))
       if (service.find(taskId)) pluginSystem?.pullRequestsChanged(taskId, links)
-    }, ready: (service, watcher) => { pullRequests.current = service; pullRequests.watcher = watcher }, followed: (id, taskId) => Boolean(sourceInvestigations?.managed(id)) || (taskId !== null && Boolean(sourceFixes?.followsPulls(taskId))) }, browserSites, mobile, channels, squadCalls, writeback, agentProxy, wechat, memories, danmakuCorpus, workbuddy.plugins, discussionPresets, taskCalls, codingRules, configTransfer, { ...pluginRpc, tools: pluginTools }, webhooks, web, undefined, hostId, devices, milestones)
+    }, ready: (service, watcher) => { pullRequests.current = service; pullRequests.watcher = watcher }, followed: (id, taskId) => Boolean(sourceInvestigations?.managed(id)) || (taskId !== null && Boolean(sourceFixes?.followsPulls(taskId))) }, browserSites, mobile, channels, squadCalls, writeback, agentProxy, wechat, memories, danmakuCorpus, workbuddy.plugins, discussionPresets, taskCalls, codingRules, configTransfer, { ...pluginRpc, tools: pluginTools }, webhooks, web, undefined, hostId, devices, milestones, avatarImages)
 })
 await writeCoreEndpoint({ port: server.port, token, pid: process.pid, protocolVersion: PROTOCOL_VERSION, version: packageJson.version })
 console.log(`[antumi-core] pid ${process.pid} published endpoint after ${process.uptime().toFixed(1)}s`)

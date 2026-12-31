@@ -29,6 +29,7 @@ const NONE: CoreFeatureGates = {
   wechat: false,
   channels: false,
   attachmentSweeper: false,
+  avatarImages: false,
   discussionPresets: false,
   codingRules: false,
   configTransfer: false,
