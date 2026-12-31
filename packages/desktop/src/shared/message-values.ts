@@ -4412,6 +4412,7 @@ export interface MessageValues {
   "ConversationList.noGroupChatsYet": NoValues
   "ConversationList.groupBy": NoValues
   "ConversationList.sortBy": NoValues
+  "ConversationList.activityFirst": NoValues
   "ConversationList.showArchived": { archived: unknown }
   "ConversationList.conversationTitle": NoValues
   "ConversationList.inPane": { value1: unknown }
@@ -8416,6 +8417,7 @@ export interface MessageValues {
   "PluginRuns.normalizeSettings": NoValues
   "PluginRuns.normalizeKey": NoValues
   "PluginRuns.envCredential": NoValues
+  "PluginRuns.renewCredential": NoValues
   "PluginCheckin.title": NoValues
   "PluginCheckin.of": { name: unknown }
   "PluginCheckin.enable": NoValues

@@ -4729,6 +4729,7 @@
     "noGroupChatsYet": "No group chats yet. Click ＋ at the top right and switch to Group chat.",
     "groupBy": "Group by",
     "sortBy": "Sort by",
+    "activityFirst": "Active first",
     "showArchived": "Show archived ({archived})",
     "conversationTitle": "Conversation title",
     "inPane": "In pane {value1}",
@@ -9122,7 +9123,8 @@
     "comment": "Post comment",
     "normalizeSettings": "Check settings",
     "normalizeKey": "Check item number",
-    "envCredential": "Read credential"
+    "envCredential": "Read credential",
+    "renewCredential": "Renew sign-in"
   },
   "PluginCheckin": {
     "title": "Daily check-in",
