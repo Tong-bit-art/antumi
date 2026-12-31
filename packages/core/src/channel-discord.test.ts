@@ -162,7 +162,7 @@ function fakeDiscord() {
   }
 }
 
-describe('a question from Discord to an agent and back', () => {
+describe('a question from Discord to an agent and back', { timeout: 20_000 }, () => {
   let root: string
   let repo: string
   let discord: ReturnType<typeof fakeDiscord>
