@@ -215,7 +215,6 @@ export interface MessageValues {
   "routines.dailyAt": { value1: unknown }
   "routines.weekdaysAt": { value1: unknown }
   "routines.weeklyOnAt": { value1: unknown; value2: unknown }
-  "routines.runsOnlyWhenStartedManually": NoValues
   "routines.noNextRun": NoValues
   "routines.catchUpOriginally": { value1: unknown }
   "routines.couldNotStart": { value1: unknown }
@@ -5577,6 +5576,10 @@ export interface MessageValues {
   "RequestPopup.newReplies": { count: number | string }
   "RequestPopup.replied": NoValues
   "RequestPopup.agentsAtWork": NoValues
+  "RoutinesSection.task": NoValues
+  "RoutinesSection.nextRun": NoValues
+  "RoutinesSection.run": NoValues
+  "RoutinesSection.permissions": NoValues
   "RoutinesSection.openConversation": NoValues
   "RoutinesSection.noRunsYet": NoValues
   "RoutinesSection.read": NoValues
@@ -5591,10 +5594,8 @@ export interface MessageValues {
   "RoutinesSection.enable": NoValues
   "RoutinesSection.runImmediatelyIgnoringTimeAndQuota": NoValues
   "RoutinesSection.manualOnly": NoValues
-  "RoutinesSection.noAutomaticRuns": NoValues
   "RoutinesSection.automaticRuns": NoValues
   "RoutinesSection.automaticFor": { title: unknown }
-  "RoutinesSection.runOnce": NoValues
   "RoutinesSection.runOnceFor": { title: unknown }
   "RoutinesSection.lastFailure": { reason: unknown }
   "RoutinesSection.pausedByFailures": { count: unknown }
@@ -5602,7 +5603,6 @@ export interface MessageValues {
   "RoutinesSection.precheckSaidNothing": NoValues
   "RoutinesSection.pausedFor": { reason: unknown }
   "RoutinesSection.templates": NoValues
-  "RoutinesSection.mine": NoValues
   "RoutinesSection.routineList": NoValues
   "RoutinesSection.mine_1485": { value1: unknown }
   "RoutinesSection.show": NoValues
