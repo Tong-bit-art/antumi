@@ -8970,6 +8970,15 @@
     "kindPalette": "Palette"
   },
   "PluginMarket": {
+    "downloadLabel": "Downloads",
+    "versionLabel": "Version",
+    "updatedLabel": "Last updated",
+    "scanLabel": "Version scan",
+    "scanComplete": "Scanned",
+    "networkLabel": "Network access",
+    "filesLabel": "Files",
+    "processesLabel": "Processes",
+    "envLabel": "Environment variables",
     "title": "Plugin market",
     "kindSources": "Sources",
     "kindPages": "Pages",

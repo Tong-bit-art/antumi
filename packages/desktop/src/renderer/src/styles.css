@@ -13070,7 +13070,7 @@ button.squad-member-main { cursor: pointer; }
    body that scrolls. */
 .modal.plugin-market-dialog { display: flex; flex-direction: column; width: min(920px, calc(100vw - 48px)); height: min(760px, calc(100vh - 48px)); overflow: hidden; }
 .modal.plugin-market-dialog[open] { display: flex; }
-.modal.plugin-market-dialog[data-detail] { width: min(720px, calc(100vw - 48px)); height: auto; max-height: min(760px, calc(100vh - 48px)); }
+.modal.plugin-market-dialog[data-detail] { width: min(720px, calc(100vw - 32px)); height: fit-content; max-height: min(760px, calc(100vh - 48px)); }
 .plugin-market-header { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px 14px; border-bottom: 1px solid var(--border); }
 .plugin-market-title-row { display: flex; align-items: center; gap: 8px; }
 .plugin-market-title-row h2 { min-width: 0; margin: 0; font-size: 20px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -13088,27 +13088,6 @@ button.squad-member-main { cursor: pointer; }
 .plugin-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--text); }
 .plugin-mark svg, .plugin-mark .plugin-icon-image { width: 24px; height: 24px; }
 .plugin-mark path { vector-effect: non-scaling-stroke; stroke-width: 2px; }
-.plugin-market-detail { display: flex; flex-direction: column; gap: 12px; }
-.plugin-market-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.plugin-market-detail-name { margin: 0; font-size: 16px; font-weight: 600; }
-.plugin-market-detail-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.plugin-market-detail-meta { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
-.plugin-market-detail-action { flex-shrink: 0; display: flex; gap: 8px; }
-.plugin-market-detail-description { margin: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.plugin-market-detail-access h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text-muted); }
-/* The access list as icon rows under a small heading per kind, set apart by space and hairlines
-   rather than a box: what it is, then why. */
-.plugin-market-detail-access h4 { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--text); }
-.plugin-notice-group h5 { margin: 20px 0 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
-.plugin-notice-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.plugin-notice { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
-.plugin-notice + .plugin-notice { border-top: 1px solid var(--border); }
-.plugin-notice-icon { flex: none; display: inline-flex; margin-top: 2px; color: var(--text-muted); }
-.plugin-notice-icon svg { width: 18px; height: 18px; }
-.plugin-notice-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.plugin-notice-title { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.5; }
-.plugin-notice-why { font-size: 14px; line-height: 1.5; color: var(--text-muted); }
-.plugin-market-detail .plugin-access { max-height: none; }
 .plugin-recommended-list .settings-row + .settings-row { border-top: 1px solid var(--border); }
 .modal.plugin-install-dialog { width: min(560px, calc(100vw - 32px)); }
 .plugin-install-dialog .modal-error, .plugin-market-header .modal-error { overflow-wrap: anywhere; }

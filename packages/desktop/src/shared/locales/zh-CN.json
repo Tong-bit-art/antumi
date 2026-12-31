@@ -8970,6 +8970,15 @@
     "kindPalette": "界面配色"
   },
   "PluginMarket": {
+    "downloadLabel": "下载量",
+    "versionLabel": "版本",
+    "updatedLabel": "最近更新",
+    "scanLabel": "版本扫描",
+    "scanComplete": "已扫描",
+    "networkLabel": "网络访问",
+    "filesLabel": "文件访问",
+    "processesLabel": "运行进程",
+    "envLabel": "环境变量",
     "title": "插件市场",
     "kindSources": "来源",
     "kindPages": "页面",
