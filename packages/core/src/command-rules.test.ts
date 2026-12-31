@@ -148,6 +148,8 @@ describe('commandPrefixes', () => {
       'while true; do make; done',
       'do make',
       '! make',
+      '- rm -rf build',
+      'foreach f (a b) rm -rf $f',
       '{ make; }',
       '(make)',
       'f() { make; }',

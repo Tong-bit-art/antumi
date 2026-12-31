@@ -71,7 +71,7 @@ const NEVER = new Set([
   'crontab', 'security', 'defaults'
 ])
 // Words of the shell's own grammar: what runs is what follows them, so 'then' remembered would let anything through.
-const KEYWORDS = new Set(['!', '{', '}', 'if', 'then', 'elif', 'else', 'fi', 'for', 'while', 'until', 'select', 'repeat', 'do', 'done', 'case', 'esac', 'function'])
+const KEYWORDS = new Set(['!', '-', '{', '}', 'if', 'then', 'elif', 'else', 'fi', 'for', 'foreach', 'while', 'until', 'select', 'repeat', 'do', 'done', 'case', 'esac', 'function'])
 // Subcommands that rewrite history, publish, or tear down: asked about every time.
 const NEVER_SUBCOMMANDS: Record<string, ReadonlySet<string>> = {
   git: new Set(['push', 'reset', 'clean', 'rebase', 'filter-branch', 'filter-repo', 'update-ref', 'reflog', 'gc', 'prune']),
