@@ -100,6 +100,7 @@ Slack / 飞书  ⇄(出站长连接)⇄  channel-gateway（core 的子进程）
 - `channel-dingtalk.ts`：钉钉连接器。
 - `channel-wecom.ts`：企业微信连接器。
 - `channel-discord.ts`：Discord 连接器。
+- `channel-texts.ts`：core 自己在平台上说的话，中英文。
 
 ```ts
 CoreToChannelGateway =
@@ -162,6 +163,8 @@ ChannelGatewayToCore =
 **发送。** 每段最多 1900 字（平台上限 2000），`allowed_mentions` 总是 `{ parse: [] }`，模型写的 @everyone 或 @ 某人不会通知任何人，只有 core 指定的提问人例外。`nonce` 用 outbox 行的 id 并带 `enforce_nonce`，几分钟内重发得到的是同一条消息，所以没收到回执时可以放心重发。429 按 `retry_after` 等；全局限速期间这个机器人的所有请求都不发。慢速模式等会过去的限制重试，其他 4xx 算被拒绝。
 
 **连接。** 心跳第一次随机错开，一次没有回应就断开重连。断线先续接会话（Resume），Discord 会补发中间的消息；续不上再重新开始。`4004`（token 无效）、`4011`（服务器太多）、`4013` / `4014`（意图被拒）等不能重连的关闭码报 `failed`，不再重试。每天能开始的会话有上限，超过时 Discord 会重置 token，所以剩 5 次以内就等到额度恢复。
+
+**提示语言。** core 自己说的话（没有权限、次数用完、答不了、任务进展等）都在 `channel-texts.ts`，中英文各一份。平台描述里标了 `english` 的平台（目前只有 Discord）默认说英文，提问人写的是中文时说中文；其他平台一律中文。给智能体的规则是中文写的，所以在这些平台上另外告诉它：工作指令没有指定语言时，用提问人的语言回答。
 
 **关着时的消息会丢。** Discord 没有逐条确认。短暂断线由续接补上；Antumi 没开、电脑睡得久、或者网关重启期间的消息不会补发，要再 @ 一次。
 

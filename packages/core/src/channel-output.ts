@@ -1,11 +1,11 @@
 import { MAX_CHANNEL_ANSWER_CHARS, channelPlatform, type ChannelPlatform, type ChatContextUse, type ChatItem, type ModelMetering } from '@antumi/protocol'
+import { CHANNEL_TEXTS, type ChannelTexts } from './channel-texts'
 
 // What an agent answered, made fit to post where a stranger reads it: nothing that looks like a
 // secret, no path that tells of the machine, nothing the platform would read as a mention or a
 // link of its own, and in pieces a message can hold. How long it runs is the agent's instructions'
 // to say; here is only the ceiling (MAX_CHANNEL_ANSWER_CHARS).
 
-const HIDDEN = '[已隐藏]'
 const SECRETS = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
   /\bxox[abeoprs]-[A-Za-z0-9-]{10,}/g,
@@ -23,10 +23,10 @@ const SECRETS = [
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // also: values to hide wherever they appear, such as the account the agent runs on.
-export function redact(text: string, also: readonly string[] = []): { text: string; redacted: boolean } {
+export function redact(text: string, also: readonly string[] = [], hidden = CHANNEL_TEXTS.zh.hidden): { text: string; redacted: boolean } {
   let out = text
-  for (const pattern of SECRETS) out = out.replace(pattern, HIDDEN)
-  for (const value of also) if (value.length >= 4) out = out.replace(new RegExp(literal(value), 'gi'), HIDDEN)
+  for (const pattern of SECRETS) out = out.replace(pattern, hidden)
+  for (const value of also) if (value.length >= 4) out = out.replace(new RegExp(literal(value), 'gi'), hidden)
   return { text: out, redacted: out !== text }
 }
 
@@ -233,17 +233,18 @@ export function inPieces(text: string, limit: number, bytes = false): string[] {
   return pieces
 }
 
-export const TOO_LONG = '\n\n（回答过长，已截断）'
+type AnswerContext = { home: string; roots: readonly { name: string; root: string }[]; hide: readonly string[]; texts?: ChannelTexts }
 
 // An agent's answer formatted for a platform, before splitting into messages.
-export function formatChannelAnswer(platform: ChannelPlatform, answer: string, context: { home: string; roots: readonly { name: string; root: string }[]; hide: readonly string[] }): { text: string; redacted: boolean } {
-  const cut = answer.length > MAX_CHANNEL_ANSWER_CHARS ? answer.slice(0, MAX_CHANNEL_ANSWER_CHARS).replace(/[\uD800-\uDBFF]$/, '') + TOO_LONG : answer
-  const safe = redact(withoutMachinePaths(cut, context.home, context.roots), context.hide)
+export function formatChannelAnswer(platform: ChannelPlatform, answer: string, context: AnswerContext): { text: string; redacted: boolean } {
+  const texts = context.texts ?? CHANNEL_TEXTS.zh
+  const cut = answer.length > MAX_CHANNEL_ANSWER_CHARS ? answer.slice(0, MAX_CHANNEL_ANSWER_CHARS).replace(/[\uD800-\uDBFF]$/, '') + `\n\n${texts.tooLong}` : answer
+  const safe = redact(withoutMachinePaths(cut, context.home, context.roots), context.hide, texts.hidden)
   return { text: FORMATTERS[platform](safe.text), redacted: safe.redacted }
 }
 
 // An agent's answer as the messages to post for it.
-export function channelMessages(platform: ChannelPlatform, answer: string, context: { home: string; roots: readonly { name: string; root: string }[]; hide: readonly string[] }): { messages: string[]; redacted: boolean } {
+export function channelMessages(platform: ChannelPlatform, answer: string, context: AnswerContext): { messages: string[]; redacted: boolean } {
   const { text, redacted } = formatChannelAnswer(platform, answer, context)
   return { messages: inPieces(text, channelPlatform(platform).textLimit, channelPlatform(platform).textBytes), redacted }
 }

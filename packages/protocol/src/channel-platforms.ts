@@ -21,6 +21,8 @@ export type ChannelPlatformDescriptor = {
   textLimit: number
   minGapMs: number
   textBytes?: boolean
+  // What core itself says there is English, unless the asker writes Chinese (core's channel-texts.ts).
+  english?: true
   groupSession?: boolean
   // cards: buttons on a message, their clicks reported back (docs/CHANNEL-LOOP.md). followUps: a
   // message in a thread can be told from one outside it, so a thread can go on without a mention.
@@ -152,6 +154,7 @@ export const CHANNEL_PLATFORM_DESCRIPTORS = {
     // A message holds 2000 characters, the mention core may put before the first among them.
     textLimit: 1900,
     minGapMs: 1000,
+    english: true,
     // A thread message without a mention comes with no text unless the bot has the privileged
     // Message Content intent, which it does not ask for.
     features: { reactions: true, cards: false, followUps: false }

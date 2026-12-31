@@ -402,6 +402,19 @@ describe('a question from Discord to an agent and back', { timeout: 20_000 }, ()
       expect(daemon.spawns).toHaveLength(before)
     })
 
+    it('refuses in English, or in Chinese one who writes it', async () => {
+      const said = () => discord.posted.map(({ body }) => String(body.content))
+      discord.say({ author: { id: '12', username: 'bo' } })
+      await when(() => said().length === 1)
+      expect(said()[0]).toContain(`You don't have access to ask me questions. To get it, send your ID \`12\` and this channel's ID \`${CHANNEL}\` to my owner.`)
+      discord.say({ author: { id: '13', username: 'li' }, content: `<@${BOT}> 登录在哪` })
+      await when(() => said().length === 2)
+      expect(said()[1]).toContain('你没有向我提问的权限')
+      discord.say({ content: `<@${BOT}>` })
+      await when(() => said().length === 3)
+      expect(said()[2]).toContain("I didn't get a question.")
+    })
+
     it('drops what is said in another server without a word or a question about it', async () => {
       discord.say({ guild_id: '2', channel_id: CHANNEL })
       discord.say({ guild_id: '2', channel_id: '99', channel_type: 11 })
@@ -475,6 +488,15 @@ describe('a question from Discord to an agent and back', { timeout: 20_000 }, ()
       expect(discord.posted[0]?.body.content).toMatch(/^Before/)
       expect(discord.posted[2]?.body.content).toMatch(/After$/)
     }, 12_000)
+
+    it('says in English that a secret was hidden, and has its agent answer in the asker\'s language', async () => {
+      answering('key ghp_abcdefghijklmnopqrstuvwxyz0123')
+      discord.say()
+      await when(() => discord.posted.length === 2)
+      expect(discord.posted.map(({ body }) => String(body.content))).toEqual([expect.stringContaining('key [hidden]'), '(Parts of this answer looked like secrets and were hidden.)'])
+      const id = conversationStore.list()[0]?.id ?? ''
+      expect(channels.instructions(id)).toBe('工作指令没有指定语言时，用提问人使用的语言回答。')
+    })
 
     it('pings nobody an agent names, only whom core does', async () => {
       answering('@everyone and <@12> and <@&77>')
