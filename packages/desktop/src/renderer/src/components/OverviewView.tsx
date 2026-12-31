@@ -62,15 +62,15 @@ function BringOverPanel() {
 
 // Nothing waits. With nothing here at all, things to start with say more than that, as they do for a
 // newcomer whatever else is here. They fill in pages of the main window, so the overview's own has none.
-function Quiet({ quiet, empty }: { quiet: boolean; empty: boolean }) {
+function Quiet({ empty }: { empty: boolean }) {
   const { things, newcomer } = useFirstThings()
   if (things.length > 0 && (empty || newcomer) && !inOverviewWindow()) return <FirstThingsPanel things={things} />
-  if (!quiet) return null
+  if (!empty) return null
   return (
     <div className="overview-quiet">
       <span className="overview-quiet-mark" aria-hidden="true"><CheckIcon /></span>
       <h3>{t('OverviewStream.nothingWaiting')}</h3>
-      <p className="muted">{empty ? t('OverviewView.noWorkInProgress') : t('OverviewStream.nothingWaitingHint')}</p>
+      <p className="muted">{t('OverviewView.noWorkInProgress')}</p>
     </div>
   )
 }
@@ -148,14 +148,16 @@ function OverviewPage() {
   const empty = Object.values(counts).every((count) => count === 0)
   // Nothing to lay out in lanes: not even a row still saying what was just done.
   const bare = empty && quiet
+  const background = quiet && !bare
   const summary = [
     dayWithWeekday(new Date(now)),
     counts.mine > 0 && t('OverviewStream.waiting', { count: counts.mine }),
     counts.unread > 0 && t('RequestPopup.newReplies', { count: counts.unread }),
-    counts.running > 0 && t('OverviewStream.running', { count: counts.running })
+    counts.running > 0 && t('OverviewStream.running', { count: counts.running }),
+    reached && background && t('OverviewStream.nothingWaiting')
   ].filter(Boolean).join(' · ')
   return (
-    <section ref={page} className="worktrees-page overview-page" aria-label={t('OverviewEntry.overview_1276')} onScroll={(event) => setOverviewScroll(event.currentTarget.scrollTop)}>
+    <section ref={page} className="worktrees-page overview-page" data-background={background ? (counts.running ? 'running' : 'later') : undefined} aria-label={t('OverviewEntry.overview_1276')} onScroll={(event) => setOverviewScroll(event.currentTarget.scrollTop)}>
       <header className="worktrees-header">
         <div className="worktrees-heading">
           <h2>{t('OverviewEntry.overview_1276')}</h2>
@@ -166,17 +168,17 @@ function OverviewPage() {
       </header>
       <EachHost><HostReading empty={empty} /></EachHost>
       {bare && reached && <FrontScope><BringOverPanel /></FrontScope>}
-      {reached && <FrontScope><Quiet quiet={quiet} empty={bare} /></FrontScope>}
+      {reached && <FrontScope><Quiet empty={bare} /></FrontScope>}
       {/* Lanes, from what the user acts on to what goes on without them. */}
       {!bare && <div className="overview-lanes">
-        <OverviewGroup lane="mine" title={t('OverviewView.waitingOnMe')} count={counts.mine} rows={mine} section="mine" answerOf={answerOf} empty={t('OverviewStream.nothingWaiting')} />
-        <OverviewGroup lane="unread" title={t('OverviewStream.newReplies')} count={counts.unread} rows={unread} section="unread" answerOf={answerOf} empty={t('OverviewStream.nothingNew')} />
+        {!quiet && <OverviewGroup lane="mine" title={t('OverviewView.waitingOnMe')} count={counts.mine} rows={mine} section="mine" answerOf={answerOf} empty={t('OverviewStream.nothingWaiting')} />}
+        {!quiet && <OverviewGroup lane="unread" title={t('OverviewStream.newReplies')} count={counts.unread} rows={unread} section="unread" answerOf={answerOf} empty={t('OverviewStream.nothingNew')} />}
         <div className="overview-side">
-          <section className="overview-group" data-lane="running" aria-label={t('ChatTodos.inProgress')}>
+          {(!quiet || counts.running > 0) && <section className="overview-group" data-lane="running" aria-label={t('ChatTodos.inProgress')}>
             <h3>{t('ChatTodos.inProgress')}{counts.running > 0 && <span className="overview-count">{counts.running}</span>}</h3>
             {data.running.length === 0 ? <p className="overview-lane-empty">{t('OverviewStream.nothingRunning')}</p>
               : <ul className="overview-runs">{data.running.map((row) => <HostScope key={`${row.host} ${row.key}`} host={row.host}><RunningRow row={row} /></HostScope>)}</ul>}
-          </section>
+          </section>}
           <section className="overview-group" data-lane="later" aria-label={t('OverviewView.upNext')}>
             <h3>{t('OverviewView.upNext')}{counts.next > 0 && <span className="overview-count">{counts.next}</span>}</h3>
             {counts.next > 0 ? <div className="overview-panel"><OverviewTimeline next={data.next} now={now} /></div> : <p className="overview-lane-empty">{t('OverviewStream.nothingNext')}</p>}
