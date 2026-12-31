@@ -58,7 +58,7 @@ import { UsageLimitResumes } from './usage-limit-resume'
 import { CredentialStore } from './credential-store'
 import { ModelProviderStore } from './model-providers'
 import type { Conversation, ModelProvider, ModelProviderInput, PluginToolCall } from '@antumi/protocol'
-import { agentDescriptor, AgentProfile, ALLOW_SITE_ALWAYS, branchSwitchMessage, ChatItem, PLUGIN_CHAT_CARDS_READ, parseProcessOwner, PROCESS_OWNER_ENV, PROTOCOL_VERSION } from '@antumi/protocol'
+import { agentDescriptor, AgentProfile, ALLOW_SITE_ALWAYS, branchSwitchMessage, CHANNEL_READS, ChatItem, PLUGIN_CHAT_CARDS_READ, parseProcessOwner, PROCESS_OWNER_ENV, PROTOCOL_VERSION } from '@antumi/protocol'
 import { MAX_FRAME_BYTES } from '@antumi/protocol/mobile'
 import * as chatCatalog from './chat-catalog'
 import { codex } from './agents/codex/codex-adapter'
@@ -283,6 +283,23 @@ describe('ConversationService', () => {
       await rpc['system.hello']({ protocolVersion: PROTOCOL_VERSION, reads: ['agent-openclaw'] }, current)
       expect((await rpc['conversations.list']({}, old)).map((c) => c.id)).toEqual([codex.id])
       expect((await rpc['conversations.list']({}, current)).map((c) => c.id).sort()).toEqual([codex.id, claw.id].sort())
+    })
+  })
+
+  it('sends a conversation on Discord only to clients that know the platform', async () => {
+    const asked = { channelId: '22222222-2222-4222-8222-222222222222', asker: '11', place: '21' }
+    const slack = store.create('codex', root, [root])
+    store.setChannel(slack.id, { ...asked, platform: 'slack', open: true })
+    const discord = store.create('codex', root, [root])
+    store.setChannel(discord.id, { ...asked, platform: 'discord', open: true })
+    await withLimits(async (limits) => {
+      const rpc = chatRpc(limits)
+      const old = { ...connection }
+      const current = { ...connection }
+      await rpc['system.hello']({ protocolVersion: PROTOCOL_VERSION }, old)
+      await rpc['system.hello']({ protocolVersion: PROTOCOL_VERSION, reads: CHANNEL_READS }, current)
+      expect((await rpc['conversations.list']({}, old)).map((c) => c.id)).toEqual([slack.id])
+      expect((await rpc['conversations.list']({}, current)).map((c) => c.id).sort()).toEqual([slack.id, discord.id].sort())
     })
   })
 
@@ -1141,6 +1158,39 @@ describe('ConversationService', () => {
     expect(store.get(stray.id)).toBeNull()
     expect(store.get(shelved.id)?.archivedAt).toEqual(expect.any(Number))
     expect(store.get(kept.id)?.archivedAt).toBeNull()
+  })
+
+  it('puts a finished member away by itself, where it stays when its caller is archived and taken out', async () => {
+    const caller = await service.create('claude', [], false, { deferStart: true })
+    const done = await delegateOf(caller.id)
+    const other = await delegateOf(caller.id)
+    await service.setArchived(done.id, true)
+    expect(store.get(done.id)?.archivedAt).toEqual(expect.any(Number))
+    expect([store.get(caller.id)?.archivedAt, store.get(other.id)?.archivedAt]).toEqual([null, null])
+
+    await service.setArchived(caller.id, true)
+    expect(store.get(other.id)?.archivedAt).toEqual(expect.any(Number))
+    // An archived caller holds its members.
+    await expect(service.setArchived(done.id, false)).rejects.toMatchObject({ reason: 'squad-managed' })
+    await service.setArchived(caller.id, false)
+    expect(store.get(other.id)?.archivedAt).toBeNull()
+    expect(store.get(done.id)?.archivedAt).toEqual(expect.any(Number))
+
+    await service.setArchived(done.id, false)
+    expect(store.get(done.id)).toMatchObject({ archivedAt: null, parentConversationId: caller.id })
+    // Taken out, it goes with its caller again.
+    await service.setArchived(caller.id, true)
+    await service.setArchived(caller.id, false)
+    expect(store.get(done.id)?.archivedAt).toBeNull()
+  })
+
+  it('keeps a member whose call is still open, though its turn is over', async () => {
+    const caller = await service.create('claude', [], false, { deferStart: true })
+    const member = await delegateOf(caller.id)
+    service.setCallOpen((callId) => callId === store.get(member.id)?.agentCallId)
+    await expect(service.setArchived(member.id, true)).rejects.toMatchObject({ reason: 'delegation-running' })
+    service.setCallOpen(() => false)
+    await expect(service.setArchived(member.id, true)).resolves.toMatchObject({ id: member.id })
   })
 
   it('does not start or send an agent turn while Git holds its repository', async () => {

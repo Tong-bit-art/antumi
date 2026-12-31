@@ -1,6 +1,6 @@
-import { childrenShownWhenFolded, isHelper, originCounts, type Conversation, type ConversationSort as SortBy, type ItemOrigin, type LineageNode, type OriginKind, type Task } from '@antumi/protocol'
+import { archivesApart, childrenShownWhenFolded, isHelper, originCounts, type Conversation, type ConversationSort as SortBy, type ItemOrigin, type LineageNode, type OriginKind, type Task } from '@antumi/protocol'
 import { t } from './i18n'
-import { groupKey, itemArchived, itemFamilies, itemPinned, itemSourceKey, itemWaiting, type ListItem } from './conversation-list-items'
+import { groupKey, itemArchived, itemFamilies, itemPinned, itemSourceKey, itemWaiting, type ItemPriorities, type ListItem } from './conversation-list-items'
 import { isListedConversation } from './search-palette'
 import type { Preferences } from './preferences'
 
@@ -12,8 +12,14 @@ export function delegatedMember(conversation: Conversation): boolean {
     !conversation.discussionId && !conversation.squadRunId && !conversation.channel && !conversation.taskId && !conversation.routineId
 }
 
-export function listCandidate(conversation: Conversation): boolean {
-  return isListedConversation(conversation) || delegatedMember(conversation)
+// caller: the conversation that delegated it, where it is still there. A member put away by itself is
+// listed with the archived ones; one that went with its caller is not.
+export function listCandidate(conversation: Conversation, caller?: Conversation): boolean {
+  return isListedConversation(conversation) || delegatedMember(conversation) || archivedApart(conversation, caller)
+}
+
+export function archivedApart(conversation: Conversation, caller: Conversation | undefined): boolean {
+  return conversation.archivedAt != null && !conversation.channel && !conversation.routineId && archivesApart(conversation, caller)
 }
 
 const isMember = (item: ListItem) => item.kind === 'conversation' && Boolean(item.conversation.parentConversationId)
@@ -23,7 +29,7 @@ const isMember = (item: ListItem) => item.kind === 'conversation' && Boolean(ite
 // (`match`) lists whatever it finds, members included. Everything else is listed as it was.
 export function visibleItems(items: readonly ListItem[], { by, selected, match }: { by: GroupBy; selected: string | null; match: ((item: ListItem) => boolean) | null }): ListItem[] {
   if (match) return items.filter(match)
-  const shown = new Set(items.filter((item) => !isMember(item) || itemWaiting(item) || item.id === selected || itemPinned(item)))
+  const shown = new Set(items.filter((item) => !isMember(item) || itemArchived(item) || itemWaiting(item) || item.id === selected || itemPinned(item)))
   if (by === 'project') joinCallers(items, shown, (caller, item) => groupKey(caller, 'project') === groupKey(item, 'project'))
   return items.filter((item) => shown.has(item))
 }
@@ -59,12 +65,12 @@ export function pinnedAgentRows(items: readonly ListItem[], selected: string | n
 
 // A pinned agent's rows as families: its pinned rows first and its archived ones last stand alone,
 // the rest nest under their source as a project's group does, and not while searching.
-export function pinnedAgentFamilies(items: readonly ListItem[], { sort, searching }: { sort: SortBy; searching: boolean }): LineageNode<ListItem>[] {
+export function pinnedAgentFamilies(items: readonly ListItem[], { sort, searching, priorities }: { sort: SortBy; searching: boolean; priorities?: ItemPriorities }): LineageNode<ListItem>[] {
   const active = items.filter((item) => !itemArchived(item))
   return [
-    ...itemFamilies(active.filter(itemPinned), { nest: false, sort }),
-    ...itemFamilies(active.filter((item) => !itemPinned(item)), { nest: !searching, sort }),
-    ...itemFamilies(items.filter(itemArchived), { nest: false, sort })
+    ...itemFamilies(active.filter(itemPinned), { nest: false, sort, priorities }),
+    ...itemFamilies(active.filter((item) => !itemPinned(item)), { nest: !searching, sort, priorities }),
+    ...itemFamilies(items.filter(itemArchived), { nest: false, sort, priorities })
   ]
 }
 

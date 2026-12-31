@@ -509,6 +509,7 @@
     "pushRejected": "Envio rejeitado",
     "conversationInUseArchiveOrDeleteBeforeCleaning": "A conversa ainda está em uso. Arquive ou exclua antes de limpar seu worktree",
     "channelWecomDuplicate": "Este bot WeCom já está vinculado a outra conexão.",
+    "channelDiscordDuplicate": "Este bot do Discord já está conectado. Crie outro aplicativo para este agente.",
     "channelManaged": "Esta conversa responde a uma plataforma de chat. Ele só pode ser lido, interrompido ou excluído.",
     "profileHasChannels": "Remova primeiro as plataformas de chat deste agente.",
     "connectorNotInstalled": "Este agente conectado não existe mais. Adicione-o novamente em Configurações → Agentes externos",
@@ -578,7 +579,8 @@
     "followUpWorktreeMerged": "O branch dele já foi mesclado. Delegue de novo a partir do código atual",
     "followUpWorktreeUnclear": "Não dá para saber o estado do worktree (branch trocado ou ilegível pelo Git). Delegue de novo",
     "followUpQuota": "A cota dele acabou. Tente de novo quando for renovada",
-    "followUpFull": "Já há trabalho demais em andamento. Tente de novo quando algo terminar"
+    "followUpFull": "Já há trabalho demais em andamento. Tente de novo quando algo terminar",
+    "avatarImageInvalid": "Esta imagem não pode ser usada como avatar."
   },
   "AgentCoordinator": {
     "coordinatesHint": "Ele não altera o código em si: o trabalho do código sai como tarefas do conselho, a análise como delegações somente leitura, e ele não recebe nenhum dos dois. Pode liderar uma equipe. Somente suas instruções o obrigam a isso; permitiu tudo, ainda pode agir.",
@@ -625,7 +627,11 @@
     "shuffle": "Emblema aleatório",
     "icon": "Ícone",
     "color": "Cor",
-    "reset": "Restaurar padrão"
+    "reset": "Restaurar padrão",
+    "picture": "Imagem",
+    "upload": "Enviar imagem",
+    "replacePicture": "Escolher outra",
+    "removePicture": "Remover"
   },
   "Squads": {
     "details": "Ver equipe",
@@ -810,6 +816,13 @@
     "dingtalk.create": "Abra o console do desenvolvedor DingTalk, crie um aplicativo interno, adicione o recurso Robot com modo Stream como modo de recebimento de mensagens e publique o robô. Em Permissões, solicite permissão para enviar mensagens como um robô interno e publique uma versão.",
     "dingtalk.tokens": "O ID do cliente e o segredo do cliente estão nas credenciais e nas informações básicas do aplicativo.",
     "dingtalk.ids": "IDs de membros são IDs de usuário do catálogo de endereços, mostrados nos detalhes de um membro no console administrativo. DingTalk não mostra IDs de grupo (começando com cid) em lugar nenhum: adicione o robô ao grupo e faça a pessoa mencioná-lo uma vez, e qualquer pessoa que ainda não tenha permissão receberá uma resposta com ambos os IDs. Um robô DingTalk não pode responder em um tópico, então cada menção em um grupo é uma nova pergunta.",
+    "discord.create": "Abra o portal de desenvolvedores do Discord e crie um aplicativo. Deixe desativadas todas as intents privilegiadas da página Bot: o Antumi não precisa de nenhuma. Para adicionar o bot ao servidor, vá a OAuth2 → URL Generator, escolha o escopo bot e as permissões View Channels, Send Messages, Create Public Threads, Send Messages in Threads, Read Message History e Add Reactions, e abra a URL gerada.",
+    "discord.tokens": "Bot Token: na página Bot, clique em Reset Token e copie-o. Server ID: ative o Modo desenvolvedor nas configurações avançadas do Discord e clique com o botão direito no servidor → Copiar ID do servidor. Uma conexão responde somente nesse servidor.",
+    "discord.ids": "Com o Modo desenvolvedor ativado, clique com o botão direito em um membro → Copiar ID do usuário, e em um canal → Copiar ID do canal. Um canal inclui seus tópicos. Em um canal privado, adicione também o bot. Mencione sempre o próprio bot, não o cargo dele: ele só vê mensagens que o mencionam. Quem ou o que não estiver na lista recebe apenas “sem acesso”.",
+    "discord-invalid-token": "O Bot Token é inválido. Redefina-o no portal de desenvolvedores e informe o novo.",
+    "discord-not-in-server": "O bot não está neste servidor. Verifique o Server ID e adicione o bot ao servidor.",
+    "discord-intents": "O Discord recusou os eventos que o Antumi solicitou.",
+    "discord-too-many-servers": "O bot está em servidores demais para uma única conexão. Use um aplicativo próprio para o Antumi.",
     "tokenStored": "Salvo; deixe vazio para guardar",
     "step3": "Projetos que pode ler",
     "projectsHint": "Ele lê apenas arquivos dos repositórios Git escolhidos que .gitignore não ignora. Arquivos como .env e chaves são retidos.",
@@ -955,6 +968,13 @@
     "pairExpired": "O código expirou.",
     "pairAgain": "Novo código"
   },
+  "AvatarCrop": {
+    "title": "Recortar imagem",
+    "hint": "Arraste para mover e role para ampliar.",
+    "zoom": "Zoom",
+    "tooLarge": "A imagem tem mais de 10 MB.",
+    "tooSmall": "A imagem é pequena demais: os dois lados precisam de pelo menos 128 pixels."
+  },
   "AvatarPicker": {
     "title": "Escolher avatar",
     "bot": "AI Bot",
@@ -962,7 +982,12 @@
     "palette": "Cor",
     "apply": "Aplicar",
     "shape": "{id, select, mochi {Órbita} drop {Inspetor} kitten {Orelhas de gato} bunny {Farol} bear {Gerente} penguin {Revisor} chick {Raio} octopus {Servidor} mushroom {Artista} star {Coroa} cloud {Terminal} flame {Capitão} sprout {Broto} ghost {Voo noturno} frog {Onda sonora} pudding {Batimento} robot {Ajudante} capsule {Avançar} engineer {Programador} frontend {Engenheiro de front-end} backend {Engenheiro de back-end} algo {Engenheiro de algoritmos} devops {DevOps} qa {Testes} pm {Gerente de produto} pjm {Gerente de projeto} designer {Designer} writer {Redator} marketing {Marketing} ops {Operações} sales {Vendas} success {Sucesso do cliente} support {Atendimento ao cliente} hr {Recursos humanos} finance {Finanças} legal {Jurídico} assistant {Assistente administrativo} data {Analista de dados} hardware {Engenheiro de hardware} boss {Chefe} architect {Arquiteto} intern {Estagiário} other {{id}}}",
-    "color": "{id, select, coral {Coral} tangerine {Tangerina} honey {Mel} mint {Menta} aqua {Turquesa} sky {Azul-celeste} lilac {Lilás} rose {Rosa} other {{id}}}"
+    "color": "{id, select, coral {Coral} tangerine {Tangerina} honey {Mel} mint {Menta} aqua {Turquesa} sky {Azul-celeste} lilac {Lilás} rose {Rosa} other {{id}}}",
+    "image": "Imagem",
+    "choose": "Escolher imagem",
+    "replace": "Escolher outra",
+    "hint": "Clique ou solte um arquivo aqui e depois recorte.",
+    "unreadable": "Não foi possível ler este arquivo como imagem."
   },
   "ProfileEditor": {
     "createRoute": "Agente e modelo",
@@ -972,7 +997,7 @@
     "collaboration": "Colaboração",
     "expandEditor": "Expandir editor",
     "updateDraft": "Atualizar rascunho",
-    "previewHint": "Clique no nome para editar ou no avatar para escolher o desenho e a cor. Salve para aplicar.",
+    "previewHint": "Clique no nome para renomear ou no avatar para mudar o visual ou enviar uma imagem. Salve para aplicar.",
     "rename": "Clique para renomear",
     "work": "Trabalhar",
     "none": "Nenhum",
@@ -4648,6 +4673,7 @@
     "stopConversation": "Pare a conversa",
     "restartConversation": "Reiniciar",
     "archive": "Arquivo",
+    "waitUntilDelegatedWorkEnds": "Espere até que este trabalho termine",
     "waitUntilTheAgentFinishesThisTurn": "Espere até que o Agent termine neste turno",
     "deleteConversation": "Excluir conversa",
     "archiveThisConversationWithItsWorktree": "Arquivar esta conversa? Seu worktree não é mais necessário depois de arquivado; o desarquivamento o expõe novamente a partir de seu ramo.",
@@ -4712,6 +4738,7 @@
     "noGroupChatsYet": "Ainda não há bate-papos em grupo. Clique em + no canto superior direito e mude para bate-papo em grupo.",
     "groupBy": "Agrupar por",
     "sortBy": "Ordenar por",
+    "activityFirst": "Ativas primeiro",
     "showArchived": "Mostrar arquivado ({archived})",
     "conversationTitle": "Título da conversa",
     "inPane": "No painel {value1}",
@@ -4739,7 +4766,7 @@
     "forkedFrom": "Bifurcado de “{value1}”",
     "investigatedFrom": "Da investigação “{value1}”",
     "forkedFromDeleted": "Bifurcado de uma conversa excluída",
-    "openSource": "Conversa de código aberto",
+    "openSource": "Abrir conversa de origem",
     "autoArchiveSettings": "Configurações de arquivamento automático…"
   },
   "ConversationBranches": {
@@ -5284,7 +5311,7 @@
     "blockedReadOnly": "Esta conversa é somente leitura agora, portanto, uma delegação que edita não pode continuar.",
     "blockedParentGone": "Esta conversa está arquivada.",
     "blockedQuota": "A cota deste agente está esgotada; retome assim que for reiniciado.",
-    "blockedGone": "A conversa desta delegação acabou; delegue novamente."
+    "blockedGone": "A conversa desta delegação foi excluída ou arquivada. Se arquivada, desarquive-a primeiro; caso contrário, delegue novamente."
   },
   "DraftModeSwitch": {
     "label": "Começar",
@@ -5780,7 +5807,7 @@
     "selectGroupTodos": "Selecione todas as tarefas em “{value1}”",
     "deselectGroupTodos": "Desmarque todas as tarefas em “{value1}”",
     "fromConversations": "{value1} {value1, plural, one {conversa} other {conversas}}",
-    "openSourceConversation": "Conversa de código aberto: {value1}",
+    "openSourceConversation": "Abrir conversa de origem: {value1}",
     "remainingProjects": "{value1} mais {value1, plural, one {projeto} other {projetos}}",
     "expandRemainingItems": "Mostrar {value1} mais",
     "collapseItems": "Mostrar menos",
@@ -6272,6 +6299,10 @@
     "modelBusy": "Aguarde a conclusão deste trabalho ou pare a equipe antes de alterar o modelo.",
     "leaderModelHint": "O lead usa o novo modelo para a próxima mensagem ou resultado do membro. As configurações da equipe permanecem as mesmas.",
     "memberModelHint": "O novo modelo se aplica à próxima tarefa ou nova tentativa. As configurações da equipe permanecem as mesmas.",
+    "defaultSpeed": "Velocidade padrão",
+    "teamSettings": "Configurações da equipe: {settings}",
+    "useTeamSettings": "Usar nesta tarefa",
+    "useMemberTeamSettings": "Usar as configurações da equipe para {name} nesta tarefa",
     "working_1865": "{working} trabalhando",
     "queued_1866": "{queued} na fila",
     "completed": "{done} concluído",
@@ -7917,6 +7948,7 @@
     "translationAndPrompts": "Tradução e prompts"
   },
   "ArchivedConversationSettings": {
+    "goesWithCaller": "Excluída junto com a conversa que a delegou",
     "title": "Conversas arquivadas",
     "none": "Nenhuma conversa arquivada",
     "noneMatch": "Nenhuma conversa corresponde",
@@ -9108,7 +9140,8 @@
     "comment": "Publicar comentário",
     "normalizeSettings": "Verificar configurações",
     "normalizeKey": "Verificar número do item",
-    "envCredential": "Ler credencial"
+    "envCredential": "Ler credencial",
+    "renewCredential": "Renovar login"
   },
   "PluginCheckin": {
     "title": "Check-in diário",
@@ -9693,6 +9726,15 @@
     "agentToolsDescription": "Vale a partir da próxima inicialização do agente."
   },
   "Letters": {
+    "springOpen": "Abrir sua carta de Ano-Novo Lunar",
+    "springSeal": "Fu",
+    "springHello": "Feliz Ano-Novo Lunar!",
+    "springVisit": "Não esperava encontrar você trabalhando com o Antumi em pleno feriado. Cheguei bem a tempo de desejar um feliz ano-novo!",
+    "springToast": "Espero que você possa brindar com a família e os amigos e perder a noção do tempo conversando com quem estava com saudade.",
+    "springWish": "Desejo um ano de paz e saúde para você e sua família. Que você sempre tenha vontade de fazer coisas que dão alegria só de pensar.",
+    "springAuthor": "Com carinho, {author}",
+    "springYear": "Ano-Novo Lunar {year}",
+    "springDate": "{day, select, 0 {Véspera do Ano-Novo Lunar} 15 {Festival das Lanternas} other {Ano-Novo Lunar · Dia {day}}} · {year}",
     "open": "Uma carta para você. Abra",
     "stampDay": "Dia {day}",
     "hello": "Olá,",

@@ -369,11 +369,18 @@ export class ConversationStore {
   }
 
   // Leaves updated_at alone too: putting a conversation away is not activity either. Taking it out
-  // is noted apart, so auto-archiving does not put it straight back.
-  setArchived(id: string, archived: boolean): Conversation {
-    if (archived) this.db.prepare('UPDATE conversations SET archived_at = ? WHERE id = ?').run(this.now(), id)
-    else this.db.prepare('UPDATE conversations SET archived_at = NULL, restored_at = ? WHERE id = ?').run(this.now(), id)
+  // is noted apart, so auto-archiving does not put it straight back. apart: a delegated member the
+  // user put away by itself, which stays there when its caller is taken out.
+  setArchived(id: string, archived: boolean, apart = false): Conversation {
+    if (archived) this.db.prepare('UPDATE conversations SET archived_at = ?, archived_apart = ? WHERE id = ?').run(this.now(), apart ? 1 : 0, id)
+    else this.db.prepare('UPDATE conversations SET archived_at = NULL, archived_apart = 0, restored_at = ? WHERE id = ?').run(this.now(), id)
     return this.get(id)!
+  }
+
+  // The members put away with their caller, not by themselves.
+  archivedWith(parentId: string): string[] {
+    return this.db.prepare('SELECT id FROM conversations WHERE parent_conversation_id = ? AND archived_at IS NOT NULL AND archived_apart = 0')
+      .all(parentId).map((row) => String(row.id))
   }
 
   // Free conversations nobody has touched since `before`, neither by activity nor by taking them out

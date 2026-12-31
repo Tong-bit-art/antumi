@@ -498,6 +498,7 @@ export interface MessageValues {
   "labels.pushRejected": NoValues
   "labels.conversationInUseArchiveOrDeleteBeforeCleaning": NoValues
   "labels.channelWecomDuplicate": NoValues
+  "labels.channelDiscordDuplicate": NoValues
   "labels.channelManaged": NoValues
   "labels.profileHasChannels": NoValues
   "labels.connectorNotInstalled": NoValues
@@ -568,6 +569,7 @@ export interface MessageValues {
   "labels.followUpWorktreeUnclear": NoValues
   "labels.followUpQuota": NoValues
   "labels.followUpFull": NoValues
+  "labels.avatarImageInvalid": NoValues
   "AgentCoordinator.coordinatesHint": NoValues
   "AgentCoordinator.unattendedHint": NoValues
   "AgentCoordinator.confirm": { name: unknown }
@@ -611,6 +613,10 @@ export interface MessageValues {
   "SquadBadge.icon": NoValues
   "SquadBadge.color": NoValues
   "SquadBadge.reset": NoValues
+  "SquadBadge.picture": NoValues
+  "SquadBadge.upload": NoValues
+  "SquadBadge.replacePicture": NoValues
+  "SquadBadge.removePicture": NoValues
   "Squads.details": NoValues
   "Squads.oneLeader": NoValues
   "Squads.moreMembers": NoValues
@@ -787,6 +793,13 @@ export interface MessageValues {
   "AgentChannels.dingtalk.create": NoValues
   "AgentChannels.dingtalk.tokens": NoValues
   "AgentChannels.dingtalk.ids": NoValues
+  "AgentChannels.discord.create": NoValues
+  "AgentChannels.discord.tokens": NoValues
+  "AgentChannels.discord.ids": NoValues
+  "AgentChannels.discord-invalid-token": NoValues
+  "AgentChannels.discord-not-in-server": NoValues
+  "AgentChannels.discord-intents": NoValues
+  "AgentChannels.discord-too-many-servers": NoValues
   "AgentChannels.tokenStored": NoValues
   "AgentChannels.step3": NoValues
   "AgentChannels.projectsHint": NoValues
@@ -931,6 +944,11 @@ export interface MessageValues {
   "AgentChannels.pairLocked": NoValues
   "AgentChannels.pairExpired": NoValues
   "AgentChannels.pairAgain": NoValues
+  "AvatarCrop.title": NoValues
+  "AvatarCrop.hint": NoValues
+  "AvatarCrop.zoom": NoValues
+  "AvatarCrop.tooLarge": NoValues
+  "AvatarCrop.tooSmall": NoValues
   "AvatarPicker.title": NoValues
   "AvatarPicker.bot": NoValues
   "AvatarPicker.people": NoValues
@@ -938,6 +956,11 @@ export interface MessageValues {
   "AvatarPicker.apply": NoValues
   "AvatarPicker.shape": { id: string }
   "AvatarPicker.color": { id: string }
+  "AvatarPicker.image": NoValues
+  "AvatarPicker.choose": NoValues
+  "AvatarPicker.replace": NoValues
+  "AvatarPicker.hint": NoValues
+  "AvatarPicker.unreadable": NoValues
   "ProfileEditor.createRoute": NoValues
   "ProfileEditor.basics": NoValues
   "ProfileEditor.modelPermissions": NoValues
@@ -4335,6 +4358,7 @@ export interface MessageValues {
   "ConversationActions.stopConversation": NoValues
   "ConversationActions.restartConversation": NoValues
   "ConversationActions.archive": NoValues
+  "ConversationActions.waitUntilDelegatedWorkEnds": NoValues
   "ConversationActions.waitUntilTheAgentFinishesThisTurn": NoValues
   "ConversationActions.deleteConversation": NoValues
   "ConversationActions.archiveThisConversationWithItsWorktree": NoValues
@@ -4397,6 +4421,7 @@ export interface MessageValues {
   "ConversationList.noGroupChatsYet": NoValues
   "ConversationList.groupBy": NoValues
   "ConversationList.sortBy": NoValues
+  "ConversationList.activityFirst": NoValues
   "ConversationList.showArchived": { archived: unknown }
   "ConversationList.conversationTitle": NoValues
   "ConversationList.inPane": { value1: unknown }
@@ -5785,6 +5810,10 @@ export interface MessageValues {
   "SquadWorkPanel.modelBusy": NoValues
   "SquadWorkPanel.leaderModelHint": NoValues
   "SquadWorkPanel.memberModelHint": NoValues
+  "SquadWorkPanel.defaultSpeed": NoValues
+  "SquadWorkPanel.teamSettings": { settings: unknown }
+  "SquadWorkPanel.useTeamSettings": NoValues
+  "SquadWorkPanel.useMemberTeamSettings": { name: unknown }
   "SquadWorkPanel.working_1865": { working: unknown }
   "SquadWorkPanel.queued_1866": { queued: unknown }
   "SquadWorkPanel.completed": { done: unknown }
@@ -7262,6 +7291,7 @@ export interface MessageValues {
   "ConversationSettings.titlesAndArchiving": NoValues
   "ConversationSettings.worktreesAndTasks": NoValues
   "ConversationSettings.translationAndPrompts": NoValues
+  "ArchivedConversationSettings.goesWithCaller": NoValues
   "ArchivedConversationSettings.title": NoValues
   "ArchivedConversationSettings.none": NoValues
   "ArchivedConversationSettings.noneMatch": NoValues
@@ -8404,6 +8434,7 @@ export interface MessageValues {
   "PluginRuns.normalizeSettings": NoValues
   "PluginRuns.normalizeKey": NoValues
   "PluginRuns.envCredential": NoValues
+  "PluginRuns.renewCredential": NoValues
   "PluginCheckin.title": NoValues
   "PluginCheckin.of": { name: unknown }
   "PluginCheckin.enable": NoValues
@@ -8930,6 +8961,15 @@ export interface MessageValues {
   "DeviceSettings.clipboardDescription": NoValues
   "DeviceSettings.agentTools": NoValues
   "DeviceSettings.agentToolsDescription": NoValues
+  "Letters.springOpen": NoValues
+  "Letters.springSeal": NoValues
+  "Letters.springHello": NoValues
+  "Letters.springVisit": NoValues
+  "Letters.springToast": NoValues
+  "Letters.springWish": NoValues
+  "Letters.springAuthor": { author: unknown }
+  "Letters.springYear": { year: unknown }
+  "Letters.springDate": { day: string; year: unknown }
   "Letters.open": NoValues
   "Letters.stampDay": { day: unknown }
   "Letters.hello": NoValues

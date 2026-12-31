@@ -8657,7 +8657,7 @@ div.inspector-empty > p { margin: 0 0 8px; }
 /* A question the agent asks, in the dock: a tab per question, and its options as numbered rows
    whose descriptions sit under the label. */
 .chat-ask { gap: 10px; }
-.chat-ask-head { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.chat-ask-head { display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 22px; }
 .chat-ask-tabs { display: flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
 .chat-ask-tab {
   display: inline-flex;
@@ -8689,8 +8689,11 @@ div.inspector-empty > p { margin: 0 0 8px; }
   font-weight: 500;
   white-space: nowrap;
 }
-.chat-ask-count { font-size: 12px; font-variant-numeric: tabular-nums; }
-.chat-ask-async { flex-shrink: 0; font-size: 12px; white-space: nowrap; }
+.chat-ask-count { flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chat-ask-async { font-size: 12px; }
+.chat-ask-toggle { flex-shrink: 0; margin-left: auto; font-size: 12px; white-space: nowrap; }
+.chat-ask-summary { padding: 0; }
+.chat-ask-summary > .chat-tool-header:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--radius-lg); }
 .chat-ask-question { font-weight: 600; overflow-wrap: anywhere; }
 .chat-ask-context { margin: 0; max-height: 120px; overflow-y: auto; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-ask-hint { margin-left: 8px; font-size: 12px; font-weight: 400; }
@@ -12525,6 +12528,7 @@ button.island-compact:focus-visible { outline: 2px solid var(--focus); outline-o
 .agent-status-mark > .agent-avatar { width: 16px; height: 16px; }
 /* A saved agent's face (AgentAvatar); each place it stands in sets its size. */
 .agent-avatar { display: block; flex-shrink: 0; }
+.agent-avatar[data-picture] { border-radius: 50%; object-fit: cover; }
 /* A large face moves with how its agent stands (avatar-motion.ts), set only on the agent cards and
    delegation cards. The hop plays once, when the attribute turns to done; a failed face keeps still. */
 [data-avatar-motion] > .agent-avatar { transform-origin: 50% 90%; }
@@ -12896,8 +12900,8 @@ button.squad-member-main { cursor: pointer; }
 .squad-member-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .squad-member-name .muted { font-size: 12px; }
 .squad-run-model { display: flex; flex-direction: column; gap: 8px; margin: 0 8px 8px 36px; font-size: 12px; color: var(--text-muted); }
-.squad-run-model > div:first-child { display: flex; align-items: baseline; gap: 8px; }
-.squad-run-model > div:first-child > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.squad-run-model > div { display: flex; align-items: baseline; gap: 8px; }
+.squad-run-model > div > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .squad-run-model .link-button { flex-shrink: 0; margin: 0; }
 .squad-member-detail { grid-column: 2 / 4; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 12px; color: var(--text-muted); }
 .squad-member-doing { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
