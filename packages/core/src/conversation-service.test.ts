@@ -19,6 +19,8 @@ import { AgentProfileStore } from './agent-profile-store'
 import { zcode } from './agents/zcode/zcode-adapter'
 import { dsh } from './agents/dsh/dsh-adapter'
 import { antigravity } from './agents/antigravity/antigravity-adapter'
+import * as mcpReady from './agents/mcp-ready-file'
+import type { McpServer } from './agent-command'
 import { opencode } from './agents/opencode/opencode-adapter'
 import { hermes } from './agents/hermes/hermes-adapter'
 import { hermesProviderEnv } from './agents/hermes/hermes-provider'
@@ -26,6 +28,7 @@ import { providerRoute } from './conversation-route'
 import { claudeEditDenials, claudeReadRules } from './agents/claude/claude-command'
 import { ChatHost } from './chat-host'
 import { ChatLog } from './chat-log'
+import { ChatTurnStore } from './chat-turn-store'
 import { Rejection } from './rejection'
 import { AttachmentStore } from './attachment-store'
 import { fakeChatDaemon, forgetTestChats } from './fake-chat-agent'
@@ -82,8 +85,8 @@ describe('ConversationService', () => {
 
   // A restart can leave more than one service holding timers for the same test.
   const services: ConversationService[] = []
-  function serve(emit: (event: ConversationEvent) => void = () => {}): ConversationService {
-    const next = new ConversationService(store, daemon, path.join(root, 'sessions'), emit, projects, attachmentsAt(root), null, path.join(root, 'worktrees'))
+  function serve(emit: (event: ConversationEvent) => void = () => {}, mcp: (() => McpServer) | null = null): ConversationService {
+    const next = new ConversationService(store, daemon, path.join(root, 'sessions'), emit, projects, attachmentsAt(root), mcp, path.join(root, 'worktrees'))
     services.push(next)
     daemon.deliver = (event) => {
       if (event.event === 'data') next.handleData(event)
@@ -2153,6 +2156,144 @@ describe('ConversationService', () => {
     expect(daemon.killed).toEqual([{ sessionId: created.sessionId, force: false }])
     expect(service.get(other.id).sessionId).toBe(other.sessionId)
     expect(service.stages(created.id).at(-1)?.endedAt).not.toBeNull()
+  })
+
+  describe('Codex encrypted context recovery', () => {
+    const rejected = JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', code: 'invalid_encrypted_content' }, status: 400 })
+
+    it.each(['/compact', 'publish once'])('opens one fresh thread without replaying %s or releasing held messages', async (text) => {
+      const chat = await codexOpens(service.create('codex', []))
+      const old = chat.sessionId!
+      const first = service.stages(chat.id)[0]!
+      say(chat.id, 'user', 'previous question')
+      say(chat.id, 'assistant', 'previous answer')
+      await service.send(chat.id, text)
+      const compact = text === '/compact'
+      expect(daemon.written(old)).toContainEqual(expect.objectContaining({ method: compact ? 'thread/compact/start' : 'turn/start' }))
+      const threadId = 'thread-1', turnId = 'turn-1'
+      daemon.emit(old, { method: 'turn/started', params: { threadId, turn: { id: turnId, status: 'inProgress' } } })
+      if (!compact) await service.send(chat.id, 'hold this', [], true, false, 'waiting')
+      const history = service.messages(chat.id)
+      const error = { message: compact ? 'Error running remote compact task: ' + rejected : rejected }
+      const failed = { method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'failed', error } } }
+      daemon.emit(old, { method: 'error', params: { threadId, turnId, error, willRetry: false } })
+      daemon.emit(old, failed)
+      daemon.emit(old, failed)
+
+      const next = 'pipe-2'
+      await vi.waitFor(() => expect(daemon.written(next)).toContainEqual(expect.objectContaining({ method: 'initialize' })))
+      daemon.emit(next, { id: 'antumi-init', result: {} })
+      await vi.waitFor(() => expect(daemon.written(next)).toContainEqual(expect.objectContaining({ method: 'thread/start' })))
+      daemon.emit(next, { id: 'antumi-thread', result: { thread: { id: 'fresh-thread' } } })
+      await vi.waitFor(() => expect(service.chatPage(chat.id).items).toContainEqual(expect.objectContaining({ kind: 'notice', id: 'session-recovered' })))
+      expect(service.get(chat.id)).toMatchObject({ id: chat.id, sessionId: next, chat: { turn: 'idle' } })
+      expect(daemon.killed).toEqual([{ sessionId: old, force: false }])
+      expect(daemon.spawns).toHaveLength(2)
+      expect(daemon.written(next)).not.toContainEqual(expect.objectContaining({ method: expect.stringMatching(/^(thread\/resume|thread\/compact\/start|turn\/start)$/) }))
+      const stages = service.stages(chat.id)
+      expect(stages).toMatchObject([{ id: first.id, providerSessionId: threadId }, { conversationId: chat.id, providerSessionId: 'fresh-thread' }])
+      expect(stages[0]?.endedAt).not.toBeNull()
+      expect(service.messages(chat.id)).toEqual(history)
+      const file = path.join(root, 'sessions', chat.id, 'handoffs', `recovery-${stages[1]!.id}.md`)
+      const instructions = daemon.spawns[1]!.args.find((arg) => arg.startsWith('developer_instructions='))
+      const note = JSON.parse(instructions!.slice('developer_instructions='.length))
+      expect(note).toContain(JSON.stringify(file))
+      expect(note).toContain('不要重放')
+      const content = readFileSync(file, 'utf8')
+      expect(content).toContain('previous question')
+      expect(content).toContain('previous answer')
+      expect(content).toContain(text)
+      expect(content).not.toContain('hold this')
+      const items = service.chatPage(chat.id).items
+      expect(content).toContain('不要重放')
+      if (!compact) expect(items.findLast((item) => item.kind === 'state')).toMatchObject({ queue: [{ ref: 'waiting', text: 'hold this', held: true }] })
+
+      await service.send(chat.id, 'next question')
+      expect(daemon.written(next).at(-1)).toMatchObject({ method: 'turn/start', params: { threadId: 'fresh-thread', input: [{ type: 'text', text: 'next question' }] } })
+      daemon.emit(next, { method: 'turn/completed', params: { threadId: 'fresh-thread', turn: { id: 'next-turn', status: 'completed' } } })
+      await settle()
+      expect(service.messages(chat.id).map((message) => message.text)).toEqual([...history.map((message) => message.text), 'next question'])
+      if (!compact) expect(service.chatPage(chat.id).items.findLast((item) => item.kind === 'state')).toMatchObject({ queue: [{ ref: 'waiting', held: true }] })
+    })
+
+    // The app observes completed turns in main; the fake daemon has no statistics listener.
+    function persistTurns(conversationId: string) {
+      const original = service.stages(conversationId)[0]!
+      const turns = new ChatTurnStore(path.join(root, 'antumi.db'), {
+        facts: (cid, sid) => service.stageFacts(cid, sid),
+        stages: () => service.chatStageRefs(),
+        items: (cid, sid) => service.stageChatItems(cid, sid)
+      })
+      try {
+        turns.observe(conversationId, service.stageChatItems(conversationId, original.id))
+      } finally {
+        turns.close()
+      }
+    }
+
+    it('keeps the failed stage intact if replacement fails and recovers on the next open', async () => {
+      const chat = await codexOpens(service.create('codex', []))
+      const request = daemon.request
+      const spawn = vi.spyOn(daemon, 'request').mockImplementation(async (method, params) => {
+        if (method === 'spawnPipe') throw new Rejection('spawn-failed')
+        return request(method, params)
+      })
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      await service.send(chat.id, 'do this once')
+      const threadId = 'thread-1', id = 'failed'
+      daemon.emit(chat.sessionId!, { method: 'turn/started', params: { threadId, turn: { id, status: 'inProgress' } } })
+      daemon.emit(chat.sessionId!, { method: 'turn/completed', params: { threadId, turn: { id, status: 'failed', error: { message: rejected } } } })
+      persistTurns(chat.id)
+      await vi.waitFor(() => expect(service.chatPage(chat.id).items).toContainEqual(expect.objectContaining({ kind: 'notice', id: 'session-recovery-failed' })))
+      expect(service.stages(chat.id)).toMatchObject([{ providerSessionId: threadId }])
+      expect(service.get(chat.id).sessionId).toBeNull()
+      const history = service.messages(chat.id)
+      spawn.mockRestore()
+      const opened = await codexOpens(service.continue(chat.id), 'replacement')
+      expect(daemon.written(opened.sessionId!)).toContainEqual(expect.objectContaining({ method: 'thread/start' }))
+      expect(daemon.written(opened.sessionId!)).not.toContainEqual(expect.objectContaining({ method: 'turn/start' }))
+      expect(service.messages(chat.id)).toEqual(history)
+    })
+
+    it('honours a simultaneous stop and defers history on cold restart, even if the new thread exits before its first prompt', async () => {
+      const chat = await codexOpens(service.create('codex', []))
+      say(chat.id, 'assistant', 'prior context')
+      await service.send(chat.id, 'do this once')
+      const threadId = 'thread-1', id = 'failed'
+      daemon.emit(chat.sessionId!, { method: 'turn/started', params: { threadId, turn: { id, status: 'inProgress' } } })
+      daemon.emit(chat.sessionId!, { method: 'turn/completed', params: { threadId, turn: { id, status: 'failed', error: { message: rejected } } } })
+      await service.stop(chat.id)
+      expect(daemon.spawns).toHaveLength(1)
+      persistTurns(chat.id)
+      const history = service.messages(chat.id)
+      for (const name of ['fresh', 'reopened']) {
+        service = serve()
+        const opened = await codexOpens(service.continue(chat.id), name)
+        const frames = daemon.written(opened.sessionId!)
+        expect(frames).toContainEqual(expect.objectContaining({ method: 'thread/start' }))
+        expect(frames).not.toContainEqual(expect.objectContaining({ method: expect.stringMatching(/^(thread\/resume|turn\/start)$/) }))
+        const stage = service.stages(chat.id).at(-1)!
+        const file = path.join(root, 'sessions', chat.id, 'handoffs', `recovery-${stage.id}.md`)
+        expect(readFileSync(file, 'utf8')).toContain('prior context')
+        expect(service.messages(chat.id)).toEqual(history)
+        await service.stop(chat.id)
+      }
+    })
+
+    it('ignores quoted, retryable and child errors and an unrelated terminal failure', async () => {
+      const chat = await codexOpens(service.create('codex', []))
+      const pipe = chat.sessionId!
+      await service.send(chat.id, rejected)
+      const threadId = 'thread-1', turnId = 'turn-1'
+      daemon.emit(pipe, { method: 'turn/started', params: { threadId, turn: { id: turnId, status: 'inProgress' } } })
+      daemon.emit(pipe, { method: 'error', params: { threadId, turnId, willRetry: true, error: { message: rejected } } })
+      daemon.emit(pipe, { method: 'turn/completed', params: { threadId: 'child', turn: { id: 'child-turn', status: 'failed', error: { message: rejected } } } })
+      daemon.emit(pipe, { method: 'turn/completed', params: { threadId, turn: { id: turnId, status: 'failed', error: { message: 'network timeout' } } } })
+      await settle()
+      expect(service.get(chat.id)).toMatchObject({ sessionId: pipe, chat: { turn: 'idle' } })
+      expect(daemon.killed).toEqual([])
+      expect(daemon.spawns).toHaveLength(1)
+    })
   })
 
   it('starts a fresh Codex thread when a rejected first prompt left no saved rollout', async () => {
@@ -4807,6 +4948,144 @@ describe('ConversationService', () => {
       expect(service.stages(conv.id).at(-1)).toMatchObject({ agent: 'antigravity', backend: 'agy-cli', account: 'default', providerSessionId: 'agy-sess-default' })
       await service.stop(conv.id)
     } finally { resolveBackend.mockRestore(); catalog.mockRestore(); prepare.mockRestore() }
+  })
+
+  describe('Antigravity MCP recovery', () => {
+    const native = 'live-agy'
+    const opened = { sessionId: native, configOptions: [
+      { id: 'model', name: 'Model', category: 'model', currentValue: 'gemini-4-neon', options: [{ value: 'gemini-4-neon', name: 'Gemini Neon' }] },
+      { id: 'mode', name: 'Mode', category: 'mode', currentValue: 'default', options: [{ value: 'default', name: 'Default' }] }
+    ] }
+    const prompts = () => daemon.writes.filter(({ frame }) => JSON.stringify(frame).includes('"method":"session/prompt"'))
+
+    beforeEach(() => {
+      if (!antigravity.launch) throw new Error('missing Antigravity launch')
+      vi.spyOn(antigravity.launch, 'prepare').mockResolvedValue({})
+      vi.spyOn(antigravity, 'resolveBackend').mockResolvedValue('agy-cli')
+      daemon.answerInit = false
+      service = serve(undefined, () => ({ command: 'node', args: ['mcp.mjs'] }))
+    })
+
+    // Only the server launched for this stage may acknowledge that its tools were listed.
+    async function handshake(pipe: string, method: 'session/new' | 'session/resume', ready = true) {
+      const answer = async (id: string, result: unknown) => {
+        await vi.waitFor(() => expect(daemon.written(pipe)).toContainEqual(expect.objectContaining({ id })))
+        daemon.emit(pipe, { id, result })
+      }
+      await answer('antigravity-init', { protocolVersion: 1, agentCapabilities: { sessionCapabilities: { resume: {} } }, authMethods: [{ id: 'oauth-personal' }] })
+      await answer('antigravity-auth', {})
+      await vi.waitFor(() => expect(daemon.written(pipe)).toContainEqual(expect.objectContaining({ id: 'antigravity-session', method })))
+      const { params } = z.object({ params: z.object({
+        sessionId: z.string().optional(), mcpServers: z.array(z.object({ name: z.string(), args: z.array(z.string()) }))
+      }) }).parse(daemon.written(pipe).find((frame) => typeof frame === 'object' && frame !== null && 'method' in frame && frame.method === method))
+      expect(params.sessionId).toBe(method === 'session/resume' ? native : undefined)
+      const args = params.mcpServers.find((server) => server.name === 'antumi')!.args
+      expect(args).toEqual(expect.arrayContaining(['--ready-file', '--ready-on-list']))
+      const file = args[args.indexOf('--ready-file') + 1]!
+      expect(file.startsWith(path.join(root, 'sessions') + path.sep)).toBe(true)
+      if (ready) {
+        mkdirSync(path.dirname(file), { recursive: true })
+        writeFileSync(file, JSON.stringify({ ready: true, pid: process.pid }))
+      }
+      daemon.emit(pipe, { id: 'antigravity-session', result: opened })
+      return file
+    }
+
+    async function established() {
+      const creating = service.create('antigravity', [], false, { permissionMode: 'ask' })
+      const file = await handshake('pipe-1', 'session/new')
+      const { id } = await creating
+      say(id, 'user', 'previous request')
+      say(id, 'assistant', 'previous answer')
+      return { id, file, first: service.stages(id)[0]!, history: service.messages(id) }
+    }
+
+    it('reopens the same native session once after a missing tool list, keeping history without a prompt', async () => {
+      const { id, first, history } = await established()
+      await service.stop(id)
+      const wait = vi.spyOn(mcpReady, 'mcpReadyWithin').mockResolvedValueOnce(false)
+      const opening = service.continue(id)
+      const missed = await handshake('pipe-2', 'session/resume', false)
+      const next = await handshake('pipe-3', 'session/resume')
+      expect(missed).not.toBe(next)
+      expect(wait).toHaveBeenCalledWith(missed, 20_000, expect.any(AbortSignal))
+      expect(await opening).toMatchObject({ id, sessionId: 'pipe-3', starting: false })
+      expect(daemon.spawns).toHaveLength(3)
+      expect(daemon.killed.map((entry) => entry.sessionId)).toContain('pipe-2')
+      expect(service.stages(id)[0]).toMatchObject({ id: first.id, providerSessionId: native })
+      const latest = service.stages(id).at(-1)!
+      expect(latest).toMatchObject({ conversationId: id, providerSessionId: native, backend: 'agy-cli' })
+      expect(service.stageChatItems(id, latest.id)).toContainEqual(expect.objectContaining({ kind: 'notice', level: 'info', text: expect.stringContaining('Antumi MCP') }))
+      expect(service.messages(id)).toEqual(history)
+      expect(prompts()).toEqual([])
+    })
+
+    it('stops after one extra launch when the MCP server never lists tools', async () => {
+      const wait = vi.spyOn(mcpReady, 'mcpReadyWithin').mockResolvedValue(false)
+      const chat = await service.create('antigravity', [], false, { permissionMode: 'ask', deferStart: true })
+      const failed = expect(service.continue(chat.id)).rejects.toMatchObject({ reason: 'antigravity-mcp-unavailable' })
+      await handshake('pipe-1', 'session/new', false)
+      await handshake('pipe-2', 'session/new', false)
+      await failed
+      expect(wait).toHaveBeenCalledTimes(2)
+      expect(daemon.spawns).toHaveLength(2)
+      expect(service.get(chat.id).sessionId).toBeNull()
+      expect(prompts()).toEqual([])
+    })
+
+    it('honours a stop while waiting for the tool list without launching a replacement', async () => {
+      const wait = vi.spyOn(mcpReady, 'mcpReadyWithin')
+      const chat = await service.create('antigravity', [], false, { permissionMode: 'ask', deferStart: true })
+      const stopped = expect(service.continue(chat.id)).rejects.toMatchObject({ reason: 'chat-start-cancelled' })
+      await handshake('pipe-1', 'session/new', false)
+      await vi.waitFor(() => expect(wait).toHaveBeenCalledOnce())
+      await service.stop(chat.id)
+      await stopped
+      expect(daemon.spawns).toHaveLength(1)
+      expect(service.get(chat.id).sessionId).toBeNull()
+      expect(prompts()).toEqual([])
+    })
+
+    it('lets a task finish its running turn, then reconnects its idle leader before the next delivery', async () => {
+      const leader = { id: randomUUID(), title: 'Team leader', agent: 'antigravity' as const }
+      const launch = { cwd: root, extraDirs: [], planOnly: false, permissionMode: 'ask' as const }
+      const starting = service.startForTask(leader, { ...launch, session: 'new' })
+      const file = await handshake('pipe-1', 'session/new')
+      const { id } = await starting
+      const resume = () => service.startForTask(leader, { ...launch, session: 'resume' })
+      const first = service.stages(id)[0]!
+      await service.send(id, 'dispatch once')
+      writeFileSync(file, JSON.stringify({ ready: true, pid: 2147483647 }))
+      expect(await resume()).toMatchObject({ id, sessionId: 'pipe-1' })
+      expect(daemon.killed).toEqual([])
+      daemon.emit('pipe-1', { id: 'antigravity-prompt-1', result: { stopReason: 'end_turn' } })
+      await vi.waitFor(() => expect(service.get(id).chat?.turn).toBe('idle'))
+      const history = service.messages(id)
+      const waking = resume()
+      await handshake('pipe-2', 'session/resume')
+      expect(await waking).toMatchObject({ id, taskId: leader.id, sessionId: 'pipe-2' })
+      expect(service.stages(id)).toMatchObject([{ id: first.id, providerSessionId: native }, { conversationId: id, providerSessionId: native }])
+      expect(service.messages(id)).toEqual(history)
+      expect(prompts()).toHaveLength(1)
+      await service.send(id, 'new result')
+      expect(prompts().map(({ sessionId }) => sessionId)).toEqual(['pipe-1', 'pipe-2'])
+      expect(JSON.stringify(prompts()[1]?.frame)).toContain('new result')
+      expect(JSON.stringify(prompts()[1]?.frame)).not.toContain('dispatch once')
+    })
+
+    it.each([false, true])('delivers the next message exactly once after checking the MCP process, dead=%s', async (dead) => {
+      const { id, first, history, file } = await established()
+      if (dead) writeFileSync(file, JSON.stringify({ ready: true, pid: 2147483647 }))
+      const sending = service.send(id, 'only the new request')
+      if (dead) await handshake('pipe-2', 'session/resume')
+      await sending
+      expect(daemon.spawns).toHaveLength(dead ? 2 : 1)
+      expect(service.stages(id)[0]).toMatchObject({ id: first.id, providerSessionId: native })
+      expect(service.stages(id).at(-1)).toMatchObject({ conversationId: id, providerSessionId: native })
+      expect(prompts()).toMatchObject([{ sessionId: dead ? 'pipe-2' : 'pipe-1', frame: { method: 'session/prompt', params: { sessionId: native } } }])
+      expect(JSON.stringify(prompts()[0]?.frame)).toContain('only the new request')
+      expect(service.messages(id).slice(0, history.length)).toEqual(history)
+    })
   })
 
   it('retries agy-cli cold-start failures with backoff and succeeds once a retry opens', async () => {

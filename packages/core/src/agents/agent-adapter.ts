@@ -213,7 +213,7 @@ export type SessionRewind = {
 }
 
 // The stage an adapter's launch steps act for.
-export type AgentStage = { sessionsRoot: string; conversationId: string; stageId: string; planOnly: boolean }
+export type AgentStage = { sessionsRoot: string; conversationId: string; stageId: string; planOnly: boolean; backend?: string | null }
 // leadingArgs go before the command's own (the script a runtime runs), args after them.
 type PreparedLaunch = { command?: string; leadingArgs?: readonly string[]; args?: readonly string[]; env?: Record<string, string>; unsetEnv?: readonly string[] }
 
@@ -269,6 +269,8 @@ export interface AgentAdapter {
     }
   }
   readonly kind: AgentKind
+  // Only a terminal turn error can invalidate an otherwise resumable native session.
+  invalidSessionError?(message: string): boolean
   // Resolves the active backend for a new stage.
   resolveBackend?(onProvider?: boolean): Promise<string | null>
   // The user's choice among its descriptor's backends, or auto (backendChoice), at core's start and
@@ -383,7 +385,9 @@ export interface AgentAdapter {
     // removes once the process is gone.
     prepare(stage: AgentStage, mcp: McpServer | undefined, launch: AgentLaunch): Promise<PreparedLaunch>
     // After its handshake, before its first message.
-    ready(stage: AgentStage, signal?: AbortSignal): Promise<void>
+    ready(stage: AgentStage, signal?: AbortSignal, mcp?: McpServer): Promise<void>
+    // A chat can outlive the MCP server its agent started. Check only at an idle boundary.
+    mcpDisconnected?(stage: AgentStage): Promise<boolean>
     // Stops what the launch started beside the agent's own process, before the conversation's private
     // files go ('delete'), when the credentials it ran on change ('credentials'), or when a start runs on
     // another route ('route') — moving the conversation to another provider, a handoff, or a task reroute.
@@ -397,7 +401,8 @@ export interface AgentAdapter {
     recovery?: {
       reason: string
       notice: string
-      prepare(stage: AgentStage, launch: AgentLaunch, failure: Rejection): Promise<PreparedLaunch>
+      // Omit to repeat the ordinary launch with a fresh stage.
+      prepare?(stage: AgentStage, launch: AgentLaunch, failure: Rejection): Promise<PreparedLaunch>
     }
     // Backoff delays (ms) for retrying transient cold-start failures before the stage is ready.
     startRetry?: {
