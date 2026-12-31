@@ -393,6 +393,9 @@ const conversations = new ConversationService(
       pluginSystem?.chatItems(event.conversationId, event.items)
       if (ended) void pullRequests.current?.discover(event.conversationId, true)
       if (turn?.kind === 'turn') pullRequests.watcher?.turnEnded(event.conversationId, turn.state === 'completed')
+      // An account not polled in the background is read as its turn ends.
+      const spent = ended ? conversationsStore.stage(turn.stageId) : null
+      if (spent?.account && !spent.route && accounts.readsOnDemand(spent.agent, spent.account)) void usage.refreshOne(spent.agent, spent.account)
       if (ended) { profiles.tick(); squadCalls?.tick(); taskCalls?.tick() }
       // A calling conversation switched to another mode takes its team along.
       else if (event.items.some((item) => item.kind === 'state')) squadCalls?.tick()
@@ -1051,6 +1054,10 @@ const accounts = new AgentAccountStore(paths.agentAccounts, paths.agentAccountHo
   browserSignIn: Object.fromEntries(AGENT_KINDS.flatMap((agent) => {
     const flow = adapterOf(agent).accounts?.browserSignIn
     return flow ? [[agent, flow]] : []
+  })),
+  cliSignIn: Object.fromEntries(AGENT_KINDS.flatMap((agent) => {
+    const cli = adapterOf(agent).accounts?.cliSignIn
+    return cli ? [[agent, cli]] : []
   }))
 })
 channels = new ChannelService(channelStore, {

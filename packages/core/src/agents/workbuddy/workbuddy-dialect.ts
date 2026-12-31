@@ -38,7 +38,7 @@ export function workbuddyUsageLimit(message: string): Omit<UsageLimitHit, 'messa
 
 // The turn's error for a sign-in the service refused. The CLI's own words ("Authentication required: 401 … Please use /login …") send
 // the user to a command that is not theirs, and name the token variable Antumi sets; Antumi says where to sign in instead.
-const LOGIN_REFUSED = 'WorkBuddy 的账号登录被服务拒绝（401）：请在设置 → 账号里重新登录这个账号；用 API Key 的账号请检查 Key。'
+const LOGIN_REFUSED = 'WorkBuddy 的账号登录被服务拒绝（401）：请在设置 → 账号里重新登录这个账号；用 API Key 的账号请检查 Key。如果刚登录过就这样，请隔一段时间再登录，反复登录可能让账号受限。'
 // Only a 401 that says authentication is required: a 403, a proxy's error or a provider's own words are not a sign-in ended.
 export const workbuddyLoginRefused = (message: string): boolean => message === LOGIN_REFUSED || (/\b401\b/.test(message) && /authentication required/i.test(message))
 
@@ -50,6 +50,19 @@ export function workbuddyPromptError(detail: string | null, error: { message: st
   return Number.isSafeInteger(code) && code >= 1000 && !said.includes(`错误码 ${code}`) ? `${said}（错误码 ${code}）` : said
 }
 
+// What the CLI's ImageGen answers, as text in the call's raw output.
+const RawText = z.looseObject({ text: z.string() })
+const ImageResult = z.looseObject({ type: z.literal('image_gen_tool_result'), images: z.array(z.looseObject({ localPath: z.string() })) })
+export function workbuddyImageFiles(rawOutput: unknown): string[] {
+  const said = RawText.safeParse(rawOutput).data?.text
+  if (!said?.includes('image_gen_tool_result')) return []
+  try {
+    return ImageResult.safeParse(JSON.parse(said)).data?.images.map((image) => image.localPath) ?? []
+  } catch {
+    return []
+  }
+}
+
 // WorkBuddy runs on the published CodeBuddy Code CLI (`codebuddy --acp`): its modes, tools, plan review, subagents,
 // steering and rewind are CodeBuddy's, so it is that dialect, with the credits of its own site read from each model.
 export const workbuddyDialect: AcpDialect = {
@@ -58,6 +71,7 @@ export const workbuddyDialect: AcpDialect = {
   idPrefix: 'workbuddy',
   usageLimit: workbuddyUsageLimit,
   promptError: workbuddyPromptError,
+  toolImageFiles: workbuddyImageFiles,
   // A model's credit multiplier, window and reasoning levels are in its _meta, not where the standard puts them.
   modelMeta: (meta) => {
     const fields = WorkbuddyModelMeta.safeParse(meta).data

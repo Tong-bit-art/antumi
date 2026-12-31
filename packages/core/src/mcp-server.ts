@@ -449,6 +449,9 @@ export async function serveMcp(home: string | undefined, conversationId?: string
     const writeback = (view?.supported === true && (view.comments || rpc.features.includes('source-auto-fix'))) || chat || (!!conversation.autoInvestigationId && rpc.features.includes('source-auto-fix'))
     return { ...conversationToolLimits(conversation), discussion: Boolean(conversation.discussionId), agent: conversation.agent, run, features: rpc.features, writeback, audience: chat ? 'chat' as const : 'issue' as const, hubTasks: !!conversation.autoInvestigationId && !conversation.taskId && rpc.features.includes('source-hub-tasks'), delegate: rpc.features.includes('agent-profiles') && canDelegate(conversation, Boolean(run)), asks: rpc.features.includes('agent-call-questions') && (Boolean(conversation.agentCallId) || (Boolean(conversation.taskId) && rpc.features.includes('task-calls') && await rpc.call('taskCalls.ofConversation', { id: conversationId }).then((call) => call !== null, () => false))), asksUser: rpc.features.includes('ask-user') && (await rpc.call('conversations.mayAskUser', { id: conversationId })).allowed, wakes: rpc.features.includes('agent-wake') && (await rpc.call('conversations.mayWake', { id: conversationId })).allowed, memory: conversation.discussionId ? null : await conversationMemory(rpc, conversationId) }
   }) : null
+  const media = conversationId && (drawsWithWorkbuddy(scope) || filmsWithWorkbuddy(scope))
+    ? await withCore((rpc) => rpc.call('workbuddy.mediaTools', { conversationId })).then(({ offered }) => offered, () => true)
+    : false
   const attachments = new AttachmentStore(antumiPaths(home).attachments)
   const previewDirectory = conversationId && scope?.features.includes('scoped-agent-previews')
     ? await withCore((rpc) => rpc.call('previews.directory', { conversationId }))
@@ -484,8 +487,8 @@ export async function serveMcp(home: string | undefined, conversationId?: string
       // Bookmarks are addresses for the browser, so they go with it.
       ...(off.includes('browser') ? {} : { browser: browserToolsOverCore(withCore, conversationId, attachments), bookmarks: bookmarkToolsOverCore(withCore) }),
       ...(emulators ? { devices: deviceToolsOverCore(withCore, conversationId) } : {}),
-      ...(drawsWithWorkbuddy(scope) ? { images: imageToolsOverCore(withCore, conversationId, attachments) } : {}),
-      ...(filmsWithWorkbuddy(scope) ? { videos: videoToolsOverCore(withCore, conversationId) } : {}),
+      ...(media && drawsWithWorkbuddy(scope) ? { images: imageToolsOverCore(withCore, conversationId, attachments) } : {}),
+      ...(media && filmsWithWorkbuddy(scope) ? { videos: videoToolsOverCore(withCore, conversationId) } : {}),
       ...(off.includes('terminal') ? {} : { terminal: terminalToolsOverCore(withCore, conversationId) }),
       ...(needsStepChecklist(scope) ? { stepProgress: stepProgressTools() } : {}),
       ...(todos && scope?.todos !== false ? { todo: todoToolsOverCore(withCore, conversationId) } : {}),

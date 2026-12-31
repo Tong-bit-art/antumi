@@ -6729,10 +6729,13 @@ export interface MessageValues {
   "AgentAccounts.browserFailed": { value1: unknown }
   "AgentAccounts.signInUnreadable": { value1: unknown; place: string; host: unknown }
   "AgentAccounts.loginEnded": NoValues
+  "AgentAccounts.loginRevoked": { value1: unknown }
+  "AgentAccounts.loginMoved": { value1: unknown }
   "AgentAccounts.loginRenewFailed": { value1: unknown }
   "AgentAccounts.browserClose": NoValues
   "AgentAccounts.browserNote": NoValues
   "AgentAccounts.browserNoteCli": { value1: unknown }
+  "AgentAccounts.browserNoteKept": NoValues
   "AgentAccounts.creditsFromBrowser": NoValues
   "AgentAccounts.creditsNone": NoValues
   "AgentAccounts.creditsNoneCheckin": NoValues

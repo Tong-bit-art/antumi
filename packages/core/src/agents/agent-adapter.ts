@@ -108,6 +108,19 @@ export type NativeCheckinSupport = {
   status(): Promise<CheckinReading | 'unsupported-sign-in' | 'device-missing' | null>
 }
 
+// A sign-in the agent's own CLI makes, keeps and renews in the account's folder, for these editions: Antumi starts it and reads it.
+export type CliSignIn = {
+  editions: readonly string[]
+  // The page for the user to open, and the login once they finished there. `env`: what points the CLI at the account's folder.
+  begin(home: string, env: Record<string, string>): Promise<{ url: string; done: Promise<AccountSession>; cancel(): void }>
+  read(home: string): Promise<AccountSession | 'none' | 'unreadable'>
+  forget(home: string): Promise<void>
+  // What runs the CLI on it.
+  env(home: string): Record<string, string>
+  // Sent with Antumi's own calls on it (balance, check-in).
+  headers(): Record<string, string>
+}
+
 export type AccountSupport = {
   // false for an agent with no account of the user's own (WorkBuddy): nothing starts on it, since its CLI would run on another
   // product's sign-in (CodeBuddy's). Its first account that signs in becomes the one it runs as.
@@ -120,6 +133,8 @@ export type AccountSupport = {
   loginRefused?(error: string): boolean
   // For an agent whose descriptor has accountBrowserSignIn: the sign-in in the browser of each of those editions (browser-sign-in.ts).
   browserSignIn?: BrowserSignInFlow
+  // Takes the place of browserSignIn for its editions.
+  cliSignIn?: CliSignIn
   // The timezone defines which day the service counts as today. retryAfter: how long the daily claim waits after this failure,
   // where the service wants longer than the usual ten minutes.
   checkin?: {

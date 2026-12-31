@@ -1,3 +1,4 @@
+import { readFileSync, statSync } from 'node:fs'
 import { z } from 'zod'
 import { addedPatch, BACKGROUND_ASSISTANT_PREFIX, CHAT_PERMISSION_MODES, ChatPermissionMode, CONTEXT_COMPACTED, editPatch, RESERVED_MCP_SERVER_NAME, takeImageMarkers, type ChatModelRequest, type ChatReference, type ChatQueued, type ChatImage, type ChatItem, type ChatModel, type ChatOption, type ChatTurnActivity, type ChatTurnState } from '@antumi/protocol'
 import { ChatItems, clip } from '../../chat-items'
@@ -15,6 +16,17 @@ import { ACP_LITERAL_PROMPT, ACP_PLAN_REPLY, commandStartMode, type AcpDialect, 
 import { PLAN_RUN, PLAN_SAVED, isPlanRun, planContinue, planLanguage } from '../../plan-replies'
 import { createRequestDraft, finalizeRequestDraft, recordOutput, recordVisibleText, separateOutputTokens, visibleOutputTokens, type RequestDraft } from '../../turn-requests'
 import { AcpConfig, AcpConfigs, AcpOptionValue, valuesOf } from './acp-schema'
+
+// A picture's bytes, base64; null for a file that is gone, too large or not named as one.
+const MAX_PICTURE_BYTES = 10 * 1024 * 1024
+function pictureFile(file: string): string | null {
+  if (!/\.(png|jpe?g|webp|gif)$/i.test(file)) return null
+  try {
+    return statSync(file).size > MAX_PICTURE_BYTES ? null : readFileSync(file).toString('base64')
+  } catch {
+    return null
+  }
+}
 
 // ACP lists a server's env as name and value pairs.
 const acpEnv = (env: Record<string, string> = {}) => Object.entries(env).map(([name, value]) => ({ name, value }))
@@ -1743,6 +1755,14 @@ export class AcpDriver implements ChatDriver {
     const locations = update.locations?.map((location) => ({ ...location, path: this.dialect.normalizePath?.(location.path) ?? location.path }))
     const content = (z.array(z.looseObject({ type: z.string(), content: z.unknown().optional(), path: z.string().optional(), oldText: z.string().nullish(), newText: z.string().optional() })).safeParse(update.content).data ?? []).map((entry) => entry.type === 'diff' && entry.path && this.dialect.normalizePath ? { ...entry, path: this.dialect.normalizePath(entry.path) } : entry)
     const blocks = content.flatMap((entry) => entry.type === 'content' ? [entry.content] : [])
+    // Kept as an image block is, its marker in the log: a replay shows the picture with the file gone.
+    const files = update.status === 'completed' && this.options.keepImage && !JSON.stringify(blocks).includes('[antumi-image ') ? this.dialect.toolImageFiles?.(update.rawOutput) ?? [] : []
+    for (const file of files) {
+      const data = pictureFile(file)
+      if (!data) continue
+      content.push({ type: 'content', content: { type: 'image', data } })
+      blocks.push({ type: 'image', data })
+    }
     const images = this.options.keepImage ? keepImageBlocks(blocks, this.options.keepImage) : []
     if (images.length && frame) {
       const marked = markKeptImages(blocks, images)

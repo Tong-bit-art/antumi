@@ -950,6 +950,8 @@ export const rpcMethods = {
   // core. Needs account-browser-sign-in.
   'accounts.beginBrowserSignIn': { params: AccountRef, result: z.object({ url: z.string() }) },
   'accounts.browserSignInState': { params: AccountRef, result: BrowserSignInState },
+  // Whether Antumi's image and video tools are for this conversation: not where its account's CLI makes them itself.
+  'workbuddy.mediaTools': { params: z.object({ conversationId: z.string().uuid() }), result: z.object({ offered: z.boolean() }) },
   // The image models the WorkBuddy account a conversation runs as lists, and a drawing with one of them, the pictures stored as
   // attachments. Only for a conversation of the WorkBuddy agent; the credits are that account's. Needs workbuddy-images.
   'workbuddy.imageModels': { params: z.object({ conversationId: z.string().uuid() }), result: z.object({ models: z.array(z.object({ id: z.string(), name: z.string(), edits: z.boolean() })) }) },

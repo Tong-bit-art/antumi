@@ -152,6 +152,8 @@ export interface AcpDialect {
   toolTitle?(rawInput: unknown, context: { name: string; rawName?: string; kind?: string; title?: string; previousTitle?: string; locations?: { path: string; line?: number }[] }): string | null
   toolDescription?(rawInput: unknown, context: { name: string; rawName?: string; kind?: string; title?: string }): string | null
   normalizePath?(filePath: string): string
+  // Pictures a finished call left as files, to show with it.
+  toolImageFiles?(rawOutput: unknown): string[]
   // What a finished call printed and how it exited, where the agent reports them in rawOutput
   // fields of its own rather than as content; undefined leaves the output to the content.
   toolOutput?(rawOutput: unknown, context?: { name: string }): { text: string; exitCode: number | null } | undefined

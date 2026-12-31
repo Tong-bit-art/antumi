@@ -1253,6 +1253,7 @@ export function createRpcHandlers(
     'accounts.add': ({ agent, label, key, site, browserEdition }) => accountStore().add(agent, label, key, site, browserEdition),
     'accounts.setKey': ({ agent, id, key }) => accountStore().setKey(agent, id, key),
     'accounts.setCredits': ({ agent, id, credits }) => accountStore().setCredits(agent, id, credits),
+    'workbuddy.mediaTools': async ({ conversationId }) => ({ offered: !accounts?.makesMediaItself('workbuddy', conversations.accountOf(conversationId, 'workbuddy')) }),
     'workbuddy.imageModels': ({ conversationId }) => drawing.models(conversationId),
     'workbuddy.drawImage': (request) => drawing.draw(request),
     'workbuddy.plugins': async () => ({ plugins: await workbuddyPluginStore().list() }),
