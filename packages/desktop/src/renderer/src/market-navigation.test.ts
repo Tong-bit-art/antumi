@@ -46,6 +46,14 @@ describe('market sections', () => {
     expect(now().marketSection).toBe('plugins')
   })
 
+  it('shows registry search alongside the server tabs when supported', () => {
+    testCore.setState({ connection: 'connected', rpc: fakeCore({}, ['mcp-servers', 'mcp-registry']).rpc })
+    openMarket()
+    const html = render()
+    expect(html).toContain(t('McpDiscover.discover'))
+    expect(html).toContain(t('McpDiscover.searchLabel'))
+  })
+
   it('offers servers even on a host without a plugin catalog or skills', () => {
     testCore.setState({ connection: 'connected', rpc: fakeCore({}, ['mcp-servers']).rpc })
     openMarket()

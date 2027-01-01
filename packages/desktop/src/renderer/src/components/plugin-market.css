@@ -15,9 +15,7 @@
 .market-header nav button[aria-current] svg { color: var(--accent); }
 .market-header .market-focus { margin-left: auto; }
 .market-tools .market-search { margin-left: 0; flex-grow: 1; }
-.market-library.settings { display: block; background: transparent; margin: 28px auto 0; }
-.market-library > h2 { font-size: 24px; margin: 0; letter-spacing: -0.02em; }
-.market-library > p:first-of-type { font-size: 14px; color: var(--text-muted); margin: 8px 0 20px; line-height: 1.6; }
+.market-library.settings { display: block; background: transparent; margin: 0 auto; }
 .market-library > .settings-empty-state { background: var(--surface); border: 1px solid var(--border-2); }
 .market-library .settings-empty-state-icon { padding: 10px; color: var(--accent); background: var(--accent-bg); border-radius: var(--radius-lg); }
 .settings .settings-card:has(.market-grid, .workbuddy-plugins, .market-skill-search) { padding: 0; border: 0; background: transparent; }
@@ -28,9 +26,12 @@
 .market-card:has(.skill-repo-details[open], .mcp-probe-output, .mcp-tools) { grid-column: 1 / -1; }
 .market-card .mcp-server-feedback { flex-direction: column; margin-top: auto; }
 .market-card .mcp-server-feedback .settings-inline-actions { max-width: 100%; }
-.mcp-discover .market-search { flex: 1; margin: 0; }
-.mcp-discover > .button { display: block; margin: 0 auto 16px; }
-.mcp-discover .market-skill-search { align-items: center; }
+.mcp-library { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
+.mcp-discover:not([hidden]) { display: contents; }
+.mcp-search { display: flex; align-items: center; flex: 1 1 380px; min-width: 0; gap: 8px; padding-bottom: 4px; }
+.mcp-search .market-search { flex: 1; min-width: 0; height: 32px; margin: 0; order: 0; }
+.mcp-results { flex: 0 0 100%; min-width: 0; }
+.mcp-results > .button { display: block; margin: 0 auto 16px; }
 .mcp-discover .market-card-foot a { color: inherit; text-underline-offset: 2px; }
 .mcp-discover .market-card-foot a:hover { color: var(--accent); }
 /* Above the name's overlay, so its tooltip shows; a click on it still opens the card. */
@@ -157,6 +158,7 @@
 @container market (max-width: 690px) {
   .market-inner { width: calc(100% - 32px); padding: 16px 0; }
   .market-header { flex-wrap: wrap; gap: 12px 8px; margin-bottom: 16px; }
+  .mcp-search { flex-basis: 100%; padding-top: 8px; }
   .market-search { order: 1; flex: 1 0 100%; margin: 0; }
   .market-search kbd { display: none; }
   .market-header nav { order: 1; width: 100%; padding: 0; border: 0; }

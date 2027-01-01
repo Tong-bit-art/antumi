@@ -81,25 +81,27 @@ export function McpDiscover({ servers, onAdd, onShowAdded }: { servers: readonly
   </ul>
   const listed = typeof catalog === 'string' ? [] : catalog.entries
 
-  return <div className="mcp-discover">
-    <form className="settings-skill-install market-skill-search" role="search" onSubmit={submit}>
+  return <>
+    <form className="mcp-search" role="search" onSubmit={submit}>
       <label className="market-search"><SearchIcon /><input value={query} onChange={(event) => { if (event.target.value) setQuery(event.target.value); else clear() }} placeholder={t('McpDiscover.searchPlaceholder')} aria-label={t('McpDiscover.searchLabel')} maxLength={200} spellCheck={false} autoComplete="off" /></label>
       <button type="submit" className="button" disabled={searching || !query.trim()}>{searching ? t('SkillsSettingsSection.searching') : t('SkillsSettingsSection.search')}</button>
       {(query || found) && <button type="button" className="button" onClick={clear}>{t('SidebarSearch.clear')}</button>}
     </form>
-    {found ? <>
-      <p className="settings-note" role="status">{found.entries.length === 0 ? t('McpDiscover.noneFound', { query: found.query }) : t('McpDiscover.searchNote')}{found.unsupported > 0 && ` ${t('McpDiscover.unsupported', { count: found.unsupported })}`}</p>
-      {cards(found.entries)}
-      {found.nextCursor && <button type="button" className="button" disabled={searching} onClick={() => void search(found.query, found)}>{searching ? t('SkillsSettingsSection.searching') : t('McpDiscover.more')}</button>}
-    </> : catalog === 'loading' ? <progress aria-label={t('McpDiscover.loading')} />
-      : catalog === 'failed' ? <p className="settings-empty" role="status">{t('McpDiscover.failed')} <button type="button" className="button" onClick={() => void load()}>{t('AppUpdate.retry')}</button></p>
-      : <>
-        <div className="market-filters"><div className="market-categories" role="group" aria-label={t('PluginMarket.categories')}>
-          {[null, ...CATEGORIES].map((id) => <button key={id ?? 'all'} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>{t(`McpDiscover.category.${id ?? 'all'}`)}</button>)}
-        </div></div>
-        {catalog.incomplete && <p className="settings-note" role="status">{t('McpDiscover.incomplete')} <button type="button" className="button ghost" onClick={() => void load()}>{t('AppUpdate.retry')}</button></p>}
-        {cards(category ? listed.filter((entry) => entry.category === category) : listed)}
-        <p className="settings-note">{t('McpDiscover.catalogNote')}</p>
-      </>}
-  </div>
+    <div className="mcp-results">
+      {found ? <>
+        <p className="settings-note" role="status">{found.entries.length === 0 ? t('McpDiscover.noneFound', { query: found.query }) : t('McpDiscover.searchNote')}{found.unsupported > 0 && ` ${t('McpDiscover.unsupported', { count: found.unsupported })}`}</p>
+        {cards(found.entries)}
+        {found.nextCursor && <button type="button" className="button" disabled={searching} onClick={() => void search(found.query, found)}>{searching ? t('SkillsSettingsSection.searching') : t('McpDiscover.more')}</button>}
+      </> : catalog === 'loading' ? <progress aria-label={t('McpDiscover.loading')} />
+        : catalog === 'failed' ? <p className="settings-empty" role="status">{t('McpDiscover.failed')} <button type="button" className="button" onClick={() => void load()}>{t('AppUpdate.retry')}</button></p>
+        : <>
+          <div className="market-filters"><div className="market-categories" role="group" aria-label={t('PluginMarket.categories')}>
+            {[null, ...CATEGORIES].map((id) => <button key={id ?? 'all'} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>{t(`McpDiscover.category.${id ?? 'all'}`)}</button>)}
+          </div></div>
+          {catalog.incomplete && <p className="settings-note" role="status">{t('McpDiscover.incomplete')} <button type="button" className="button ghost" onClick={() => void load()}>{t('AppUpdate.retry')}</button></p>}
+          {cards(category ? listed.filter((entry) => entry.category === category) : listed)}
+          <p className="settings-note">{t('McpDiscover.catalogNote')}</p>
+        </>}
+    </div>
+  </>
 }

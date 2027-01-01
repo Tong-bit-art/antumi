@@ -510,11 +510,13 @@ export function McpSettingsSection() {
   )
   const page = !registry ? installed : (
     <>
-      <div className="settings-skill-tabs">
-        <span id={tabsId} hidden>{t('PluginMarket.servers')}</span>
-        <Segmented<'installed' | 'discover'> labelId={tabsId} value={shown} options={[{ value: 'discover', label: t('McpDiscover.discover') }, { value: 'installed', label: t('McpDiscover.added', { count: servers.length }) }]} onChange={setTab} />
+      <div className="mcp-library">
+        <div className="settings-skill-tabs">
+          <span id={tabsId} hidden>{t('PluginMarket.servers')}</span>
+          <Segmented<'installed' | 'discover'> labelId={tabsId} value={shown} options={[{ value: 'discover', label: t('McpDiscover.discover') }, { value: 'installed', label: t('McpDiscover.added', { count: servers.length }) }]} onChange={setTab} />
+        </div>
+        <div className="mcp-discover" hidden={shown !== 'discover'}><McpDiscover key={host} servers={servers} onAdd={(entry) => setDraft(draftOfEntry(entry, servers))} onShowAdded={() => setTab('installed')} /></div>
       </div>
-      <div hidden={shown !== 'discover'}><McpDiscover key={host} servers={servers} onAdd={(entry) => setDraft(draftOfEntry(entry, servers))} onShowAdded={() => setTab('installed')} /></div>
       {shown === 'installed' && installed}
     </>
   )

@@ -9035,8 +9035,6 @@
   "PluginMarket": {
     "market": "市场",
     "servers": "MCP 服务器",
-    "skillsIntro": "为智能体挑选技能，也可以从自己的仓库安装。",
-    "serversIntro": "连接外部工具，选择哪些智能体可以使用。",
     "downloadLabel": "下载量",
     "versionLabel": "版本",
     "updatedLabel": "最近更新",

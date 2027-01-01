@@ -9035,8 +9035,6 @@
   "PluginMarket": {
     "market": "Market",
     "servers": "MCP servers",
-    "skillsIntro": "Find skills for your agents or install your own from a repository.",
-    "serversIntro": "Connect tools and choose which agents can use them.",
     "downloadLabel": "Downloads",
     "versionLabel": "Version",
     "updatedLabel": "Last updated",
