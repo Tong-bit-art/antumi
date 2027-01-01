@@ -1,5 +1,7 @@
 import { createElement, type ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { PinnedPluginEntry } from '@antumi/protocol'
+import { marketApproval } from '../plugin-approval'
 import { marketRows } from '../plugin-market-view'
 import { PluginMarketCard } from './PluginMarketCard'
 import { PluginMarketDetailDialog } from './PluginMarketDetail'
@@ -33,6 +35,24 @@ describe('market download counts', () => {
         expect(dialog).toContain(`<dd>${downloads}</dd>`)
       } else expect(dialog).not.toContain('<dd>0</dd>')
     }
+  })
+})
+
+describe('what the market says before an install', () => {
+  it('names a process that stays and being asked about members, and approves both', () => {
+    const entry = PinnedPluginEntry.parse({
+      id: 'acme.guard', name: 'Guard', description: '说明', descriptionEn: 'About', author: 'acme', repository: 'acme/guard', tag: 'v1.0.0', version: '1.0.0',
+      asset: 'guard-1.0.0.zip', sha256: 'a'.repeat(64), code: true, contributes: ['background', 'beforeTool'], members: true, access: {}, scanned: { at: '2027-01-01', rules: 23 }
+    })
+    const [pinned] = marketRows([entry], new Set())
+    if (!pinned) throw new Error('no row')
+    const shown = details({ row: pinned })
+    expect(shown).toContain('一直运行的后台')
+    expect(shown).toContain('团队成员和委派成员动手前也会先问它')
+    expect(marketApproval(entry)).toMatchObject({ background: true, members: true })
+    const plain = { ...entry, contributes: ['beforeTool'], members: undefined }
+    expect(marketApproval(plain)).not.toHaveProperty('background')
+    expect(marketApproval(plain)).not.toHaveProperty('members')
   })
 })
 

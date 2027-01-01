@@ -1,4 +1,4 @@
-import { RpcError, PluginKeptDataRefusal, PluginWidenedRefusal, type PluginKeptDataChoice, type PinnedPluginEntry, type PluginApproval, type PluginInfo, type PluginInspection } from '@antumi/protocol'
+import { marketReach, RpcError, PluginKeptDataRefusal, PluginWidenedRefusal, type PluginKeptDataChoice, type PinnedPluginEntry, type PluginApproval, type PluginInfo, type PluginInspection } from '@antumi/protocol'
 
 const WIDENED = 'plugin-access-widened'
 const KEPT_DATA = 'plugin-kept-data'
@@ -20,7 +20,8 @@ export function inspectionApproval(inspection: PluginInspection): PluginApproval
 
 // A scanned release: its hash holds every byte to what the market showed.
 export function marketApproval(entry: PinnedPluginEntry): PluginApproval {
-  return { id: entry.id, version: entry.version, sha256: entry.sha256, access: entry.access, code: entry.code, ...(entry.env ? { env: entry.env } : {}) }
+  const { env, background, members } = marketReach(entry)
+  return { id: entry.id, version: entry.version, sha256: entry.sha256, access: entry.access, code: entry.code, ...(env ? { env } : {}), ...(background ? { background } : {}), ...(members ? { members } : {}) }
 }
 
 // The update the row shows, with what it was said to add; none when no version is known yet.

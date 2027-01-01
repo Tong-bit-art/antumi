@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { isPinnedPluginEntry } from '@antumi/protocol'
+import { isPinnedPluginEntry, marketReach } from '@antumi/protocol'
 import { useOccludesBrowser } from '../browser-occlusion'
 import { getLanguage, t } from '../i18n'
 import { statusText, updatedText, type MarketRow } from '../plugin-market-view'
@@ -55,7 +55,7 @@ function PluginMarketDetail({ row, busy, working, status, onInstall, onUpdate, o
   const remote = useBackendLocationShown()
   // The picture goes right before the name, wherever the language puts that.
   const [beforeAuthor, afterAuthor] = t('PluginMarket.by', { author: '\0' }).split('\0')
-  const view = isPinnedPluginEntry(entry) ? accessView({ ...entry.access, env: entry.env }) : null
+  const view = isPinnedPluginEntry(entry) ? accessView(marketReach(entry)) : null
   return <div className="plugin-market-detail">
     <div className="market-hero">
       <svg className="market-branches" viewBox="0 0 330 150" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -109,6 +109,8 @@ function PluginMarketDetail({ row, busy, working, status, onInstall, onUpdate, o
         <AccessGroup heading={t('PluginMarket.filesLabel')} note={t('PluginAccess.declaredHeading')} lines={view.declared.filter(line => line.id.startsWith('file:'))} />
         <AccessGroup heading={t('PluginMarket.processesLabel')} note={t('PluginAccess.declaredHeading')} lines={view.declared.filter(line => line.id.startsWith('process:'))} />
         {view.antumi.length === 0 && view.declared.length === 0 && <p className="plugin-access-empty">{t('PluginAccess.declaredNone')}</p>}
+        <AccessGroup heading={t('PluginEvents.heading')} lines={view.brings} />
+        <AccessGroup heading={t('PluginRuns.beforeTool')} lines={view.asks} />
         <AccessGroup heading={t('PluginMarket.envLabel')} note={t('PluginAccess.envHeading')} lines={view.env} />
         {remote && (entry.access.files.length > 0 || entry.access.processes.length > 0) && <p className="plugin-access-empty">{t('PluginAccess.remoteNote')}</p>}
       </div> : <p className="plugin-access-empty">{t('PluginMarket.noAccessList')}</p>}

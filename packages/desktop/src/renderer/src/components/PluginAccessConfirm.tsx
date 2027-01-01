@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { accessAdded, isPinnedPluginEntry, notableEnv, type PluginAccessAdded, type PluginApproval, type PluginInfo, type PluginInspection, type PluginMarketEntry, type PluginInstallSource, type PluginKeptDataChoice, type PluginKeptDataRefusal, type PluginWidenedRefusal, type RpcConnection } from '@antumi/protocol'
+import { accessAdded, isPinnedPluginEntry, marketReach, notableEnv, type PluginAccessAdded, type PluginApproval, type PluginInfo, type PluginInspection, type PluginMarketEntry, type PluginInstallSource, type PluginKeptDataChoice, type PluginKeptDataRefusal, type PluginWidenedRefusal, type RpcConnection } from '@antumi/protocol'
 import { askConfirm } from '../confirm-dialog'
 import { t } from '../i18n'
 import { pluginOrigin } from '../plugin-installed-view'
@@ -69,7 +69,7 @@ export async function installFromMarket(rpc: RpcConnection, entry: PluginMarketE
         title: t('PluginAccess.installTitle', { name: entry.name }),
         message: t('PluginMarket.pinnedBody', { version: entry.version, code: entry.code ? t('PluginAccess.hasCode') : t('PluginAccess.noCode'), at: entry.scanned.at }),
         confirm: t('PluginAccess.installConfirm'),
-        content: <PluginAccessList access={{ ...entry.access, env: entry.env }} />
+        content: <PluginAccessList access={marketReach(entry)} />
       }
     : { title: t('PluginAccess.installTitle', { name: entry.name }), message: t('PluginMarket.unpinnedBody'), confirm: t('PluginAccess.installConfirm') })
   if (!confirmed) return null
