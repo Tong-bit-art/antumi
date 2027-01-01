@@ -374,7 +374,7 @@ const conversations = new ConversationService(
       else if (!sourceInvestigations?.managed(event.conversationId)) { if (!sourceRunHalted(event.conversationId)) limits.observe(event.conversationId, event.items) }
       else {
         const limit = event.items.find((item) => item.kind === 'usageLimit')
-        if (limit) sourceInvestigations.waiting(event.conversationId, limit.rateLimited ? 'rate-limited' : 'quota-exhausted')
+        if (limit) sourceInvestigations.waiting(event.conversationId, limit.rateLimited || limit.throttled ? 'rate-limited' : 'quota-exhausted')
       }
       schedules.observe(event.conversationId, event.items)
       turns.observe(event.conversationId, event.items)
@@ -854,7 +854,9 @@ const automation = new UsageAutomation(paths.database, {
   restored: (agent) => schedules.quotaRestored(agent)
 })
 // Speaks for the scheduler on the usage-limit cards; built after it, called only once runs change.
-const limits = new UsageLimitResumes(schedules, conversations, standingUsage, notifyChatItems, Date.now, (agent, spent) => accounts.switchFrom(agent, spent, usage.list(), Date.now()))
+const limits = new UsageLimitResumes(schedules, conversations, standingUsage, notifyChatItems, Date.now,
+  (agent, spent, resetsAt) => accounts.switchFrom(agent, spent, usage.list(), Date.now(), { resetsAt }),
+  (agent) => accounts.restsUntil(agent, Date.now()))
 const homeRunNotes = new HomeRunNotes(paths.database, (id, note) => conversations.placeRunNote(id, note),
   // What the run had read from outside may be in its result.
   (id, ranIn) => memories.readHistory(id, { conversations: [ranIn] }))

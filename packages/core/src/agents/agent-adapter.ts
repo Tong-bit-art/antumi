@@ -131,6 +131,8 @@ export type AccountSupport = {
   }
   // Whether a failed turn's error says the service refused the account's sign-in, which core then renews or ends (accessRefused).
   loginRefused?(error: string): boolean
+  // Its usage readings do not show every limit a chat runs into: core remembers which accounts did, and until when.
+  limitsUnread?: true
   // For an agent whose descriptor has accountBrowserSignIn: the sign-in in the browser of each of those editions (browser-sign-in.ts).
   browserSignIn?: BrowserSignInFlow
   // Takes the place of browserSignIn for its editions.
