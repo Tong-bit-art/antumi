@@ -4733,7 +4733,7 @@
     "archive": "Archive",
     "waitUntilDelegatedWorkEnds": "Wait until this work is over",
     "waitUntilTheAgentFinishesThisTurn": "Wait until the Agent finishes this turn",
-    "deleteConversation": "Delete conversation",
+    "deleteConversation": "Delete",
     "archiveThisConversationWithItsWorktree": "Archive this conversation? Its worktree is no longer needed once it is archived; unarchiving lays it out again from its branch.",
     "deleteThisConversationWithItsWorktree": "Delete this conversation and its chat history? Project directories and their files will be kept.",
     "alsoCleanItsWorktree": "Also clean up its worktree (its branch and commits stay)",
