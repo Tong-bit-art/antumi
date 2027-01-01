@@ -2143,6 +2143,8 @@
     "dismiss": "关闭菜单、弹窗或返回",
     "menuNavigation": "菜单和候选项选择",
     "terminalInterrupt": "终端中断程序",
+    "quoteSelection": "引用选中的回复内容",
+    "quoteSelectionHint": "选中回复里的文字、出现评论框时生效，这时不会打开浏览器。",
     "nativeEditing": "由当前输入控件或系统处理",
     "files": "显示 / 隐藏文件栏",
     "terminal": "显示 / 隐藏终端栏",

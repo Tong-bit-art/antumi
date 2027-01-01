@@ -2143,6 +2143,8 @@
     "dismiss": "Dispensar menus e caixas de diálogo ou voltar",
     "menuNavigation": "Navegue e selecione itens de menu",
     "terminalInterrupt": "Interromper processo de terminal",
+    "quoteSelection": "Citar o trecho selecionado da resposta",
+    "quoteSelectionHint": "Vale enquanto a caixa de comentário sobre a seleção está aberta; nesse caso, o navegador não é aberto.",
     "nativeEditing": "Manipulado pelo controle ou sistema operacional em foco",
     "files": "Alternar painel de arquivos",
     "terminal": "Alternar painel de terminais",

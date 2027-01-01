@@ -9679,37 +9679,27 @@ div.inspector-empty > p { margin: 0 0 8px; }
 
 .selection-comment-input::placeholder { color: var(--text-3); }
 
-/* The Enter it takes, as a key: saving with the mouse too. */
-.selection-comment-save {
+/* The one action at the box's end: quoting a reply's passage as it is, or, once something is
+   written, the Enter that sends it. The same size, so the box holds still between the two. */
+.selection-comment-save,
+.selection-quote-action {
+  position: relative;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 24px;
+  width: 28px;
   height: 24px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-3);
-  font: 12px var(--mono);
   cursor: pointer;
 }
-
-.selection-quote-action {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  height: 24px;
-  padding: 0 7px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
+.selection-comment-save { color: var(--text-3); font: 15px/1 var(--mono); }
+.selection-comment-save[data-ready] { background: var(--accent-bg); color: var(--accent); }
+.selection-quote-action { color: var(--text-muted); }
+.selection-quote-action svg { width: 18px; height: 18px; }
+.selection-comment-save::before,
 .selection-quote-action::before {
   content: '';
   position: absolute;
@@ -9718,19 +9708,9 @@ div.inspector-empty > p { margin: 0 0 8px; }
   width: 1px;
   background: var(--border-2);
 }
-.selection-quote-action:hover { background: var(--fill-2); }
-.selection-quote-action kbd {
-  padding: 1px 4px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  background: var(--fill);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 11px;
-  line-height: 14px;
-}
-
-.selection-comment-save:hover { background: var(--fill-2); color: var(--text); }
+.selection-comment-save:hover,
+.selection-quote-action:hover { background: var(--fill-2); color: var(--text); }
+.selection-comment-save[data-ready]:hover { background: var(--accent-bg); color: var(--accent); }
 
 ::highlight(antumi-plan-draft), ::highlight(antumi-reply-draft) { background-color: var(--accent-bg); }
 ::highlight(antumi-plan-comments), ::highlight(antumi-reply-comments) { background-color: color-mix(in srgb, var(--warning) 22%, transparent); }

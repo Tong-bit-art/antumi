@@ -2034,6 +2034,8 @@ export interface MessageValues {
   "KeyboardShortcuts.dismiss": NoValues
   "KeyboardShortcuts.menuNavigation": NoValues
   "KeyboardShortcuts.terminalInterrupt": NoValues
+  "KeyboardShortcuts.quoteSelection": NoValues
+  "KeyboardShortcuts.quoteSelectionHint": NoValues
   "KeyboardShortcuts.nativeEditing": NoValues
   "KeyboardShortcuts.files": NoValues
   "KeyboardShortcuts.terminal": NoValues

@@ -2143,6 +2143,8 @@
     "dismiss": "Dismiss menus and dialogs or go back",
     "menuNavigation": "Navigate and select menu items",
     "terminalInterrupt": "Interrupt terminal process",
+    "quoteSelection": "Quote selected reply text",
+    "quoteSelectionHint": "Works while the comment box over your selection is open; the browser does not open then.",
     "nativeEditing": "Handled by the focused control or operating system",
     "files": "Toggle files panel",
     "terminal": "Toggle terminal panel",
