@@ -20,6 +20,7 @@ import { zcode } from './agents/zcode/zcode-adapter'
 import { dsh } from './agents/dsh/dsh-adapter'
 import { antigravity } from './agents/antigravity/antigravity-adapter'
 import * as mcpReady from './agents/mcp-ready-file'
+import * as mcpLiveness from './agents/mcp-liveness'
 import type { McpServer } from './agent-command'
 import { opencode } from './agents/opencode/opencode-adapter'
 import { hermes } from './agents/hermes/hermes-adapter'
@@ -5003,7 +5004,7 @@ describe('ConversationService', () => {
       }) }).parse(daemon.written(pipe).find((frame) => typeof frame === 'object' && frame !== null && 'method' in frame && frame.method === method))
       expect(params.sessionId).toBe(method === 'session/resume' ? native : undefined)
       const args = params.mcpServers.find((server) => server.name === 'antumi')!.args
-      expect(args).toEqual(expect.arrayContaining(['--ready-file', '--ready-on-list']))
+      expect(args).toEqual(expect.arrayContaining(['--ready-file', '--ready-on-list', '--watch-probes']))
       const file = args[args.indexOf('--ready-file') + 1]!
       expect(file.startsWith(path.join(root, 'sessions') + path.sep)).toBe(true)
       if (ready) {
@@ -5069,7 +5070,7 @@ describe('ConversationService', () => {
       expect(prompts()).toEqual([])
     })
 
-    it('lets a task finish its running turn, then reconnects its idle leader before the next delivery', async () => {
+    it.each(['exited', 'unresponsive'])('leaves a running leader alone and recovers its %s MCP at the next wake', async (state) => {
       const leader = { id: randomUUID(), title: 'Team leader', agent: 'antigravity' as const }
       const launch = { cwd: root, extraDirs: [], planOnly: false, permissionMode: 'ask' as const }
       const starting = service.startForTask(leader, { ...launch, session: 'new' })
@@ -5078,8 +5079,10 @@ describe('ConversationService', () => {
       const resume = () => service.startForTask(leader, { ...launch, session: 'resume' })
       const first = service.stages(id)[0]!
       await service.send(id, 'dispatch once')
-      writeFileSync(file, JSON.stringify({ ready: true, pid: 2147483647 }))
+      const probe = vi.spyOn(mcpLiveness, 'probeMcp').mockResolvedValue('timeout')
+      writeFileSync(file, JSON.stringify(state === 'exited' ? { ready: true, pid: 2147483647 } : { ready: true, pid: process.pid, probe: 'a'.repeat(24) }))
       expect(await resume()).toMatchObject({ id, sessionId: 'pipe-1' })
+      expect(probe).not.toHaveBeenCalled()
       expect(daemon.killed).toEqual([])
       daemon.emit('pipe-1', { id: 'antigravity-prompt-1', result: { stopReason: 'end_turn' } })
       await vi.waitFor(() => expect(service.get(id).chat?.turn).toBe('idle'))
@@ -5087,6 +5090,8 @@ describe('ConversationService', () => {
       const waking = resume()
       await handshake('pipe-2', 'session/resume')
       expect(await waking).toMatchObject({ id, taskId: leader.id, sessionId: 'pipe-2' })
+      expect(probe).toHaveBeenCalledTimes(state === 'unresponsive' ? 2 : 0)
+      probe.mockRestore()
       expect(service.stages(id)).toMatchObject([{ id: first.id, providerSessionId: native }, { conversationId: id, providerSessionId: native }])
       expect(service.messages(id)).toEqual(history)
       expect(prompts()).toHaveLength(1)
@@ -5096,16 +5101,42 @@ describe('ConversationService', () => {
       expect(JSON.stringify(prompts()[1]?.frame)).not.toContain('dispatch once')
     })
 
-    it.each([false, true])('delivers the next message exactly once after checking the MCP process, dead=%s', async (dead) => {
+    it('reconnects once for two messages sent while the process is being checked', async () => {
+      const { id, file } = await established()
+      const probe = vi.spyOn(mcpLiveness, 'probeMcp').mockImplementation(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        return 'timeout'
+      })
+      writeFileSync(file, JSON.stringify({ ready: true, pid: process.pid, probe: 'a'.repeat(24) }))
+      const first = service.send(id, 'first request')
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      const second = service.send(id, 'second request', [], true)
+      // Refused out loud while the session reopens, so the sender still has it.
+      const refused = expect(second).rejects.toMatchObject({ reason: 'chat-busy' })
+      await handshake('pipe-2', 'session/resume')
+      await first
+      await refused
+      probe.mockRestore()
+      expect(daemon.spawns).toHaveLength(2)
+      expect(prompts()).toHaveLength(1)
+      expect(JSON.stringify(prompts()[0]?.frame)).toContain('first request')
+    })
+
+    it.each(['healthy', 'exited', 'unresponsive'])('delivers the next message exactly once with a %s MCP process', async (state) => {
       const { id, first, history, file } = await established()
-      if (dead) writeFileSync(file, JSON.stringify({ ready: true, pid: 2147483647 }))
+      const restart = state !== 'healthy'
+      if (state === 'exited') writeFileSync(file, JSON.stringify({ ready: true, pid: 2147483647 }))
+      const probe = vi.spyOn(mcpLiveness, 'probeMcp').mockResolvedValue('timeout')
+      if (state === 'unresponsive') writeFileSync(file, JSON.stringify({ ready: true, pid: process.pid, probe: 'a'.repeat(24) }))
       const sending = service.send(id, 'only the new request')
-      if (dead) await handshake('pipe-2', 'session/resume')
+      if (restart) await handshake('pipe-2', 'session/resume')
       await sending
-      expect(daemon.spawns).toHaveLength(dead ? 2 : 1)
+      expect(probe).toHaveBeenCalledTimes(state === 'unresponsive' ? 2 : 0)
+      probe.mockRestore()
+      expect(daemon.spawns).toHaveLength(restart ? 2 : 1)
       expect(service.stages(id)[0]).toMatchObject({ id: first.id, providerSessionId: native })
       expect(service.stages(id).at(-1)).toMatchObject({ conversationId: id, providerSessionId: native })
-      expect(prompts()).toMatchObject([{ sessionId: dead ? 'pipe-2' : 'pipe-1', frame: { method: 'session/prompt', params: { sessionId: native } } }])
+      expect(prompts()).toMatchObject([{ sessionId: restart ? 'pipe-2' : 'pipe-1', frame: { method: 'session/prompt', params: { sessionId: native } } }])
       expect(JSON.stringify(prompts()[0]?.frame)).toContain('only the new request')
       expect(service.messages(id).slice(0, history.length)).toEqual(history)
     })
@@ -6673,6 +6704,64 @@ describe('ConversationService', () => {
       service.setModelProviders(providers)
     })
     const lastSpawn = () => daemon.spawns.at(-1)!
+
+    it('refuses an unknown effort when Codex\'s own catalog fails or lacks the model, and asks again after a failure', async () => {
+      const provider = await providers.save(gateway({
+        agents: ['codex'], anthropic: null, openai: { responsesUrl: 'https://example.org/v1/responses', chatUrl: null }
+      }))
+      const prior = codex.catalog
+      const catalog = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ models: [
+        { id: 'other', label: 'Other', description: null, efforts: ['high'], isDefault: true }
+      ] })
+      codex.catalog = catalog
+      try {
+        const check = () => service.validateStartOptions('codex', { model: 'gw-big', effort: 'high' }, provider.id)
+        await expect(check()).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+        await expect(check()).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+        expect(catalog).toHaveBeenCalledTimes(2)
+      } finally {
+        if (prior) codex.catalog = prior
+        else delete codex.catalog
+      }
+    })
+
+    it('reads Codex\'s own catalog after a restart only for a provider model that lists no efforts', async () => {
+      const provider = await providers.save(gateway({
+        agents: ['codex'], anthropic: null, openai: { responsesUrl: 'https://example.org/v1/responses', chatUrl: null },
+        models: gateway().models.map((model) => ({ ...model, efforts: model.id === 'gw-small' ? ['low'] : [] }))
+      }))
+      const prior = codex.catalog
+      const catalog = vi.fn().mockResolvedValue({ models: [
+        { id: 'gw-big', label: 'Big', description: null, efforts: ['high'], isDefault: true },
+        { id: 'gw-small', label: 'Small', description: null, efforts: ['high'], isDefault: false },
+        { id: 'native-only', label: 'Other', description: null, efforts: ['high'], isDefault: false }
+      ] })
+      codex.catalog = catalog
+      try {
+        const check = (model: string, effort?: string) => service.validateStartOptions('codex', { model, effort }, provider.id)
+        await check('gw-big')
+        await expect(check('gw-small', 'high')).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+        await expect(check('native-only', 'high')).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+        expect(catalog).not.toHaveBeenCalled()
+        const chat = await service.create('codex', [], false, {
+          modelProvider: provider.id, model: 'gw-big', effort: 'high', deferStart: true, deferWorkspace: true
+        })
+        const started = await codexOpens(service.continue(chat.id))
+        expect(service.get(chat.id).chatOptions).toMatchObject({ model: 'gw-big', effort: 'high' })
+        await service.send(chat.id, 'Hello')
+        expect(daemon.written(started.sessionId!).at(-1)).toMatchObject({
+          method: 'turn/start', params: { model: 'gw-big', effort: 'high' }
+        })
+        await check('gw-big', 'high')
+        await expect(check('gw-big', 'unknown')).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+        await expect(check('gw-small', 'high')).rejects.toMatchObject({ reason: 'chat-option-invalid' })
+        expect(catalog).toHaveBeenCalledTimes(1)
+        expect(providers.get(provider.id)?.models[0]?.efforts).toEqual([])
+      } finally {
+        if (prior) codex.catalog = prior
+        else delete codex.catalog
+      }
+    })
 
     it('offers Fast only on declared Codex provider models and clears it on a model switch', async () => {
       const provider = await providers.save(gateway({
