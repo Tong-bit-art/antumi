@@ -1,6 +1,6 @@
 .browser-panel { container: browser-panel / inline-size; }
 .browser-page-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-.browser-page-actions:has(.browser-capture-status) { flex: 0 0 100%; flex-wrap: wrap; }
+.browser-page-actions:has(.browser-capture-status) { flex: 0 0 100%; flex-wrap: wrap; min-width: 0; }
 @container browser-panel (max-width: 600px) {
   .browser-address { flex-wrap: wrap; }
   .browser-page-actions { flex: 0 0 100%; justify-content: flex-end; padding-top: 4px; }
