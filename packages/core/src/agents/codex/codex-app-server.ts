@@ -587,6 +587,8 @@ export class CodexAppServer implements ChatDriver {
   private initialized = false
   private initializedSent = false
   private threadRequested = false
+  private writerConflicts = 0
+  private writerRetry: { delayMs: number; frame: unknown } | null = null
   private threadId: string | null = null
   // The subagents this thread sent off, by their own thread, to the call that spawned each.
   private readonly agents = new Map<string, string>()
@@ -862,6 +864,14 @@ export class CodexAppServer implements ChatDriver {
     })
   }
 
+  startRetry(): { delayMs: number; frame: unknown } | null {
+    return this.exited || this.threadId || this.startError ? null : this.writerRetry
+  }
+
+  startWaitsFor(): string | null {
+    return this.writerRetry ? WRITER_CONFLICT_TEXT : null
+  }
+
   ready(): boolean {
     // A draft may already name a skill before this stage's own list arrives.
     return this.threadId !== null && !this.exited && (!this.skillsRequested || this.skills !== null)
@@ -890,7 +900,7 @@ export class CodexAppServer implements ChatDriver {
   }
 
   sessionLost(): boolean {
-    return this.options.resume !== null && /\bno rollout found for thread id\b/i.test(this.startError ?? '')
+    return !this.writerConflicts && this.options.resume !== null && /\bno rollout found for thread id\b/i.test(this.startError ?? '')
   }
 
   activeTurnRef(): string | null { return this.turn?.ref ?? null }
@@ -1337,14 +1347,14 @@ export class CodexAppServer implements ChatDriver {
 
   // A fork takes the thread over through one turn into a new thread of its own (thread/fork with
   // lastTurnId, inclusive); the thread forked from stays as it was.
-  private openThread(): unknown {
+  private openThread(id = 'antumi-thread'): unknown {
     const { cwd, resume, fork } = this.options
     const { approvalPolicy, sandbox } = this.mode()
     const serviceTier = this.options.preferred?.serviceTier
     const common = { cwd, approvalPolicy, sandbox, ...(this.options.sessionConfig ? { config: this.options.sessionConfig } : {}), ...(this.chosen.model ? { model: this.chosen.model } : {}), ...(serviceTier ? { serviceTier } : {}), ...(this.options.lockdown ? { baseInstructions: this.options.instructions, developerInstructions: '' } : {}) }
     if (resume && fork) return { id: 'antumi-thread', method: 'thread/fork', params: { threadId: resume, lastTurnId: fork, ...common, excludeTurns: true } }
     return resume
-      ? { id: 'antumi-thread', method: 'thread/resume', params: { threadId: resume, ...common, excludeTurns: true } }
+      ? { id, method: 'thread/resume', params: { threadId: resume, ...common, excludeTurns: true } }
       : { id: 'antumi-thread', method: 'thread/start', params: { ...common, ...(this.options.lockdown ? { environments: [] } : {}) } }
   }
 
@@ -1388,6 +1398,24 @@ export class CodexAppServer implements ChatDriver {
       }
     } else if (method === 'thread/start' || method === 'thread/resume' || method === 'thread/fork') {
       const thread = ThreadOpened.safeParse(frame.result)
+      if (method === 'thread/resume' && !this.threadId && !this.startError && this.options.resume) {
+        // Only an explicit refusal of this resume is safe to retry. Never infer one from
+        // stderr, a missing answer, or a turn that might already have run.
+        if (frame.error?.code === -32600 && error === `thread ${this.options.resume} already has an active writer` && frame.result === undefined) {
+          this.requests.delete(String(frame.id))
+          if (!this.writerConflicts) this.items.notice('info', '另一处正在使用这条 Codex 会话。请在那边切到其他对话或关闭会话，Antumi 会自动继续，无需重发。', at, { id: 'codex-writer' })
+          const delayMs = Math.min(500 * 2 ** this.writerConflicts, 5000)
+          this.writerRetry = { delayMs, frame: this.openThread(`antumi-resume-${++this.writerConflicts}`) }
+          return
+        }
+        if (this.writerConflicts && thread.success) {
+          if (thread.data.thread.id !== this.options.resume) {
+            this.startError = 'Codex 返回了另一条线程，已停止恢复。'
+            return
+          }
+          this.items.notice('info', '占用已解除，已恢复原 Codex 会话。', at, { id: 'codex-writer' })
+        }
+      }
       // The stage's thread is the first one opened: another would take its turns for a subagent's.
       if (thread.success && !this.threadId) {
         this.threadId = thread.data.thread.id
@@ -1529,7 +1557,7 @@ export class CodexAppServer implements ChatDriver {
         return
       case 'thread/started': {
         const thread = ThreadEvent.safeParse(params)
-        if (thread.success && !this.threadId) this.threadId = thread.data.thread.id
+        if (thread.success && !this.threadId && !this.writerConflicts) this.threadId = thread.data.thread.id
         return
       }
       case 'mcpServer/startupStatus/updated': {
@@ -2116,6 +2144,7 @@ export class CodexAppServer implements ChatDriver {
     }
     if (frame.method !== undefined && frame.id !== undefined) {
       this.requests.set(String(frame.id), frame.method)
+      if (frame.method === 'thread/resume') this.writerRetry = null
       if (frame.method === 'initialize') this.initSent = true
       if (frame.method === 'thread/start' || frame.method === 'thread/resume' || frame.method === 'thread/fork') this.threadRequested = true
       if (frame.method === 'model/list') this.modelsRequested = true
@@ -2324,7 +2353,9 @@ export class CodexAppServer implements ChatDriver {
   // Codex lets one process write a thread at a time: one the Codex app (or another codex) has open
   // cannot be resumed here until it lets go.
   explainFailure(stderr: string): string | null {
-    if (WRITER_CONFLICT.test(stderr) || WRITER_CONFLICT.test(this.startError ?? '')) return WRITER_CONFLICT_TEXT
+    // Once a refused resume has gone on to fail for another reason, stderr still tells of the writer.
+    const logged = !(this.writerConflicts && this.startError) && WRITER_CONFLICT.test(stderr)
+    if (logged || WRITER_CONFLICT.test(this.startError ?? '')) return WRITER_CONFLICT_TEXT
     const required = REQUIRED_MCP_FAILED.exec(this.startError ?? '')
     return required ? `Antumi 的工具服务没能启动，团队队长没有它就不能派活，所以没有开始。请重新启动这个会话再试。\n${required[1]}` : null
   }
