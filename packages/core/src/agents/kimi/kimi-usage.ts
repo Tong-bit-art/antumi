@@ -42,7 +42,9 @@ const Token = z.looseObject({
 })
 type KimiToken = z.infer<typeof Token>
 
-type KimiAuth = { baseUrl: string; tokenFile: string | null; apiKey: boolean }
+// configured: a provider is set up, whether or not Antumi can see how it signs in.
+// elsewhere: the managed sign-in is kept somewhere other than a file.
+type KimiAuth = { baseUrl: string; tokenFile: string | null; apiKey: boolean; configured: boolean; elsewhere: boolean }
 
 const normalize = (value: string): string => value.trim().replace(/\/+$/, '')
 
@@ -75,10 +77,10 @@ async function resolveKimiAuth(home?: string): Promise<KimiAuth> {
   const oauthHost = normalize(process.env.KIMI_CODE_OAUTH_HOST ?? process.env.KIMI_OAUTH_HOST ?? provider?.oauth?.oauthHost ?? DEFAULT_OAUTH_HOST)
   const apiKey = Boolean(provider?.api_key?.trim() || (provider?.api_key_env && process.env[provider.api_key_env]?.trim()))
   const oauth = provider?.oauth ?? (config.providers ? undefined : { storage: 'file', key: 'oauth/kimi-code' })
-  if (!oauth) return { baseUrl, tokenFile: null, apiKey }
-  if ((oauth.storage ?? 'file') !== 'file') return { baseUrl, tokenFile: null, apiKey }
-  const name = tokenStorageName(oauth.key ?? kimiOAuthKey(oauthHost, baseUrl))
-  return { baseUrl, tokenFile: name ? path.join(dir, 'credentials', `${name}.json`) : null, apiKey }
+  const known = { baseUrl, apiKey, configured: provider !== undefined }
+  if (!oauth) return { ...known, tokenFile: null, elsewhere: false }
+  const name = (oauth.storage ?? 'file') === 'file' ? tokenStorageName(oauth.key ?? kimiOAuthKey(oauthHost, baseUrl)) : null
+  return { ...known, tokenFile: name ? path.join(dir, 'credentials', `${name}.json`) : null, elsewhere: name === null }
 }
 
 type TokenRead = { state: 'missing' } | { state: 'unreadable' } | { state: 'ok'; token: KimiToken }
@@ -168,8 +170,9 @@ export function parseKimiUsage(body: unknown): UsageWindow[] {
 export async function readKimiUsage(home?: string): Promise<UsageReading> {
   const auth = await resolveKimiAuth(home)
   if (auth.tokenFile === null) {
-    if (auth.apiKey) return { signedIn: true, windows: [], plan: null }
-    throw new UsageFetchError('request-failed', 'Kimi Code 的登录凭据不在文件里，无法读取额度')
+    if (auth.elsewhere && !auth.apiKey) throw new UsageFetchError('request-failed', 'Kimi Code 的登录凭据不在文件里，无法读取额度')
+    // Signed out of Kimi, or on a provider of the user's own: no quota to read, which is not a failed reading.
+    return auth.configured ? { signedIn: true, windows: [], plan: null } : { signedIn: false }
   }
   const read = await readToken(auth.tokenFile)
   if (read.state === 'missing') return { signedIn: false }

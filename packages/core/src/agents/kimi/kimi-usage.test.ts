@@ -117,6 +117,20 @@ model = "k3.2-flash"
     await expect(readKimiUsage(home)).rejects.toMatchObject({ code: 'request-failed' })
   })
 
+  it('does not report a failed reading after signing out, or on a provider whose key it cannot see', async () => {
+    await writeFile(path.join(home, 'config.toml'), '[providers]\n')
+    expect(await readKimiUsage(home)).toEqual({ signedIn: false })
+    await writeFile(path.join(home, 'config.toml'), `default_model = "own/m"
+[providers.own]
+type = "openai"
+base_url = "https://models.example.com/v1"
+[models."own/m"]
+provider = "own"
+model = "m"
+`)
+    expect(await readKimiUsage(home)).toEqual({ signedIn: true, windows: [], plan: null })
+  })
+
   it('is signed out without a stored token, and reads no quota for a provider signed in by API key', async () => {
     expect(await readKimiUsage(home)).toEqual({ signedIn: false })
     await writeFile(path.join(home, 'config.toml'), `default_model = "kimi-code/k3.2-flash"
