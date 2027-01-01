@@ -24,7 +24,8 @@ const TOOL_EMAILS = new Set([
   'noreply@openai.com',
   'codex@openai.com',
   'cursoragent@cursor.com',
-  'copilot@github.com'
+  'copilot@github.com',
+  'traecli@bytedance.com'
 ])
 const isTool = (email) =>
   TOOL_EMAILS.has(email) || /(\[bot\]|\+copilot)@users\.noreply\.github\.com$/.test(email)

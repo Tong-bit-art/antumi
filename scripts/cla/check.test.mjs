@@ -280,9 +280,11 @@ describe('the pull request check', () => {
     const hub = fakeGitHub()
     hub.open(1, maintainer, [[author(maintainer), { email: 'noreply@anthropic.com', user: { databaseId: 77, login: 'claude' } }]])
     hub.open(2, { id: 50, login: 'dependabot[bot]', type: 'Bot' }, [[{ email: '49699333+dependabot[bot]@users.noreply.github.com', user: null }]])
-    await hub.push(1)
-    await hub.push(2)
-    expect([hub.state(1), hub.state(2)]).toEqual(['success', 'success'])
+    hub.open(3, maintainer, [[author(maintainer), { email: 'traecli@bytedance.com', user: null }]])
+    // Only the tool's own address: its company's people still sign
+    hub.open(4, maintainer, [[author(maintainer), { email: 'someone@bytedance.com', user: null }]])
+    for (const number of [1, 2, 3, 4]) await hub.push(number)
+    expect([1, 2, 3, 4].map((number) => hub.state(number))).toEqual(['success', 'success', 'success', 'pending'])
   })
 
   it('holds commits whose author GitHub does not know, or does not list', async () => {
