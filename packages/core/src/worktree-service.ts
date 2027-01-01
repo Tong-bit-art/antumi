@@ -62,6 +62,18 @@ export type WorktreeProjects = { recent(): readonly string[]; tempDirs?: readonl
 
 type Folder = { dir: string; shortId: string; planning: boolean; external?: ExternalWorktree }
 
+// Two at a time: each asks git three things at once, and every read shares one queue, where a new
+// conversation would otherwise wait behind all the worktrees there are.
+async function mapWorktrees<T, R>(items: readonly T[], read: (item: T) => Promise<R>): Promise<R[]> {
+  const pending = items.entries()
+  const results: R[] = []
+  async function worker() {
+    for (const [index, item] of pending) results[index] = await read(item)
+  }
+  await Promise.all([worker(), worker()])
+  return results
+}
+
 // A linked worktree has a .git file pointing into its repo, where a repo has a .git folder.
 async function isWorktree(dir: string): Promise<boolean> {
   try {
@@ -203,6 +215,8 @@ async function heldElsewhere({ path: dir, branch }: ManagedWorktree): Promise<bo
 }
 
 export class WorktreeService {
+  // The full list being read, by `external`, and the one read after it for those who asked meanwhile.
+  private readonly listing = new Map<boolean, { rows: Promise<ManagedWorktree[]>; next: Promise<ManagedWorktree[]> | null }>()
   private readonly sizes = new Map<string, { bytes: number; at: number }>()
   private counting = false
   private gitRemoval: (<T>(dirs: readonly string[], run: () => Promise<T>) => Promise<T>) | null = null
@@ -237,11 +251,29 @@ export class WorktreeService {
       const ids = new Set(conversationIds)
       return this.inspectAll((each) => each.conversationId !== null && ids.has(each.conversationId))
     }
+    const current = this.listing.get(external)
+    // What is being read may predate the change that made this caller ask, so it gets the next one.
+    if (current) return current.next ??= current.rows.then(() => {}, () => {}).then(() => this.list(undefined, external))
+    return this.startListing(external).rows
+  }
+
+  private startListing(external: boolean) {
+    const listing: { rows: Promise<ManagedWorktree[]>; next: Promise<ManagedWorktree[]> | null } = { next: null, rows: this.listAll(external)
+      // A clean since this began drops it: its callers get a list read after the clean.
+      .then((rows) => this.listing.get(external) === listing ? rows : (this.listing.get(external) ?? this.startListing(external)).rows)
+      .finally(() => {
+        if (this.listing.get(external) === listing) this.listing.delete(external)
+      }) }
+    this.listing.set(external, listing)
+    return listing
+  }
+
+  private async listAll(external: boolean): Promise<ManagedWorktree[]> {
     const own = await this.allFolders()
     const worktrees = await this.inspectAll(undefined, external ? [...own, ...await this.externalFolders(own)] : own)
     // A squash changes commit IDs. Compare snapshots only for display, once per repo per list.
     const histories = new Map<string, Promise<string | null>>()
-    await Promise.all(worktrees.map(async (worktree) => {
+    await mapWorktrees(worktrees, async (worktree) => {
       const { unmerged, repo, path: dir } = worktree
       if (!unmerged?.count || !repo || worktree.changes !== 0 || worktree.planning || worktree.locked ||
           worktree.inUse || worktree.alone || worktree.pullRequest?.state === 'merged') return
@@ -253,7 +285,7 @@ export class WorktreeService {
       if (!tree) return
       const match = (await history)?.split('\n').find((line) => line.startsWith(tree + ' '))
       if (match) unmerged.matchingCommit = match.slice(tree.length + 1)
-    }))
+    })
     this.countSizes(worktrees)
     return worktrees
   }
@@ -291,6 +323,7 @@ export class WorktreeService {
         results.push({ path: worktree.path, removed: false, reason: error instanceof Rejection ? error.reason : 'worktree-failed' })
       }
     }
+    if (results.some((entry) => entry.removed)) this.listing.clear()
     this.changed()
     return results
   }
@@ -433,12 +466,12 @@ export class WorktreeService {
       listed.set(repo, known)
       return known
     }
-    return Promise.all(owned.filter(({ folder, real, owner }) => !wanted || wanted({ dir: folder.dir, real, conversationId: owner.conversationId }))
-      .map(async ({ folder, real, taskId, repoPath, owner }) => {
-        const worktree = await this.inspect(folder, taskId, repoPath)
-        const nested = worktree.repo ? (await linked(worktree.repo)).filter((dir) => dir !== real && within(real, dir)).length : 0
-        return { ...worktree, ...(nested ? { nested } : {}), ...owner }
-      }))
+    const selected = owned.filter(({ folder, real, owner }) => !wanted || wanted({ dir: folder.dir, real, conversationId: owner.conversationId }))
+    return mapWorktrees(selected, async ({ folder, real, taskId, repoPath, owner }) => {
+      const worktree = await this.inspect(folder, taskId, repoPath)
+      const nested = worktree.repo ? (await linked(worktree.repo)).filter((dir) => dir !== real && within(real, dir)).length : 0
+      return { ...worktree, ...(nested ? { nested } : {}), ...owner }
+    })
   }
 
   private async externalFolders(own: readonly Folder[]): Promise<Folder[]> {
