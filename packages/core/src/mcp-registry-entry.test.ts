@@ -73,8 +73,9 @@ describe('registryEntry', () => {
   })
 
   it('adds what the list knows: sign-in in place of a token, and keys the entry leaves out', () => {
-    const remote = entry({ remotes: [{ type: 'streamable-http', url: 'https://a.com/mcp', headers: [{ name: 'Authorization', isSecret: true, isRequired: true }] }] })
+    const remote = entry({ remotes: [{ type: 'streamable-http', url: 'https://a.com/mcp', headers: [{ name: 'Authorization', isSecret: true, isRequired: true }, { name: 'api-key', isRequired: true }] }] })
     expect(registryEntry(remote, { id: 'com.acme/mcp', category: 'data', zh: '说明', signIn: true })).toMatchObject({ official: true, inputs: [], descriptionZh: '说明' })
     expect(registryEntry(entry({ packages: [npm()] }), { id: 'com.acme/mcp', category: 'data', zh: '', env: [{ key: 'ACME_KEY', description: 'x' }] })?.inputs).toMatchObject([{ key: 'ACME_KEY', required: true, secret: true }])
+    expect(registryEntry(entry({ packages: [npm()] }), { id: 'com.acme/mcp', category: 'data', zh: '', env: [{ key: 'ACME_HOST', description: 'x', plain: true, optional: true }] })?.inputs).toMatchObject([{ key: 'ACME_HOST', required: false, secret: false }])
   })
 })

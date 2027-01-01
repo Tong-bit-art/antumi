@@ -2,25 +2,25 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { McpRegistryCatalog, McpRegistryEntry, McpRegistrySearch, McpServer } from '@antumi/protocol'
 import { usePerform } from '../core-store'
 import { getLocale, t } from '../i18n'
-import { PlugIcon, SearchIcon } from './icons'
+import { mcpInitial, mcpMark, serverRuns } from '../mcp-marks'
+import { SearchIcon } from './icons'
 import { MarketCardHead } from './MarketCardHead'
 
-const CATEGORIES = ['development', 'cloud', 'data', 'productivity', 'search', 'design'] as const
+const CATEGORIES = ['code', 'test', 'deploy', 'database', 'work', 'create', 'web'] as const
 type Category = (typeof CATEGORIES)[number]
 
 // Whether a server already runs this entry, whichever version it was added at.
 export function entryAdded(entry: McpRegistryEntry, servers: readonly McpServer[]): boolean {
-  return servers.some(({ transport }) => {
-    if (entry.transport.type === 'http') return transport.type === 'http' && transport.url.replace(/\/+$/, '') === entry.transport.url.replace(/\/+$/, '')
-    const name = entry.package
-    return transport.type === 'stdio' && name !== null && transport.args.some((arg) => arg === name || (arg.startsWith(name) && /^[@:=]/.test(arg.slice(name.length))))
-  })
+  const target = entry.transport.type === 'http' ? entry.transport.url : entry.package
+  return target !== null && servers.some(({ transport }) => serverRuns(transport, target))
 }
 
 function EntryCard({ entry, added, onAdd, onShowAdded }: { entry: McpRegistryEntry; added: boolean; onAdd: () => void; onShowAdded: () => void }) {
   const description = (getLocale() === 'zh-CN' ? entry.descriptionZh : null) ?? entry.description
+  // Only on the servers Antumi lists: a stranger's entry never wears a known brand's mark.
+  const mark = entry.official ? mcpMark(entry.transport) : null
   return <li className="market-card">
-    <MarketCardHead icon={<PlugIcon />} identity={entry.id} name={entry.title}
+    <MarketCardHead image={mark} icon={mcpInitial(entry.title)} identity={entry.id} name={entry.title}
       meta={<>{entry.official && <span className="mcp-official">{t('McpDiscover.official')}</span>}<span>{entry.publisher}</span></>}
       action={added
         ? <button type="button" className="market-get" onClick={onShowAdded}>{t('McpDiscover.addedView')}</button>

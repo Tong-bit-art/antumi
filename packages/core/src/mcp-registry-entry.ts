@@ -15,12 +15,12 @@ export type McpListing = {
   name?: string
   title?: string
   keywords?: readonly string[]
-  // Signs in through the browser, so the token header its entry asks for is left out.
+  // Signs in through the browser, so the key headers its entry asks for are left out.
   signIn?: boolean
   // Keys the service cannot do without, though its entry does not say so.
   required?: readonly string[]
   // Environment variables its entry leaves out.
-  env?: readonly { key: string; description: string }[]
+  env?: readonly { key: string; description: string; plain?: boolean; optional?: boolean }[]
   // An address used in place of the entry's own.
   url?: string
 }
@@ -143,7 +143,7 @@ function allWords(items: readonly Argument[]): string[] | null {
 function fromRemote(raw: unknown, listing: McpListing | undefined): Runnable | null {
   const remote = Remote.safeParse(raw).data
   if (remote?.type !== 'streamable-http' || remote.url.includes('{') || !URL.canParse(remote.url) || new URL(remote.url).protocol !== 'https:') return null
-  const inputs = readInputs(listing?.signIn ? remote.headers.filter((header) => header.name.toLowerCase() !== 'authorization') : remote.headers, McpHeaderName, true)
+  const inputs = readInputs(listing?.signIn ? [] : remote.headers, McpHeaderName, true)
   return inputs && { runtime: 'remote', package: null, transport: { type: 'http', url: remote.url }, inputs }
 }
 
@@ -202,8 +202,8 @@ function fromPackage(raw: unknown, listing: McpListing | undefined): Runnable | 
   if (pkg?.transport.type !== 'stdio') return null
   const inputs = readInputs(pkg.environmentVariables, McpEnvKey)
   if (!inputs) return null
-  for (const { key, description } of listing?.env ?? []) {
-    if (!inputs.some((input) => input.key === key)) inputs.push({ key, description, secret: true, required: true, value: null, placeholder: null, prefix: null })
+  for (const { key, description, plain = false, optional = false } of listing?.env ?? []) {
+    if (!inputs.some((input) => input.key === key)) inputs.push({ key, description, secret: !plain, required: !optional, value: null, placeholder: null, prefix: null })
   }
   if (pkg.registryType === 'npm') return npm(pkg, inputs)
   if (pkg.registryType === 'pypi') return pypi(pkg, inputs)

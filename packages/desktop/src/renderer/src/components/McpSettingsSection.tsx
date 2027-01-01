@@ -10,6 +10,7 @@ import { agentLabel } from '../labels'
 import { Segmented, SettingsGroup, Toggle } from './SettingsControls'
 import { SettingsEmptyState } from './SettingsEmptyState'
 import { McpDiscover } from './McpDiscover'
+import { mcpInitial, mcpMark } from '../mcp-marks'
 import { PluginOriginPill } from './PluginOriginPill'
 import { DownloadIcon, PlugIcon } from './icons'
 import { coreOf } from '../hosts'
@@ -342,7 +343,7 @@ function ServerRow({ server, probe, onProbe, onEdit }: { server: McpServer; prob
   }
   return (
     <article className="market-card mcp-server-entry">
-      <MarketCardHead icon={<PlugIcon />} identity={server.name} name={server.name} labelId={labelId}
+      <MarketCardHead image={mcpMark(server.transport)} icon={mcpInitial(server.name)} identity={server.name} name={server.name} labelId={labelId}
         meta={<>
           <span>{pluginTools ? t('McpSettingsSection.pluginTools') : server.transport.type === 'stdio' ? t('McpSettingsSection.localCommand') : t('McpSettingsSection.remoteUrl')}</span>
           <span>{server.enabled ? t('McpSettingsSection.enabled') : t('McpSettingsSection.disabled')}</span>

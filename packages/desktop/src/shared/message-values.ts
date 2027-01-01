@@ -2283,12 +2283,13 @@ export interface MessageValues {
   "McpDiscover.runtime.uvx": NoValues
   "McpDiscover.runtime.docker": NoValues
   "McpDiscover.category.all": NoValues
-  "McpDiscover.category.development": NoValues
-  "McpDiscover.category.cloud": NoValues
-  "McpDiscover.category.data": NoValues
-  "McpDiscover.category.productivity": NoValues
-  "McpDiscover.category.search": NoValues
-  "McpDiscover.category.design": NoValues
+  "McpDiscover.category.code": NoValues
+  "McpDiscover.category.test": NoValues
+  "McpDiscover.category.deploy": NoValues
+  "McpDiscover.category.database": NoValues
+  "McpDiscover.category.work": NoValues
+  "McpDiscover.category.create": NoValues
+  "McpDiscover.category.web": NoValues
   "McpDiscover.searchPlaceholder": NoValues
   "McpDiscover.searchLabel": NoValues
   "McpDiscover.loading": NoValues
