@@ -4623,6 +4623,8 @@
     "quotaResetTimeIsUnknown": "还不知道额度什么时候恢复",
     "conversationQuotaExhausted": "会话额度已用完",
     "workbuddyRateLimited": "WorkBuddy 使用频率受限",
+    "usedTooOften": "使用频率受限",
+    "otherModelsMayWork": "也可以手动换个模型，再点「立即重试」。",
     "limitResetsAt": "限制重置时间 {time}",
     "autoResumeStopped": "连续 3 次自动续跑都又撞上额度，中间没有一轮跑完，已停止自动续跑。可以稍后手动重试，或重新勾选自动继续。",
     "lastResumeFailed": "上次没能继续：{value1}",

@@ -4318,6 +4318,8 @@ export interface MessageValues {
   "ChatUsageLimit.quotaResetTimeIsUnknown": NoValues
   "ChatUsageLimit.conversationQuotaExhausted": NoValues
   "ChatUsageLimit.workbuddyRateLimited": NoValues
+  "ChatUsageLimit.usedTooOften": NoValues
+  "ChatUsageLimit.otherModelsMayWork": NoValues
   "ChatUsageLimit.limitResetsAt": { time: unknown }
   "ChatUsageLimit.autoResumeStopped": NoValues
   "ChatUsageLimit.lastResumeFailed": { value1: unknown }

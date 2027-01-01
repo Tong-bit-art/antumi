@@ -4623,6 +4623,8 @@
     "quotaResetTimeIsUnknown": "Quota reset time is unknown",
     "conversationQuotaExhausted": "Conversation quota exhausted",
     "workbuddyRateLimited": "WorkBuddy rate limit reached",
+    "usedTooOften": "Usage frequency limit reached",
+    "otherModelsMayWork": "You can also switch to another model and choose Retry now.",
     "limitResetsAt": "Limit resets at {time}",
     "autoResumeStopped": "Three automatic resumes in a row ran back into the limit with no turn finishing between them, so automatic resuming stopped. Retry later, or tick auto-resume again.",
     "lastResumeFailed": "Last resume failed: {value1}",
