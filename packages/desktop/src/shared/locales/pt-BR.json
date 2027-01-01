@@ -4720,7 +4720,7 @@
     "archive": "Arquivo",
     "waitUntilDelegatedWorkEnds": "Espere até que este trabalho termine",
     "waitUntilTheAgentFinishesThisTurn": "Espere até que o Agent termine neste turno",
-    "deleteConversation": "Excluir conversa",
+    "deleteConversation": "Excluir",
     "archiveThisConversationWithItsWorktree": "Arquivar esta conversa? Seu worktree não é mais necessário depois de arquivado; o desarquivamento o expõe novamente a partir de seu ramo.",
     "deleteThisConversationWithItsWorktree": "Excluir esta conversa e seu histórico de bate-papo? Os diretórios do projeto e seus arquivos serão mantidos.",
     "alsoCleanItsWorktree": "Limpe também seu worktree (seu branch e commits ficam)",
