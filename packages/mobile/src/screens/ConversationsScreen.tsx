@@ -105,7 +105,7 @@ export function ConversationsScreen() {
     setSelectedId(null)
     Alert.alert(t('deleteConversation'), t('deleteConversationConfirm', { title: conversation.title || t('untitled') }), [
       { text: t('close'), style: 'cancel' },
-      { text: t('deleteConversation'), style: 'destructive', onPress: () => {
+      { text: t('delete'), style: 'destructive', onPress: () => {
         if (useSession.getState().current === computerKey) void deleteConversation(id)
       } }
     ])
@@ -191,7 +191,7 @@ export function ConversationsScreen() {
           {pinSupported ? <Button icon={Pin} label={t(selected.pinnedAt != null ? 'unpin' : 'pin')} disabled={busy} onPress={() => void togglePin()} /> : null}
           <Button icon={Archive} label={t('archiveConversation')} disabled={!canArchiveConversation(selected)} busy={busy} onPress={() => void archiveSelected()} />
           {!canArchiveConversation(selected) ? <Text style={[type.caption, { color: theme.textMuted }]}>{t('archiveWhenIdle')}</Text> : null}
-          <Button icon={Trash2} label={t('deleteConversation')} kind="danger" disabled={busy} onPress={() => remove(selected)} />
+          <Button icon={Trash2} label={t('delete')} kind="danger" disabled={busy} onPress={() => remove(selected)} />
         </Sheet>
       ) : null}
       {groupActions.sheet}

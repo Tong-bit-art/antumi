@@ -4678,7 +4678,7 @@
     "archive": "归档",
     "waitUntilDelegatedWorkEnds": "等这项委派结束",
     "waitUntilTheAgentFinishesThisTurn": "等 Agent 这一轮结束",
-    "deleteConversation": "删除会话",
+    "deleteConversation": "删除",
     "archiveThisConversationWithItsWorktree": "归档这条会话？归档后它的 worktree 就用不上了，之后取出归档会从分支重新建好。",
     "deleteThisConversationWithItsWorktree": "删除这条会话及其聊天记录？项目目录会保留，不会改动其中的文件。",
     "alsoCleanItsWorktree": "同时清理它的 worktree（分支和提交都保留）",
