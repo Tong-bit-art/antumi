@@ -575,6 +575,8 @@ function replyText(questions: readonly ChatQuestion[], answers: Readonly<Record<
 // Codex's refusal to open a thread another process is writing.
 const WRITER_CONFLICT = /already has an active writer/i
 const WRITER_CONFLICT_TEXT = '这条会话的 Codex 线程正被别处占用：Codex 应用（ChatGPT 桌面版）或另一个 codex 进程正开着它，Codex 同一时间只允许一处写入。在 Codex 应用里切到别的对话或退出它，再回来重新发送。'
+// How thread/start and thread/resume fail when a team lead's required server does (REQUIRED_CODEX_MCP).
+const REQUIRED_MCP_FAILED = new RegExp(`required MCP servers failed to initialize: (${RESERVED_MCP_SERVER_NAME}: .+)`, 's')
 
 export class CodexAppServer implements ChatDriver {
   readonly items: ChatItems
@@ -1139,8 +1141,9 @@ export class CodexAppServer implements ChatDriver {
   // by the mark; a live one by the manifest options.
   private unreachableMcp(startup: z.infer<typeof McpStartup>): boolean {
     if (startup.status !== 'failed') return false
-    const own = startup.name === RESERVED_MCP_SERVER_NAME && (startup.antumiMcp === true || this.options.mcp !== undefined)
-    return own || startup.userMcp === true || startup.antumiMcp === true || (this.options.userMcp ?? []).some((server) => server.name === startup.name)
+    if (startup.userMcp || startup.antumiMcp) return true
+    if (startup.name === RESERVED_MCP_SERVER_NAME) return this.options.mcp !== undefined
+    return (this.options.userMcp ?? []).some((server) => server.name === startup.name)
   }
 
   // Stores the pictures an MCP result carries in its bytes (a screenshot), for the card to show.
@@ -2321,7 +2324,9 @@ export class CodexAppServer implements ChatDriver {
   // Codex lets one process write a thread at a time: one the Codex app (or another codex) has open
   // cannot be resumed here until it lets go.
   explainFailure(stderr: string): string | null {
-    return WRITER_CONFLICT.test(stderr) || WRITER_CONFLICT.test(this.startError ?? '') ? WRITER_CONFLICT_TEXT : null
+    if (WRITER_CONFLICT.test(stderr) || WRITER_CONFLICT.test(this.startError ?? '')) return WRITER_CONFLICT_TEXT
+    const required = REQUIRED_MCP_FAILED.exec(this.startError ?? '')
+    return required ? `Antumi 的工具服务没能启动，团队队长没有它就不能派活，所以没有开始。请重新启动这个会话再试。\n${required[1]}` : null
   }
 
   private ended(stderr: string, at: number): void {

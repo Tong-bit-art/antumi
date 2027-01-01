@@ -1273,6 +1273,16 @@ describe('CodexAppServer commands', () => {
     expect(resumed.explainFailure('error: something else')).toBeNull()
   })
 
+  it('says why a team lead did not start when the Antumi server it requires failed', () => {
+    const lead = new CodexAppServer('stage-1', OPTIONS)
+    lead.due().forEach((frame) => lead.apply({ dir: 'out', at, frame }))
+    lead.apply({ dir: 'in', at, frame: { id: 'antumi-init', result: {} } })
+    lead.due().forEach((frame) => lead.apply({ dir: 'out', at, frame }))
+    lead.apply({ dir: 'in', at, frame: { id: 'antumi-thread', error: { code: -32603, message: 'error creating thread: Fatal error: Failed to initialize session: required MCP servers failed to initialize: antumi: timed out handshaking with MCP server' } } })
+    expect(lead.failure()).toContain('required MCP servers')
+    expect(lead.explainFailure('')).toMatch(/^Antumi 的工具服务没能启动[^]*\nantumi: timed out handshaking with MCP server$/)
+  })
+
   it('reads the command inside the shell wrapper Codex adds', () => {
     expect(unwrapShell("/bin/zsh -lc 'cat codex.txt'")).toBe('cat codex.txt')
     expect(unwrapShell(`bash -lc 'echo '\\''hi'\\'''`)).toBe("echo 'hi'")

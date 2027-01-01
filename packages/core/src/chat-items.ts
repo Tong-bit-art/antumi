@@ -170,7 +170,7 @@ export class ChatItems {
   mcpUnreachable(name: string, at: number): void {
     const own = name === RESERVED_MCP_SERVER_NAME
     const text = own
-      ? 'Antumi 的工具服务没连上，这个会话用不了 Antumi 自带的工具。请查看 Antumi 后台日志，或重新打开这个会话。'
+      ? 'Antumi 的工具服务没连上，这个会话用不了 Antumi 自带的工具。可以在会话菜单里停止会话，再重新启动。'
       : `MCP 服务器 ${name} 没连上，这个会话用不了它的工具。可以在 设置 → MCP 里测试连接看原因。`
     this.notice('warning', text, at, { id: `mcp:${name}` })
   }
