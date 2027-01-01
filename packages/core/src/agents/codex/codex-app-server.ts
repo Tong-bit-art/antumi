@@ -3,7 +3,7 @@ import { stripAnsi } from '../../ansi-text'
 import type { ChatModelRequest, ModelTokens, WorkFailureReason } from '@antumi/protocol'
 import { createRequestDraft, finalizeRequestDraft, recordOutput, recordVisibleText, visibleOutputTokens, type RequestDraft } from '../../turn-requests'
 import { z } from 'zod'
-import { browserToolKind, MAX_WAKE_RELAYS, ChatPermissionMode, ChatServiceTier, offersServiceTier, CODEX_IMAGE_GENERATION, CODEX_IMAGE_VIEW, CONTEXT_COMPACTED, hasLeadingChatReference, imageMarker, takeImageMarkers, type ChatDecision, type ChatDiff, type ChatImage, type ChatItem, type ChatModel, type ChatOption, type ChatQuestion, type ChatReference, type ChatTodo, type ChatToolStatus, type ChatTurnActivity, type ChatTurnState } from '@antumi/protocol'
+import { browserToolKind, MAX_WAKE_RELAYS, ChatPermissionMode, ChatServiceTier, offersServiceTier, CODEX_IMAGE_GENERATION, CODEX_IMAGE_VIEW, CONTEXT_COMPACTED, hasLeadingChatReference, imageMarker, RESERVED_MCP_SERVER_NAME, takeImageMarkers, type ChatDecision, type ChatDiff, type ChatImage, type ChatItem, type ChatModel, type ChatOption, type ChatQuestion, type ChatReference, type ChatTodo, type ChatToolStatus, type ChatTurnActivity, type ChatTurnState } from '@antumi/protocol'
 import { choiceDecisions, codexAnswerAllows, codexChoiceOf, codexChoices, type CodexChoice } from '../../approval-choices'
 import { wrappedShellScript } from '../../command-rules'
 import { describeBrowserTool, showBrowserInput } from '../../browser-tools'
@@ -346,8 +346,9 @@ function mcpApprovalOutcome(
   })
   return { resolution, chosen: choice?.id ?? null }
 }
-// userMcp: Antumi's mark, in the log, that the server was one of the user's it handed Codex.
-const McpStartup = z.looseObject({ name: z.string(), status: z.string(), userMcp: z.boolean().optional() })
+// userMcp: Antumi's mark, in the log, that the server was one of the user's it handed Codex;
+// antumiMcp: the same for Antumi's own tool server.
+const McpStartup = z.looseObject({ name: z.string(), status: z.string(), userMcp: z.boolean().optional(), antumiMcp: z.boolean().optional() })
 const Answers = z.looseObject({ answers: z.array(z.string()).catch([]) })
 
 type Pending = {
@@ -1120,16 +1121,26 @@ export class CodexAppServer implements ChatDriver {
     }
     if (method === 'mcpServer/startupStatus/updated') {
       const startup = McpStartup.safeParse(parsed.data.params)
-      return startup.success && this.unreachableUserMcp(startup.data) ? { method, params: { name: startup.data.name, status: startup.data.status, userMcp: true } } : null
+      if (!startup.success || !this.unreachableMcp(startup.data)) return null
+      return {
+        method,
+        params: {
+          name: startup.data.name, status: startup.data.status,
+          ...(startup.data.name === RESERVED_MCP_SERVER_NAME ? { antumiMcp: true } : { userMcp: true })
+        }
+      }
     }
     const kept = ['thread/started', 'turn/started', 'turn/completed', 'turn/plan/updated', 'item/started', 'item/completed', 'serverRequest/resolved', 'error']
     return kept.includes(method) ? stripImageBytes(this.loggedTool(withoutDrawnBytes(parsed.data))) : null
   }
 
   // Codex reports every server it starts, its own config's too; only the user's that Antumi handed
-  // it are Antumi's to point out, which a stage rebuilt from its log knows by the mark.
-  private unreachableUserMcp(startup: z.infer<typeof McpStartup>): boolean {
-    return startup.status === 'failed' && (startup.userMcp === true || (this.options.userMcp ?? []).some((server) => server.name === startup.name))
+  // it, and Antumi's own server, are Antumi's to point out. A stage rebuilt from its log knows both
+  // by the mark; a live one by the manifest options.
+  private unreachableMcp(startup: z.infer<typeof McpStartup>): boolean {
+    if (startup.status !== 'failed') return false
+    const own = startup.name === RESERVED_MCP_SERVER_NAME && (startup.antumiMcp === true || this.options.mcp !== undefined)
+    return own || startup.userMcp === true || startup.antumiMcp === true || (this.options.userMcp ?? []).some((server) => server.name === startup.name)
   }
 
   // Stores the pictures an MCP result carries in its bytes (a screenshot), for the card to show.
@@ -1520,7 +1531,7 @@ export class CodexAppServer implements ChatDriver {
       }
       case 'mcpServer/startupStatus/updated': {
         const startup = McpStartup.safeParse(params)
-        if (startup.success && this.unreachableUserMcp(startup.data)) this.items.mcpUnreachable(startup.data.name, at)
+        if (startup.success && this.unreachableMcp(startup.data)) this.items.mcpUnreachable(startup.data.name, at)
         return
       }
       case 'turn/started': {

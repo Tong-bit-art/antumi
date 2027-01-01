@@ -1230,6 +1230,19 @@ describe('CodexAppServer commands', () => {
     expect(ofKind(replay(logged.map((frame) => ({ dir: 'in' as const, at, frame }))).items.list(), 'notice')).toMatchObject([{ id: 'mcp:github' }])
   })
 
+  it('says when Antumi\'s own tool server did not start, and still does when rebuilt from its log', () => {
+    const mcp = { command: 'node', args: ['mcp.mjs'] }
+    const driver = new CodexAppServer('stage-1', { ...OPTIONS, mcp })
+    handshake(driver)
+    const status = (name: string, state: string) => ({ method: 'mcpServer/startupStatus/updated', params: { threadId: 'thread-1', name, status: state, error: null, failureReason: null } })
+    const frames = [status('antumi', 'starting'), status('antumi', 'failed')]
+    frames.forEach((frame) => driver.apply({ dir: 'in', at, frame }))
+    expect(ofKind(driver.items.list(), 'notice')).toMatchObject([{ id: 'mcp:antumi', text: expect.stringContaining('Antumi 的工具服务没连上') }])
+    const logged = frames.map((frame) => driver.logged(frame)).filter((frame) => frame !== null)
+    expect(logged).toEqual([{ method: 'mcpServer/startupStatus/updated', params: { name: 'antumi', status: 'failed', antumiMcp: true } }])
+    expect(ofKind(replay(logged.map((frame) => ({ dir: 'in' as const, at, frame })), { ...OPTIONS, mcp }).items.list(), 'notice')).toMatchObject([{ id: 'mcp:antumi' }])
+  })
+
   it('answers a request it does not handle with an error, once', () => {
     const driver = new CodexAppServer('stage-1', OPTIONS)
     handshake(driver)
