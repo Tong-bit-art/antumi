@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { RecommendedSkillRepo, SkillSearchResult } from '@antumi/protocol'
 import { getLanguage, t } from '../i18n'
-import { BoltIcon, BranchIcon, DownloadIcon, ExternalIcon, TagIcon } from './icons'
+import { BoltIcon, DownloadIcon, ExternalIcon, TagIcon } from './icons'
 import { MarketLogo } from './MarketCardHead'
 import { MarketDetailDialog, MarketDetailHero } from './MarketDetailDialog'
 
@@ -17,11 +17,11 @@ export function SkillDetailDialog({ repo, name, action, refusal, onClose }: {
   const found = 'source' in repo
   return <MarketDetailDialog title={t('SkillsSettingsSection.details')} refusal={refusal} onClose={onClose}>
     <MarketDetailHero logo={<MarketLogo icon={<BoltIcon />} identity={repo.url} />} name={name}
-      meta={found ? repo.source : repo.url.replace(/^https:\/\//, '')} action={action} description={found ? null : repo.description}
-      links={<>
-        <a href={repo.url} target="_blank" rel="noreferrer"><BranchIcon />{t('PluginMarket.repository')}<ExternalIcon /></a>
-        {!found && repo.homepage !== repo.url && <a href={repo.homepage} target="_blank" rel="noreferrer">{t('McpDiscover.docs')}<ExternalIcon /></a>}
-      </>} />
+      meta={<a className="skill-repository-link" href={repo.url} target="_blank" rel="noreferrer">
+        <span>{found ? repo.source : repo.url.replace(/^https:\/\//, '')}</span><ExternalIcon />
+      </a>}
+      action={action} description={found ? null : repo.description}
+      links={!found && repo.homepage !== repo.url && <a href={repo.homepage} target="_blank" rel="noreferrer">{t('McpDiscover.docs')}<ExternalIcon /></a>} />
     <dl className="market-stats">
       {found
         ? repo.installs > 0 && <div><dt><DownloadIcon />{t('SkillsSettingsSection.installsLabel')}</dt><dd>{repo.installs.toLocaleString(getLanguage())}</dd></div>
@@ -29,9 +29,9 @@ export function SkillDetailDialog({ repo, name, action, refusal, onClose }: {
       <div><dt><BoltIcon />{t('SkillsSettingsSection.skills')}</dt><dd>{found ? t('SkillsSettingsSection.matchingCount', { count: repo.skills.length }) : t('SkillsSettingsSection.includedCount', { count: repo.skills.length })}</dd></div>
     </dl>
     <section className="plugin-market-detail-access">
-      <div className="settings-skill-chips">{repo.skills.map((skill) => <span key={skill} className="settings-skill-chip">{skill}</span>)}</div>
       <p className="settings-note">{t('SkillsSettingsSection.installsWholeRepository')}</p>
       <p className="settings-note">{t('SkillsSettingsSection.installSafety')}</p>
+      <div className="settings-skill-chips">{repo.skills.map((skill) => <span key={skill} className="settings-skill-chip">{skill}</span>)}</div>
     </section>
   </MarketDetailDialog>
 }

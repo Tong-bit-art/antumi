@@ -2209,6 +2209,7 @@ export interface MessageValues {
   "SkillsSettingsSection.folderUnreadable": NoValues
   "SkillsSettingsSection.invalidFolder": NoValues
   "SkillsSettingsSection.localTab": { place: string; host: unknown }
+  "SkillsSettingsSection.readOnly": NoValues
   "SkillsSettingsSection.localIntro": NoValues
   "SkillsSettingsSection.localRefresh": NoValues
   "SkillsSettingsSection.localLoading": { place: string; host: unknown }

@@ -45,7 +45,7 @@ export function LocalSkillsList({ repos, fallback }: { repos: readonly SkillRepo
   return (
     <>
       <div className="settings-list-toolbar local-skills-toolbar">
-        <p className="settings-note">{t('SkillsSettingsSection.localIntro')}</p>
+        <span className="settings-skill-chip">{t('SkillsSettingsSection.readOnly')}</span>
         <button type="button" className="button" disabled={loading} onClick={() => void load()}>{t('SkillsSettingsSection.localRefresh')}</button>
       </div>
       {total === 0 && <p className="settings-note">{t('SkillsSettingsSection.localEmpty')}</p>}
