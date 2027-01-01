@@ -39,7 +39,7 @@ describe('SkillsSettingsSection', () => {
       repo: { source, url: 'https://github.com/' + source, installs: 2087700, skills: ['slideshow'] },
       installed: undefined, canManage: true, blocked: false, onManage: () => {}
     }))
-    expect(html).toContain('title="hyperframes">hyperframes</strong>')
+    expect(html).toMatch(/<button[^>]*title="hyperframes" aria-haspopup="dialog">hyperframes</)
     expect(html).toContain('>heygen-com/hyperframes</p>')
     expect(html).toMatch(/market-card-meta[^>]*>2,087,700 次安装<\/div><\/div><button[^>]*class="market-get"/)
     expect(html).toContain('<details class="market-card-skills"><summary>匹配 1 个技能</summary>')

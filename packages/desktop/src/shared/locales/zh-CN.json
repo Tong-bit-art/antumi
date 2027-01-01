@@ -2321,6 +2321,10 @@
     "more": "更多固定命令"
   },
   "SkillsSettingsSection": {
+    "details": "技能详情",
+    "installsLabel": "安装次数",
+    "license": "许可证",
+    "installsWholeRepository": "安装的是整个仓库，装好后可以选择启用哪些技能。",
     "emptyTitle": "为 Agent 安装技能",
     "importFolder": "从文件夹导入",
     "chooseSkillFolder": "选择包含 SKILL.md 的技能文件夹",
@@ -2399,6 +2403,15 @@
     "cancel": "取消"
   },
   "McpDiscover": {
+    "details": "MCP 服务器详情",
+    "runsLabel": "运行方式",
+    "connectsTo": "会连接的地址",
+    "runsCommand": "会在你电脑上运行的命令",
+    "needs": "需要准备",
+    "needsOnlyOptional": "没有必填项，但要用到的连接信息或密钥可能在下面的可选设置里。",
+    "needsNothing": "不用准备密钥。",
+    "needsNothingRemote": "不用准备密钥。如果服务要求登录，添加后测试连接，会出现登录按钮。",
+    "optionalInputs": "{count} 项可选设置",
     "discover": "发现",
     "added": "已添加（{count}）",
     "add": "添加",

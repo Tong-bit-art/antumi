@@ -9,6 +9,7 @@ import { canPickFolder, pickFolder } from '../desktop-bridge'
 import { agentLabel } from '../labels'
 import { Segmented, SettingsGroup, SettingsRow, Toggle } from './SettingsControls'
 import { SkillActivationDialog } from './SkillActivationDialog'
+import { SkillDetailDialog } from './SkillDetail'
 import { SkillRepoSettings } from './SkillRepoSettings'
 import { SettingsEmptyState } from './SettingsEmptyState'
 import { LocalSkillsList } from './LocalSkillsList'
@@ -39,18 +40,23 @@ export function activeSkillAddTab(tabs: readonly SkillAddTab[], tab: SkillAddTab
 export function SkillCard({ repo, installed, canManage, blocked, onManage }: { repo: RecommendedSkillRepo | SkillSearchResult; installed: SkillRepo | undefined; canManage: boolean; blocked: boolean; onManage: (id: string) => void }) {
   const perform = usePerform()
   const [busy, setBusy] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [refusal, setRefusal] = useState<string | null>(null)
   const install = async () => {
     setBusy(true)
-    try { const saved = await perform((rpc) => rpc.call('skills.install', { url: repo.url })); if (saved) onManage(saved.id) } finally { setBusy(false) }
+    setRefusal(null)
+    // Said in the details when they are open: they cover where errors show otherwise.
+    try { const saved = await perform((rpc) => rpc.call('skills.install', { url: repo.url }), open ? setRefusal : undefined); if (saved) onManage(saved.id) } finally { setBusy(false) }
   }
   const name = 'source' in repo ? repo.source.slice(repo.source.lastIndexOf('/') + 1) || repo.source : repo.name
   const info = 'license' in repo ? repo.license : repo.installs > 0 ? t('SkillsSettingsSection.installsCount', { value1: repo.installs.toLocaleString(getLanguage()) }) : null
+  const act = (className: string) => installed
+    ? canManage && <button type="button" className={className} onClick={() => { setOpen(false); onManage(installed.id) }}>{t('SkillsSettingsSection.configure')}</button>
+    : <button type="button" className={className} disabled={busy || blocked} onClick={() => void install()}>{busy ? t('SkillsSettingsSection.installing') : t('SettingsPage.install')}</button>
   return <li className="market-card">
-    <MarketCardHead icon={<BoltIcon />} identity={repo.url} name={name}
+    <MarketCardHead icon={<BoltIcon />} identity={repo.url} name={name} onOpen={() => { setRefusal(null); setOpen(true) }}
       meta={<>{info}{installed && <span>{t('InstalledAgentsSettings.installed')}</span>}</>}
-      action={installed
-        ? canManage && <button type="button" className="market-get" onClick={() => onManage(installed.id)}>{t('SkillsSettingsSection.configure')}</button>
-        : <button type="button" className="market-get" disabled={busy || blocked} onClick={() => void install()}>{busy ? t('SkillsSettingsSection.installing') : t('SettingsPage.install')}</button>} />
+      action={act('market-get')} />
     {'description' in repo && <p className="market-card-description" title={repo.description}>{repo.description}</p>}
     {'source' in repo && <p className="market-card-source mono" title={repo.source}>{repo.source}</p>}
     {repo.skills.length > 0 && <details className="market-card-skills">
@@ -61,6 +67,7 @@ export function SkillCard({ repo, installed, canManage, blocked, onManage }: { r
         {repo.skills.map((skill) => <span key={skill} className="settings-skill-chip">{skill}</span>)}
       </div>
     </details>}
+    {open && <SkillDetailDialog repo={repo} name={name} action={act('button primary')} refusal={refusal} onClose={() => setOpen(false)} />}
   </li>
 }
 

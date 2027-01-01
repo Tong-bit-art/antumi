@@ -2196,6 +2196,10 @@ export interface MessageValues {
   "ChatPinnedCommands.fillsTheInput": NoValues
   "ChatPinnedCommands.sendsAtOnce": NoValues
   "ChatPinnedCommands.more": NoValues
+  "SkillsSettingsSection.details": NoValues
+  "SkillsSettingsSection.installsLabel": NoValues
+  "SkillsSettingsSection.license": NoValues
+  "SkillsSettingsSection.installsWholeRepository": NoValues
   "SkillsSettingsSection.emptyTitle": NoValues
   "SkillsSettingsSection.importFolder": NoValues
   "SkillsSettingsSection.chooseSkillFolder": NoValues
@@ -2272,6 +2276,15 @@ export interface MessageValues {
   "SkillsSettingsSection.edit": NoValues
   "SkillsSettingsSection.save": NoValues
   "SkillsSettingsSection.cancel": NoValues
+  "McpDiscover.details": NoValues
+  "McpDiscover.runsLabel": NoValues
+  "McpDiscover.connectsTo": NoValues
+  "McpDiscover.runsCommand": NoValues
+  "McpDiscover.needs": NoValues
+  "McpDiscover.needsOnlyOptional": NoValues
+  "McpDiscover.needsNothing": NoValues
+  "McpDiscover.needsNothingRemote": NoValues
+  "McpDiscover.optionalInputs": { count: number }
   "McpDiscover.discover": NoValues
   "McpDiscover.added": { count: unknown }
   "McpDiscover.add": NoValues

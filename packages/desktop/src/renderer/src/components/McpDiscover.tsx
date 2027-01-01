@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { McpRegistryCatalog, McpRegistryEntry, McpRegistrySearch, McpServer } from '@antumi/protocol'
 import { usePerform } from '../core-store'
 import { getLocale, t } from '../i18n'
-import { mcpInitial, mcpMark, serverRuns } from '../mcp-marks'
+import { mcpInitial, serverRuns } from '../mcp-marks'
 import { SearchIcon } from './icons'
 import { MarketCardHead } from './MarketCardHead'
+import { entryMark, McpDetailDialog } from './McpDetail'
 
 const CATEGORIES = ['work', 'product', 'create', 'growth', 'research', 'code', 'test', 'infra'] as const
 type Category = (typeof CATEGORIES)[number]
@@ -17,10 +18,9 @@ export function entryAdded(entry: McpRegistryEntry, servers: readonly McpServer[
 
 function EntryCard({ entry, added, onAdd, onShowAdded }: { entry: McpRegistryEntry; added: boolean; onAdd: () => void; onShowAdded: () => void }) {
   const description = (getLocale() === 'zh-CN' ? entry.descriptionZh : null) ?? entry.description
-  // Only on the servers Antumi lists: a stranger's entry never wears a known brand's mark.
-  const mark = entry.official ? mcpMark(entry.transport) : null
+  const [open, setOpen] = useState(false)
   return <li className="market-card">
-    <MarketCardHead image={mark} icon={mcpInitial(entry.title)} identity={entry.id} name={entry.title}
+    <MarketCardHead image={entryMark(entry)} onOpen={() => setOpen(true)} icon={mcpInitial(entry.title)} identity={entry.id} name={entry.title}
       meta={<>{entry.official && <span className="mcp-official">{t('McpDiscover.official')}</span>}<span>{entry.publisher}</span></>}
       action={added
         ? <button type="button" className="market-get" onClick={onShowAdded}>{t('McpDiscover.addedView')}</button>
@@ -31,6 +31,8 @@ function EntryCard({ entry, added, onAdd, onShowAdded }: { entry: McpRegistryEnt
       {entry.link && <a href={entry.link} target="_blank" rel="noreferrer">{t('McpDiscover.docs')}</a>}
       <span className="market-card-version">{entry.version}</span>
     </div>
+    {open && <McpDetailDialog entry={entry} description={description} added={added} onClose={() => setOpen(false)}
+      onAdd={() => { setOpen(false); onAdd() }} onShowAdded={() => { setOpen(false); onShowAdded() }} />}
   </li>
 }
 

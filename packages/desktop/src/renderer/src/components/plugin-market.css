@@ -40,7 +40,7 @@
 .market-card-skills summary { width: fit-content; color: var(--text-muted); font-size: 13px; cursor: pointer; }
 .market-card-skills summary:hover { color: var(--accent); }
 .market-card-skills[open] summary { margin-bottom: 8px; }
-.market-card .market-logo[data-project-color] { color: var(--project-color); background: color-mix(in srgb, var(--project-color) 14%, var(--surface)); }
+:is(.market-card, .market-hero) .market-logo[data-project-color] { color: var(--project-color); background: color-mix(in srgb, var(--project-color) 14%, var(--surface)); }
 .market-card-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
 .market-card .market-card-foot { overflow-wrap: anywhere; }
 .market-header h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
@@ -112,6 +112,9 @@
 .market-card-name { cursor: pointer; }
 .market-card-name::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
 .market-card-name:focus-visible { outline: none; }
+/* Above the name's overlay, so each still takes its own clicks. */
+.market-card-foot a, .market-card-skills { position: relative; z-index: 1; }
+.market-card-skills { width: fit-content; max-width: 100%; }
 .market-card-author { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-3); font-size: 12px; }
 .market-card-author-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The author's picture, or their initial in the same circle. Round, where a plugin's icon is square. */
@@ -200,7 +203,7 @@
 .plugin-market-detail-head { flex-wrap: wrap; justify-content: space-between; }
 .plugin-market-detail-who { flex: 1 1 220px; }
 .plugin-market-detail-who > div { min-width: 0; }
-.plugin-market-detail-who .market-logo { width: 62px; height: 62px; box-shadow: var(--shadow); }
+.plugin-market-detail-who .market-logo { font-size: 28px; width: 62px; height: 62px; box-shadow: var(--shadow); }
 .plugin-market-detail-who .market-logo :is(svg, img) { width: 38px; height: 38px; }
 .plugin-market-detail-name { margin: 0; font-size: 28px; line-height: 1.25; letter-spacing: -.02em; }
 .plugin-market-detail-meta { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
@@ -209,13 +212,14 @@
 .market-links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--accent); }
 .market-links > *, .market-stats dt, .market-access-title span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .market-links svg, .market-stats svg, .market-access-title svg, .plugin-notice-group svg { flex: none; width: 16px; height: 16px; }
+.market-links a { color: inherit; }
 .market-links svg:last-child { width: 13px; height: 13px; }
 .market-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); row-gap: 14px; margin: 0 var(--gutter); padding: 18px 0; border-bottom: 1px solid var(--border); }
 .market-stats > div + div { padding-left: 18px; border-left: 1px solid var(--border-2); }
 .market-stats dt { color: var(--text-muted); font-size: 13px; }
 .market-stats dd { margin: 5px 0 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .market-stats [data-scanned] svg { color: var(--status-done); }
-.market-stats > :last-child:not([data-scanned]) svg { color: var(--warning); }
+.market-stats [data-unscanned] svg { color: var(--warning); }
 .plugin-market-detail-access { padding: 18px var(--gutter) 24px; }
 .market-access-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text-muted); font-size: 13px; }
 .market-access-title h4 { margin: 0 auto 0 0; font-size: 17px; color: var(--text); }
@@ -229,6 +233,15 @@
 .plugin-notice { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.5; }
 .plugin-notice-icon { display: flex; margin-top: 2px; color: var(--text-muted); }
 .plugin-notice-text { display: grid; gap: 2px; min-width: 0; }
+.plugin-market-detail > .settings-note.warning { margin-bottom: 0; }
+.market-stats + .plugin-market-detail-access > .plugin-notice-group:first-child { margin-top: 0; }
+.plugin-market-detail-access > .settings-note { margin: 12px 0 0; padding: 0; }
+.plugin-market-detail-access > .settings-note + .settings-note { margin-top: 4px; }
+p.plugin-notice-why { margin: 0; line-height: 1.5; }
+.market-detail-code { display: block; font-size: 13px; line-height: 1.6; user-select: text; }
+.market-detail-optional summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+.market-detail-optional[open] summary { margin-bottom: 9px; }
+.plugin-market-detail-access > .settings-skill-chips { padding: 0; }
 @container details (max-width: 620px) {
   .plugin-market-detail { --gutter: 16px; }
   .plugin-market-detail-who { flex-basis: 170px; gap: 9px; }

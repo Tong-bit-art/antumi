@@ -2321,6 +2321,10 @@
     "more": "More pinned commands"
   },
   "SkillsSettingsSection": {
+    "details": "Skill details",
+    "installsLabel": "Installs",
+    "license": "License",
+    "installsWholeRepository": "Installing adds the whole repository. Afterwards you choose which skills to turn on.",
     "emptyTitle": "Install skills for your agents",
     "importFolder": "Import from folder",
     "chooseSkillFolder": "Choose a skill folder containing SKILL.md",
@@ -2399,6 +2403,15 @@
     "cancel": "Cancel"
   },
   "McpDiscover": {
+    "details": "Server details",
+    "runsLabel": "How it runs",
+    "connectsTo": "Address it connects to",
+    "runsCommand": "Command it runs on your computer",
+    "needs": "What you need",
+    "needsOnlyOptional": "Nothing is required, but the connection details or keys it uses may be among the optional settings below.",
+    "needsNothing": "No keys to prepare.",
+    "needsNothingRemote": "No keys to prepare. If the service asks you to sign in, test the connection after adding it and a sign-in button appears.",
+    "optionalInputs": "{count, plural, one {# optional setting} other {# optional settings}}",
     "discover": "Discover",
     "added": "Added ({count})",
     "add": "Add",
