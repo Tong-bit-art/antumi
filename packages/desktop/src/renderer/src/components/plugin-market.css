@@ -1,8 +1,12 @@
 /* The plugin market's page: its own scroller, laid out by the room it has rather than the window's,
    which a dock beside it narrows. */
-.market-page { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; container: market / inline-size; background: var(--bg); }
+.market-page {
+  --market-bg: light-dark(var(--surface), var(--bg));
+  --market-card-border: light-dark(var(--border), var(--border-2));
+  flex: 1; min-width: 0; min-height: 0; overflow-y: auto; container: market / inline-size; background: var(--market-bg);
+}
 .market-inner { width: min(1220px, calc(100% - 80px)); margin: 0 auto; padding: 28px 0; }
-.market-page > .titlebar-drag { background: var(--bg); }
+.market-page > .titlebar-drag { background: var(--market-bg); }
 .market-page > .titlebar-drag + .market-inner { padding-top: 16px; }
 
 .market-header, .market-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
@@ -65,7 +69,7 @@
 .market-page :is(.market-focus, .market-order .icon-button) svg { width: 16px; height: 16px; }
 
 /* What an install came to stays in sight however far down its card is. */
-.market-messages { position: sticky; top: 0; z-index: 1; background: var(--bg); }
+.market-messages { position: sticky; top: 0; z-index: 1; background: var(--market-bg); }
 .market-messages > p { margin: 0; padding: 8px 0 12px; overflow-wrap: anywhere; }
 
 /* The banner keeps the drawing's own colours, whatever the palette: an illustration, not interface. */
@@ -96,7 +100,7 @@
 .market-order { flex: none; display: flex; align-items: center; gap: 4px; min-height: 36px; }
 
 .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 312px), 1fr)); gap: 16px; }
-.market-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 1px solid var(--border-2); border-radius: 16px; background: var(--surface); color: var(--text); }
+.market-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 1px solid var(--market-card-border, var(--border-2)); border-radius: 16px; background: var(--surface); color: var(--text); }
 .market-card:is(:hover, :focus-within) { box-shadow: var(--shadow), 0 0 0 2px var(--accent-bg); border-color: color-mix(in srgb, var(--accent) 40%, var(--border-2)); }
 .market-card:has(.market-card-name:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .market-card-head { display: flex; align-items: center; gap: 12px; min-width: 0; }

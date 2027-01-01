@@ -11023,6 +11023,13 @@ div.inspector-empty > p { margin: 0 0 8px; }
 .statusbar-schedules[aria-pressed='true'] { background: var(--surface-muted); color: var(--text); }
 .statusbar-schedules-failed { color: var(--warning-text); }
 .worktrees-page { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 24px 32px; container: worktrees / inline-size; }
+.worktrees-page:not(.guide-page) {
+  --page-sticky: light-dark(var(--surface-sticky), var(--bg));
+  --page-card-border: light-dark(var(--border), var(--border-2));
+  background: light-dark(var(--surface), transparent);
+}
+/* A full-window backdrop already shows through the workspace. */
+:root[data-backdrop][data-backdrop-scope='full'] .worktrees-page { background: transparent; }
 .worktrees-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
 .worktrees-heading { flex: 1; min-width: 0; }
 .worktrees-heading h2 { margin: 0 0 4px; font-size: 18px; }
