@@ -44,5 +44,7 @@ describe('McpDetailDialog', () => {
     expect(html).toContain('https://mcp.acme.com/mcp</code>')
     expect(html).not.toContain('未经 Antumi 审核')
     expect(html).toContain('>已添加</button>')
+    expect(html).toContain('aria-label="官方"')
+    expect(shown(entry())).not.toContain('aria-label="官方"')
   })
 })

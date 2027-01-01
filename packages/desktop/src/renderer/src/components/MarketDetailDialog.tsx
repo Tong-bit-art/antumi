@@ -30,9 +30,10 @@ export function MarketDetailDialog({ title, refusal = null, onClose, children }:
 }
 
 // What it is and its one action, at the top of the details.
-export function MarketDetailHero({ logo, name, meta, action, description, links }: {
+export function MarketDetailHero({ logo, name, badge, meta, action, description, links }: {
   logo: ReactNode
   name: string
+  badge?: ReactNode
   meta: ReactNode
   action: ReactNode
   description: string | null
@@ -48,7 +49,7 @@ export function MarketDetailHero({ logo, name, meta, action, description, links 
       <div className="plugin-market-detail-who">
         {logo}
         <div>
-          <h3 className="plugin-market-detail-name">{name}</h3>
+          <h3 className="plugin-market-detail-name">{name}{badge}</h3>
           <p className="plugin-market-detail-meta">{meta}</p>
         </div>
       </div>

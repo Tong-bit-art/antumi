@@ -1,12 +1,16 @@
 import type { McpRegistryEntry, McpRegistryInput } from '@antumi/protocol'
 import { t } from '../i18n'
 import { mcpInitial, mcpMark } from '../mcp-marks'
-import { ExternalIcon, GlobeIcon, ShieldCheckIcon, TagIcon, TerminalIcon } from './icons'
+import { ExternalIcon, GlobeIcon, OfficialBadgeIcon, ShieldCheckIcon, TagIcon, TerminalIcon } from './icons'
 import { MarketLogo } from './MarketCardHead'
 import { MarketDetailDialog, MarketDetailHero } from './MarketDetailDialog'
 
 // Only on the servers Antumi lists: a stranger's entry never wears a known brand's mark.
 export const entryMark = (entry: McpRegistryEntry) => (entry.official ? mcpMark(entry.transport) : null)
+
+export function OfficialBadge() {
+  return <span className="mcp-official" role="img" aria-label={t('McpDiscover.official')} title={t('McpDiscover.official')}><OfficialBadgeIcon /></span>
+}
 
 function Inputs({ inputs }: { inputs: readonly McpRegistryInput[] }) {
   return <ul className="plugin-notice-list">{inputs.map((input) => <li key={input.key} className="plugin-notice">
@@ -35,7 +39,7 @@ export function McpDetailDialog({ entry, description, added, onAdd, onShowAdded,
   const nothingRequired = optional.length > 0 ? t('McpDiscover.needsOnlyOptional') : remote ? t('McpDiscover.needsNothingRemote') : t('McpDiscover.needsNothing')
   return <MarketDetailDialog title={t('McpDiscover.details')} onClose={onClose}>
     <MarketDetailHero logo={<MarketLogo image={entryMark(entry)} icon={mcpInitial(entry.title)} identity={entry.id} />} name={entry.title}
-      meta={<>{entry.official && <><span className="mcp-official">{t('McpDiscover.official')}</span> · </>}{entry.publisher}</>}
+      badge={entry.official && <OfficialBadge />} meta={entry.publisher}
       action={added
         ? <button type="button" className="button" onClick={onShowAdded}>{t('McpDiscover.addedView')}</button>
         : <button type="button" className="button primary" onClick={onAdd}>{t('McpDiscover.add')}</button>}

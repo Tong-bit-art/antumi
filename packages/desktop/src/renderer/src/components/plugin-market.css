@@ -33,7 +33,10 @@
 .mcp-discover .market-skill-search { align-items: center; }
 .mcp-discover .market-card-foot a { color: inherit; text-underline-offset: 2px; }
 .mcp-discover .market-card-foot a:hover { color: var(--accent); }
-.mcp-official { color: var(--accent); font-weight: 600; }
+/* Above the name's overlay, so its tooltip shows; a click on it still opens the card. */
+.mcp-official { position: relative; z-index: 1; display: inline-block; margin-left: 5px; color: var(--accent); line-height: 0; vertical-align: -.14em; }
+.mcp-official svg { display: block; width: 1.05em; height: 1.05em; }
+.plugin-market-detail-name .mcp-official { margin-left: 8px; font-size: .8em; vertical-align: -.08em; }
 .market-card-summary { margin: 10px 0 12px; overflow-wrap: anywhere; }
 .market-card-source { margin: 10px 0 12px; color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .market-card-skills { margin-top: auto; }
@@ -176,11 +179,11 @@
   .market-featured-open { max-width: 56%; height: auto; min-height: 32px; padding: 6px 10px; }
 }
 
-.market-card-name svg { width: 14px; height: 14px; margin-left: 4px; vertical-align: middle; color: var(--text-3); }
-.market-card:is(:hover, :focus-within) .market-card-name svg { color: var(--accent); transform: translateX(3px); }
+.market-card-name > svg { width: 14px; height: 14px; margin-left: 4px; vertical-align: middle; color: var(--text-3); }
+.market-card:is(:hover, :focus-within) .market-card-name > svg { color: var(--accent); transform: translateX(3px); }
 @media (prefers-reduced-motion: no-preference) {
   .market-card { transition: border-color 150ms, box-shadow 150ms; }
-  .market-card-name svg { transition: transform 150ms; }
+  .market-card-name > svg { transition: transform 150ms; }
 }
 .market-get[data-update]:hover:not(:disabled) { opacity: 0.88; }
 .market-got:has(svg) { padding: 0; background: none; font-size: 13px; }

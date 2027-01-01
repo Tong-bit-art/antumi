@@ -5,7 +5,7 @@ import { getLocale, t } from '../i18n'
 import { mcpInitial, serverRuns } from '../mcp-marks'
 import { SearchIcon } from './icons'
 import { MarketCardHead } from './MarketCardHead'
-import { entryMark, McpDetailDialog } from './McpDetail'
+import { entryMark, McpDetailDialog, OfficialBadge } from './McpDetail'
 
 const CATEGORIES = ['work', 'product', 'create', 'growth', 'research', 'code', 'test', 'infra'] as const
 type Category = (typeof CATEGORIES)[number]
@@ -21,7 +21,7 @@ function EntryCard({ entry, added, onAdd, onShowAdded }: { entry: McpRegistryEnt
   const [open, setOpen] = useState(false)
   return <li className="market-card">
     <MarketCardHead image={entryMark(entry)} onOpen={() => setOpen(true)} icon={mcpInitial(entry.title)} identity={entry.id} name={entry.title}
-      meta={<>{entry.official && <span className="mcp-official">{t('McpDiscover.official')}</span>}<span>{entry.publisher}</span></>}
+      badge={entry.official && <OfficialBadge />} meta={entry.publisher}
       action={added
         ? <button type="button" className="market-get" onClick={onShowAdded}>{t('McpDiscover.addedView')}</button>
         : <button type="button" className="market-get" onClick={onAdd}>{t('McpDiscover.add')}</button>} />

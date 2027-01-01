@@ -1604,6 +1604,14 @@ export function IssueIcon() {
   )
 }
 
+// Filled, so it reads as a badge at text size.
+export function OfficialBadgeIcon() {
+  return <svg viewBox="0 0 20 20" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path fill="currentColor" d="M7.21 3.26A3.1 3.1 0 0 1 12.79 3.26A3.1 3.1 0 0 1 16.74 7.21A3.1 3.1 0 0 1 16.74 12.79A3.1 3.1 0 0 1 12.79 16.74A3.1 3.1 0 0 1 7.21 16.74A3.1 3.1 0 0 1 3.26 12.79A3.1 3.1 0 0 1 3.26 7.21A3.1 3.1 0 0 1 7.21 3.26Z" />
+    <path stroke="var(--accent-text)" strokeWidth="1.9" d="m6.9 10.2 2.1 2.1 4.1-4.4" />
+  </svg>
+}
+
 export function ShieldCheckIcon() {
   return (
     <svg {...solarStroked}>

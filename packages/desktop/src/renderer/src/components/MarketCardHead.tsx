@@ -16,6 +16,8 @@ export function MarketLogo({ image, icon, identity }: Logo) {
 
 type Props = Logo & {
   name: string
+  // Right after the name, like a verified badge.
+  badge?: ReactNode
   labelId?: string
   meta?: ReactNode
   action?: ReactNode
@@ -23,13 +25,13 @@ type Props = Logo & {
   onOpen?: () => void
 }
 
-export function MarketCardHead({ image, icon, identity, name, labelId, meta, action, onOpen }: Props) {
+export function MarketCardHead({ image, icon, identity, name, badge, labelId, meta, action, onOpen }: Props) {
   return <div className="market-card-head">
     <MarketLogo image={image} icon={icon} identity={identity} />
     <div className="market-card-who">
       {onOpen
-        ? <button type="button" className="market-card-name" id={labelId} title={name} aria-haspopup="dialog" onClick={onOpen}>{name}<ChevronRightIcon /></button>
-        : <strong className="market-card-title" id={labelId} title={name}>{name}</strong>}
+        ? <button type="button" className="market-card-name" id={labelId} title={name} aria-haspopup="dialog" onClick={onOpen}>{name}{badge}<ChevronRightIcon /></button>
+        : <strong className="market-card-title" id={labelId} title={name}>{name}{badge}</strong>}
       {meta && <div className="market-card-meta">{meta}</div>}
     </div>
     {action}
