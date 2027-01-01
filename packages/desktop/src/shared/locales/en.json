@@ -3914,7 +3914,7 @@
     "arguments": "Arguments"
   },
   "chatNotices": {
-    "mcpUnreachable": "Couldn’t connect to MCP server {server}. Its tools aren’t available in this chat. Test the connection in Settings → MCP to find out why.",
+    "mcpUnreachable": "Couldn’t connect to MCP server {server}. Its tools aren’t available in this chat. Test the connection in Market → MCP to find out why.",
     "claudeSUsageLimitWasReachedResets": "Claude's usage limit was reached. Resets {value1}{time}",
     "resetDate": "{value1}/{value2} "
   },
@@ -4896,7 +4896,7 @@
     "ask": "Ask AI about Antumi",
     "setting": "Antumi help skill",
     "settingDescription": "Make the built-in help skill available to supported agents. Changes apply the next time an agent starts.",
-    "disabled": "The Antumi help skill is off in Settings → Skills.",
+    "disabled": "The Antumi help skill is off in Market → Skills.",
     "builtin": "Antumi",
     "command": "Ask about using or configuring Antumi",
     "question": "[question]",
@@ -5677,7 +5677,7 @@
     "markdownFolder": "Markdown folder",
     "disable": "Disable",
     "thisFolderHasNoObsidianDirectoryObsidianMay": "No .obsidian folder; Agents can still read and write.",
-    "installTheRecommendedObsidianSkillInSettingsSkills": "Install the recommended Obsidian skill in Settings → Skills so Agents write notes its way.",
+    "installTheRecommendedObsidianSkillInSettingsSkills": "Install the recommended Obsidian skill in Market → Skills so Agents write notes its way.",
     "vaultContainsAgentLoadsTheseSkillsTooUsing": "The vault has {value1}; its skills load too, using more tokens.",
     "allowWriting": "Allow writing",
     "whenOffAgentCanOnlyReadTheKnowledge": "When off, Agent can only read the knowledge base and cannot create or edit notes.",
@@ -8970,6 +8970,10 @@
     "kindPalette": "Palette"
   },
   "PluginMarket": {
+    "market": "Market",
+    "servers": "MCP servers",
+    "skillsIntro": "Find skills for your agents or install your own from a repository.",
+    "serversIntro": "Connect tools and choose which agents can use them.",
     "downloadLabel": "Downloads",
     "versionLabel": "Version",
     "updatedLabel": "Last updated",

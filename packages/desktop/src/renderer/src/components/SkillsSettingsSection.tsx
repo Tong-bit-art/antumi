@@ -1,6 +1,6 @@
 import { getLanguage, t } from '../i18n'
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { AGENT_KINDS, agentDescriptor, knowledgeBaseSkillRefs, skillRepositoryUrl, type RecommendedSkillRepo, type SkillRepo, type SkillSearchResult } from '@antumi/protocol'
+import { AGENT_KINDS, agentDescriptor, defaultProjectColor, knowledgeBaseSkillRefs, skillRepositoryUrl, type RecommendedSkillRepo, type SkillRepo, type SkillSearchResult } from '@antumi/protocol'
 import { useEffect } from 'react'
 import { setChatSettings, useCore, usePerform, useHostKey } from '../core-store'
 import { useWindow } from '../window-store'
@@ -45,6 +45,7 @@ function RecommendedRow({ repo, installed, canManage, blocked, onManage }: { rep
   return (
     <li className="settings-skill-repo">
       <div className="settings-project">
+        <span className="skill-catalog-mark" aria-hidden="true" data-project-color={defaultProjectColor(repo.url)}><BoltIcon /></span>
         <span className="settings-project-name">{repo.name}</span>
         <span className="muted">{repo.license}</span>
         <span className="skill-repo-actions">
@@ -71,6 +72,7 @@ function SearchRow({ result, installed, canManage, blocked, onManage }: { result
   return (
     <li className="settings-skill-repo">
       <div className="settings-project">
+        <span className="skill-catalog-mark" aria-hidden="true" data-project-color={defaultProjectColor(result.url)}><BoltIcon /></span>
         <span className="settings-project-name">{result.source}</span>
         {result.installs > 0 && <span className="muted">{t('SkillsSettingsSection.installsCount', { value1: result.installs.toLocaleString(getLanguage()) })}</span>}
         <span className="skill-repo-actions">
@@ -130,14 +132,14 @@ function SearchMarket({ repos, canManage, blocked, onManage }: { repos: readonly
       <p className="settings-note">{t('SkillsSettingsSection.resultsFromSkillsShInstallsTheWholeRepository')}</p>
       {results !== null && (results.length === 0
         ? <p className="settings-empty">{t('SkillsSettingsSection.noMatchingSkillsFound')}</p>
-        : <ul className="settings-project-list">{results.map((result) => <SearchRow key={result.url} result={result} installed={installedRepo(result)} canManage={canManage} blocked={blocked} onManage={onManage} />)}</ul>)}
+        : <ul className="settings-project-list skill-catalog">{results.map((result) => <SearchRow key={result.url} result={result} installed={installedRepo(result)} canManage={canManage} blocked={blocked} onManage={onManage} />)}</ul>)}
     </>
   )
 }
 
 // Agent Skills Antumi installs for its agents, a card each: what is installed and pinned where,
 // what Antumi suggests that is not installed yet, and any other repository by its address.
-export function SkillsSettingsSection() {
+export function SkillsSettingsSection({ discover = false }: { discover?: boolean } = {}) {
   const at = useHostPlace()
   const host = useHostKey()
   const perform = usePerform()
@@ -157,8 +159,8 @@ export function SkillsSettingsSection() {
   const [installing, setInstalling] = useState(false)
   const workbuddyPlugins = useWorkbuddyPluginsTab()
   const requested = useWindow((s) => s.settingsSection)
-  const [tab, setTab] = useState<SkillTab>(requested === WORKBUDDY_PLUGINS_TAB ? WORKBUDDY_PLUGINS_TAB : 'installed')
-  useEffect(() => { if (requested === WORKBUDDY_PLUGINS_TAB) setTab(WORKBUDDY_PLUGINS_TAB) }, [requested])
+  const [tab, setTab] = useState<SkillTab>(discover ? 'recommended' : requested === WORKBUDDY_PLUGINS_TAB ? WORKBUDDY_PLUGINS_TAB : 'installed')
+  useEffect(() => { if (!discover && requested === WORKBUDDY_PLUGINS_TAB) setTab(WORKBUDDY_PLUGINS_TAB) }, [requested, discover])
   const [managing, setManaging] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
   const tabLabelId = useId()
@@ -201,7 +203,7 @@ export function SkillsSettingsSection() {
   const takers = AGENT_KINDS.filter((kind) => agentDescriptor(kind).capabilities.skills).map(agentLabel)
   const others = AGENT_KINDS.filter((kind) => !agentDescriptor(kind).capabilities.skills).map(agentLabel)
   const suggested = recommended ?? []
-  const tabs = skillAddTabs({ recommended: suggested.length > 0, search: searchSupported, folder: folderSupported && canPickFolder() })
+  const tabs = skillAddTabs({ recommended: suggested.length > 0 || (discover && recommended === null), search: searchSupported, folder: folderSupported && canPickFolder() })
   const active = tab === 'installed' || (tab === 'local' && localSupported) || (tab === WORKBUDDY_PLUGINS_TAB && workbuddyPlugins) ? tab
     : activeSkillAddTab(tabs, tab === 'local' || tab === WORKBUDDY_PLUGINS_TAB ? tabs[0] ?? 'url' : tab)
   const current = repos.find((repo) => repo.id === managing)
@@ -257,8 +259,9 @@ export function SkillsSettingsSection() {
             <GitInstallHint />
           </p>
         )}
-        {active === 'recommended' && (
-          <ul className="settings-project-list">
+        {active === 'recommended' && recommended === null && <progress aria-label={labels.recommended} />}
+        {active === 'recommended' && recommended !== null && (
+          <ul className="settings-project-list skill-catalog">
             {suggested.map((repo) => <RecommendedRow key={repo.url} repo={repo} installed={repos.find((each) => skillRepositoryUrl(each.url) === skillRepositoryUrl(repo.url))} canManage={managed} blocked={gitMissing} onManage={onManage} />)}
           </ul>
         )}

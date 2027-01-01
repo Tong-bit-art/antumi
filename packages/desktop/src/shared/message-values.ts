@@ -8271,6 +8271,10 @@ export interface MessageValues {
   "PluginAccess.addedTools": { name: unknown }
   "PluginAccess.kindMarkdownTheme": NoValues
   "PluginAccess.kindPalette": NoValues
+  "PluginMarket.market": NoValues
+  "PluginMarket.servers": NoValues
+  "PluginMarket.skillsIntro": NoValues
+  "PluginMarket.serversIntro": NoValues
   "PluginMarket.downloadLabel": NoValues
   "PluginMarket.versionLabel": NoValues
   "PluginMarket.updatedLabel": NoValues

@@ -116,7 +116,7 @@ Entries from top to bottom:
 | Agents | Three tabs: My agents, Teams, Group chat configs |
 | Tasks | The board; the + beside it creates a task |
 | Chats | The list of every chat: search, group and sort, new; pinned group chats and agents' home conversations are on top |
-| Plugin market | At the bottom of the sidebar. Browse by category or filter by installed plugins. Click the entry again to return. |
+| Market | At the bottom of the sidebar. Browse plugins, manage skills and connect MCP servers. Click the entry again to return. |
 
 ### The status bar at the bottom
 
@@ -427,7 +427,7 @@ Available modes depend on the version, backend and model. Check **Settings → E
 
 **Optional,** to import tasks from GitHub, Jira, Linear or ZenTao.
 
-1. Open **Plugin market** at the bottom of the sidebar, choose **Task sync** and install the plugin for your platform. Review its scan status and requested access before confirming.
+1. Open **Market → Plugins** at the bottom of the sidebar, choose **Task sync** and install the plugin for your platform. Review its scan status and requested access before confirming.
 2. Open **Settings → Task sources**, expand the source, fill in the site and filters, click **Sign in** with your token, and turn on **Sync to inbox**.
 3. In **Inbox** in the sidebar, click **Sync now**, then **Import task** on an issue. The inbox can be filtered by type.
 
@@ -628,7 +628,7 @@ The steps are the same; click **Add Discord**. What differs:
 
 ### Ask AI about Antumi
 
-In a desktop conversation whose agent supports Antumi skill bundles, type `/help` with an optional question, such as `/help How do I add another account?`. **Help → Ask AI about Antumi** opens a new conversation for your question. Answers use the selected agent account or model provider, count toward its usage, and become part of the conversation. Turn off **Antumi help skill** in [**Settings → Skills**](antumi:settings/skills) to remove it from future agent starts; the change applies the next time an agent starts.
+In a desktop conversation whose agent supports Antumi skill bundles, type `/help` with an optional question, such as `/help How do I add another account?`. **Help → Ask AI about Antumi** opens a new conversation for your question. Answers use the selected agent account or model provider, count toward its usage, and become part of the conversation. Turn off **Antumi help skill** in [**Market → Skills**](antumi:settings/skills) to remove it from future agent starts; the change applies the next time an agent starts.
 
 When an agent does not support Antumi skill bundles, or the tool is unavailable for the moment, open **Help → User guide** (this document).
 
@@ -731,7 +731,7 @@ Before your first message to the helper, you can tick **Include main conversatio
 | Import sessions | The **Import sessions** entry at the top right of [Settings → Chats](antumi:settings/conversation): bring a half-finished CLI session from the terminal into Antumi and carry on |
 | Usage | **Statistics** in the sidebar shows tokens and cost by time, model, account and project; [Settings → Quota](antumi:settings/usage) shows what each account has left |
 | Year in review | From December 15 to January 31, open it from **Statistics** in the sidebar. Your year of agent usage becomes a set of cards and a **Story**, which you can copy or save as pictures. Counted on this computer, never uploaded |
-| Skills and MCP | [Settings → Skills](antumi:settings/skills) manages the skills library; Settings → MCP connects your own MCP servers |
+| Skills and MCP | [Market → Skills](antumi:settings/skills) manages the skills library; Market → MCP servers connects your own MCP servers |
 
 ## Settings reference
 
@@ -798,8 +798,8 @@ By default an agent writes the conversations Antumi starts into its own history 
 | Whether the browser shows itself when an agent opens a page; which sites are always allowed | [Settings → Browser](antumi:settings/browser) |
 | Pair a phone, reach the computer from outside, personal WeChat, phone push | [Settings → Phone](antumi:settings/mobile) |
 | Open Antumi in a browser, revoke a signed-in browser | [Settings → Web access](antumi:settings/web-access) |
-| Install, update or turn off skills | [Settings → Skills](antumi:settings/skills) |
-| Connect MCP servers and choose which agents may use them | Settings → MCP |
+| Install, update or turn off skills | [Market → Skills](antumi:settings/skills) |
+| Connect MCP servers and choose which agents may use them | Market → MCP servers |
 | Move to another computer: export agents, teams, group-chat setups, chat commands, providers and MCP to a file, preview it on the other computer, then import | Settings → Transfer settings |
 
 ### Other

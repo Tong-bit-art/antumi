@@ -3914,7 +3914,7 @@
     "arguments": "参数"
   },
   "chatNotices": {
-    "mcpUnreachable": "MCP 服务器 {server} 没连上，这个会话用不了它的工具。可以在 设置 → MCP 里测试连接看原因。",
+    "mcpUnreachable": "MCP 服务器 {server} 没连上，这个会话用不了它的工具。可以在 市场 → MCP 里测试连接看原因。",
     "claudeSUsageLimitWasReachedResets": "Claude 的用量到了上限，{value1}{time} 恢复",
     "resetDate": "{value1}月{value2}日 "
   },
@@ -4896,7 +4896,7 @@
     "ask": "问 AI 怎么用 Antumi",
     "setting": "Antumi 使用帮助",
     "settingDescription": "让支持的智能体使用内置帮助技能。更改在智能体下次启动时生效。",
-    "disabled": "内置帮助技能已在「设置 → 技能」中关闭。",
+    "disabled": "内置帮助技能已在「市场 → 技能」中关闭。",
     "builtin": "Antumi",
     "command": "询问 Antumi 的用法、设置和常见问题",
     "question": "[问题]",
@@ -5677,7 +5677,7 @@
     "markdownFolder": "Markdown 文件夹",
     "disable": "停用",
     "thisFolderHasNoObsidianDirectoryObsidianMay": "没有 .obsidian 文件夹，Agent 一样能读写。",
-    "installTheRecommendedObsidianSkillInSettingsSkills": "在「设置 → 技能」装推荐的 Obsidian 技能，Agent 就按它的写法记笔记。",
+    "installTheRecommendedObsidianSkillInSettingsSkills": "在「市场 → 技能」装推荐的 Obsidian 技能，Agent 就按它的写法记笔记。",
     "vaultContainsAgentLoadsTheseSkillsTooUsing": "库里有 {value1}，其中的技能会一并加载、多花 token。",
     "allowWriting": "允许写入",
     "whenOffAgentCanOnlyReadTheKnowledge": "关掉后 Agent 只读知识库，不能新建或修改笔记。",
@@ -8970,6 +8970,10 @@
     "kindPalette": "界面配色"
   },
   "PluginMarket": {
+    "market": "市场",
+    "servers": "MCP 服务器",
+    "skillsIntro": "为智能体挑选技能，也可以从自己的仓库安装。",
+    "serversIntro": "连接外部工具，选择哪些智能体可以使用。",
     "downloadLabel": "下载量",
     "versionLabel": "版本",
     "updatedLabel": "最近更新",

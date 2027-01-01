@@ -3914,7 +3914,7 @@
     "arguments": "Argumentos"
   },
   "chatNotices": {
-    "mcpUnreachable": "Não foi possível conectar ao servidor MCP {server}. As ferramentas dele estão indisponíveis nesta conversa. Teste a conexão em Configurações → MCP.",
+    "mcpUnreachable": "Não foi possível conectar ao servidor MCP {server}. As ferramentas dele estão indisponíveis nesta conversa. Teste a conexão em Mercado → MCP.",
     "claudeSUsageLimitWasReachedResets": "O limite de uso de Claude foi atingido. Reinicializações {value1}{time}",
     "resetDate": "{value1}/{value2} "
   },
@@ -4896,7 +4896,7 @@
     "ask": "Perguntar à IA sobre o Antumi",
     "setting": "Habilidade de ajuda do Antumi",
     "settingDescription": "Disponibiliza a habilidade de ajuda integrada para os agentes compatíveis. A alteração vale a partir da próxima vez que o agente iniciar.",
-    "disabled": "A habilidade de ajuda do Antumi está desativada em Configurações → Habilidades.",
+    "disabled": "A habilidade de ajuda do Antumi está desativada em Mercado → Habilidades.",
     "builtin": "Antumi",
     "command": "Pergunte como usar ou configurar o Antumi",
     "question": "[pergunta]",
@@ -5677,7 +5677,7 @@
     "markdownFolder": "Markdown pasta",
     "disable": "Desativar",
     "thisFolderHasNoObsidianDirectoryObsidianMay": "Sem a pasta .obsidian; os Agents ainda podem ler e escrever.",
-    "installTheRecommendedObsidianSkillInSettingsSkills": "Instale a habilidade Obsidian recomendada em Configurações → Habilidades para os Agents escreverem notas nesse formato.",
+    "installTheRecommendedObsidianSkillInSettingsSkills": "Instale a habilidade Obsidian recomendada em Mercado → Habilidades para os Agents escreverem notas nesse formato.",
     "vaultContainsAgentLoadsTheseSkillsTooUsing": "O cofre tem {value1}; essas habilidades também são carregadas e gastam mais tokens.",
     "allowWriting": "Permitir escrita",
     "whenOffAgentCanOnlyReadTheKnowledge": "Quando desativado, Agent só pode ler a base de conhecimento e não pode criar ou editar notas.",
@@ -8970,6 +8970,10 @@
     "kindPalette": "Paleta"
   },
   "PluginMarket": {
+    "market": "Mercado",
+    "servers": "Servidores MCP",
+    "skillsIntro": "Encontre habilidades para seus agentes ou instale as suas de um repositório.",
+    "serversIntro": "Conecte ferramentas e escolha quais agentes podem usá-las.",
     "downloadLabel": "Downloads",
     "versionLabel": "Versão",
     "updatedLabel": "Última atualização",

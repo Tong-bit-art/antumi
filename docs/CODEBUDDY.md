@@ -48,7 +48,7 @@ CodeBuddy 把登录信息存在系统固定位置（macOS 是 `~/Library/Applica
 
 会话绑定原工作目录，恢复使用 `session/load`，历史重放不会重复进入聊天。它不提供 ACP 分叉，分叉通过交接创建新会话。额外项目、参考项目和知识库目录通过 `--add-dir` 传入。
 
-Antumi 的 MCP 和用户选择的 MCP 随会话传入，不改写 CodeBuddy 配置；设置 → MCP 也可导入 `~/.codebuddy/.mcp.json`（CodeBuddy 只读第一个存在的用户级文件，Antumi 同样）。它的会话配置里有布尔开关（如 `multitask`），Antumi 不认识的配置项会被跳过。
+Antumi 的 MCP 和用户选择的 MCP 随会话传入，不改写 CodeBuddy 配置；市场 → MCP 服务器 也可导入 `~/.codebuddy/.mcp.json`（CodeBuddy 只读第一个存在的用户级文件，Antumi 同样）。它的会话配置里有布尔开关（如 `multitask`），Antumi 不认识的配置项会被跳过。
 
 它的 ACP 一行最多读 32 MiB，超过的消息既不回应、也不再读后面的输入，进程就此卡住；所以发给它的消息（主要是图片）超过 32 MB 时，Antumi 直接拒绝发送并提示减少图片。
 

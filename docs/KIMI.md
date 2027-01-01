@@ -24,7 +24,7 @@ Kimi 没有独立的只读工作模式或 Antumi 的「自由编辑」模式。�
 
 会话绑定原工作目录；恢复使用 CLI 声明的 `session/load` 或 `session/resume`，历史重放不会重复进入聊天。工作目录变化或分叉通过交接创建新会话：Kimi 原生 fork 保留来源会话的 MCP 配置，会把旧 Antumi 会话权限带过去，因此不使用原生 fork。
 
-Antumi 的 MCP 和用户选择的 MCP 随会话传入，不改写 Kimi 配置；设置 → MCP 也可导入 `~/.kimi-code/mcp.json`。额外项目通过 ACP additionalDirectories 传入，新建会话生效；恢复时 Kimi 忽略该字段，Antumi 仍在首条消息中告知额外项目路径。知识库规则沿用 ACP 公共启动说明。
+Antumi 的 MCP 和用户选择的 MCP 随会话传入，不改写 Kimi 配置；市场 → MCP 服务器 也可导入 `~/.kimi-code/mcp.json`。额外项目通过 ACP additionalDirectories 传入，新建会话生效；恢复时 Kimi 忽略该字段，Antumi 仍在首条消息中告知额外项目路径。知识库规则沿用 ACP 公共启动说明。
 
 暂不注入 Antumi 技能库、不使用 Antumi 托管的模型服务商，也不支持多账号、外部历史导入或额度查询。Kimi 自己配置的技能和模型服务商照常生效。当前 CLI 返回真实上下文占用，不返回每轮计费 token 明细；Antumi 不用上下文占用代替每轮用量。
 

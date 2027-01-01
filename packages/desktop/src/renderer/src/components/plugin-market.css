@@ -5,9 +5,37 @@
 .market-page > .titlebar-drag { background: var(--bg); }
 .market-page > .titlebar-drag + .market-inner { padding-top: 16px; }
 
-.market-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-.market-header-mark { flex: none; display: flex; color: var(--accent); }
-.market-header-mark svg { width: 28px; height: 28px; }
+.market-header, .market-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.market-header { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.market-header nav { display: flex; flex-wrap: wrap; gap: 4px; border-left: 1px solid var(--border-2); padding-left: 12px; }
+.market-header nav button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-muted); font: inherit; font-size: 14px; cursor: pointer; }
+.market-header nav svg { width: 16px; height: 16px; }
+.market-header nav button:hover { background: var(--fill); }
+.market-header nav button[aria-current] { background: var(--fill-2); color: var(--text); font-weight: 600; }
+.market-header nav button[aria-current] svg { color: var(--accent); }
+.market-header .market-focus { margin-left: auto; }
+.market-tools .market-search { margin-left: 0; flex-grow: 1; }
+.market-library.settings { display: block; background: transparent; max-width: 1040px; margin: 28px auto 0; }
+.market-library > h2 { font-size: 24px; margin: 0; letter-spacing: -0.02em; }
+.market-library > p:first-of-type { font-size: 14px; color: var(--text-muted); margin: 8px 0 20px; line-height: 1.6; }
+.market-library > .settings-empty-state { background: var(--surface); border: 1px solid var(--border-2); }
+.market-library .settings-empty-state-icon { padding: 10px; color: var(--accent); background: var(--accent-bg); border-radius: var(--radius-lg); }
+.market-library .settings-card:has(> .mcp-server-entry),
+.market-library .settings-card:has(.skill-catalog) { padding: 0; border: 0; background: transparent; }
+.market-library .settings-card:has(> .mcp-server-entry), .market-library .skill-catalog { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.market-library .skill-catalog { grid-template-columns: repeat(auto-fit, minmax(min(100%, 312px), 1fr)); margin: 16px 0; }
+.market-library .skill-catalog .settings-skill-repo, .market-library .settings-card .mcp-server-entry { padding: 16px; min-width: 0; background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius-lg); }
+.market-library .mcp-server-entry .settings-row { padding-top: 0; flex-wrap: wrap; }
+.market-library .mcp-server-feedback { flex-wrap: wrap; }
+.market-library .mcp-server-feedback .settings-inline-actions { max-width: 100%; }
+.market-library .skill-catalog .settings-project { padding-top: 0; }
+.market-library .skill-catalog .settings-project-name { flex: 1 1 110px; overflow-wrap: anywhere; font-size: 15px; }
+.market-library .skill-catalog .settings-skill-chips { padding: 8px 0 0; max-height: 90px; overflow: auto; }
+.market-library .skill-catalog .settings-skill-chip { overflow-wrap: anywhere; min-width: 0; }
+.market-library .skill-catalog .button { color: var(--accent); background: var(--accent-bg); border-color: transparent; border-radius: 999px; }
+.market-library .skill-catalog .button:hover:enabled { border-color: var(--accent); }
+.skill-catalog-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius); color: var(--project-color); background: color-mix(in srgb, var(--project-color) 14%, var(--surface)); }
+.skill-catalog-mark svg { width: 20px; height: 20px; }
 .market-header h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 .market-header .hosted-title { margin: 0; }
 .market-search { flex: 0 1 356px; min-width: 160px; display: flex; align-items: center; gap: 8px; height: 40px; margin-left: auto; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--radius); background: var(--surface); color: var(--text-3); cursor: text; }
@@ -113,7 +141,9 @@
   .market-header { flex-wrap: wrap; gap: 12px 8px; margin-bottom: 16px; }
   .market-search { order: 1; flex: 1 0 100%; margin: 0; }
   .market-search kbd { display: none; }
-  .market-installed { margin-left: auto; }
+  .market-header nav { order: 1; width: 100%; padding: 0; border: 0; }
+  .market-header nav button { padding: 8px; }
+  .market-library .mcp-server-feedback { flex-direction: column; }
   .market-featured { min-height: 128px; padding: 16px 18px; }
   .market-featured-art { right: 0; width: 58%; height: auto; }
   .market-featured h3 { font-size: 22px; max-width: 54%; }
