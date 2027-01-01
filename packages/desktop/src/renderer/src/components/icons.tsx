@@ -1727,10 +1727,10 @@ export function StorefrontIcon() {
   return (
     <svg {...stroked}>
       <path className="nav-solid" d="M3.5 9.3v6.4a1.8 1.8 0 0 0 1.8 1.8h9.4a1.8 1.8 0 0 0 1.8-1.8V9.3" />
-      <path className="nav-cut" d="M8 17.3v-3.8a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3.8" />
+      <path className="nav-hole" strokeLinecap="butt" d="M8 18.3v-4.1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4.1" />
       <g className="nav-motion-lead">
-        <path className="nav-solid" d="M2 7.3 3.5 3.6a1.7 1.7 0 0 1 1.6-1.1h9.8a1.7 1.7 0 0 1 1.6 1.1L18 7.3" />
-        <path className="nav-solid nav-cut" d="M2 7.3a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 5.33 0" />
+        <path className="nav-gap" d="M3.33 9.61A2.67 2.67 0 0 0 7.33 7.3a2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 4 2.31" />
+        <path className="nav-solid" d="M2 7.3 3.5 3.6a1.7 1.7 0 0 1 1.6-1.1h9.8a1.7 1.7 0 0 1 1.6 1.1L18 7.3a2.67 2.67 0 0 1-5.33 0 2.67 2.67 0 0 1-5.34 0A2.67 2.67 0 0 1 2 7.3z" />
       </g>
     </svg>
   )
