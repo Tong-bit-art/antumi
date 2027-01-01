@@ -645,6 +645,11 @@ export class AgentAccountStore {
     return this.ended.has(key(agent, id)) ? 'ended' : this.outgrown(agent, id) ? 'moved' : this.renewalErrors.get(key(agent, id)) ?? null
   }
 
+  // Whether the service said an account's browser sign-in is gone: nothing is asked on it until the user signs in again.
+  loginEnded(agent: AgentKind, id: string): boolean {
+    return this.ended.has(key(agent, id))
+  }
+
   // Why the last renewal of an account's browser sign-in failed, null when it did not (or none was tried).
   renewalError(agent: AgentKind, id: string): string | null {
     return this.renewalErrors.get(key(agent, id)) ?? null
