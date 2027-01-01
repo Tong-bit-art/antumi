@@ -655,6 +655,8 @@ Agent 的命令从不经过 shell，Windows 上也一样，而 npm、pnpm 装的
 
 打包的 App 启动 Antumi 自己的 MCP 服务时，`ELECTRON_RUN_AS_NODE=1` 写在服务器配置的 env 里（Claude 的 `--mcp-config`、Codex 的 `mcp_servers.*.env`、ACP 的 `mcpServers[].env`），不再借 `/usr/bin/env`。Claude 的只读围栏和读取授权在 Windows 上按 Claude 的写法转换路径：`C:\Users\me` 写成 `//c/Users/me`。
 
+**Codex 的 Computer Use**：ChatGPT 桌面版的插件给每个 Codex 一个 `cua_repl` MCP 服务器，既管浏览器也管桌面应用。它的浏览器会抢在 Antumi 的前面，又被桌面版的策略拒绝，所以命令行上仍用一个停用的条目盖掉它；启动前再问一次 `codex mcp get cua_repl --json`，把只留桌面应用（`CUA_REPL_ENABLED_SURFACES=computer`）、换了工具说明的条目随 `thread/start`、`thread/resume`、`thread/fork` 的 `config` 交回去（`codex-computer-use.ts`，条目太长，不放 Windows 的命令行）。插件没装、被用户关掉或格式变了就保持停用。只读、只规划、无人值守和聊天平台来的会话不给。Codex 按应用请求批准，「这次运行内不再问」放行的是那个应用的全部操作，卡片因此写应用名。
+
 ### Agent 并发
 
 
