@@ -6144,6 +6144,9 @@ div.inspector-empty > p { margin: 0 0 8px; }
 .mcp-agent input, .mcp-candidate > input[type='checkbox'] { accent-color: var(--accent); }
 .chat-command-field > .segmented { align-self: flex-start; }
 .mcp-secret { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: 8px; }
+.mcp-secret-hint { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.mcp-from .settings-note { margin: 0 0 4px; }
+.mcp-from a { color: var(--accent); }
 .mcp-args { resize: vertical; min-height: 64px; line-height: 1.5; }
 .mcp-json-toggle { align-self: flex-start; }
 .mcp-probe { padding: 4px 0 8px; }

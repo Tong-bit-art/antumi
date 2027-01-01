@@ -28,6 +28,12 @@
 .market-card:has(.skill-repo-details[open], .mcp-probe-output, .mcp-tools) { grid-column: 1 / -1; }
 .market-card .mcp-server-feedback { flex-direction: column; margin-top: auto; }
 .market-card .mcp-server-feedback .settings-inline-actions { max-width: 100%; }
+.mcp-discover .market-search { flex: 1; margin: 0; }
+.mcp-discover > .button { display: block; margin: 0 auto 16px; }
+.mcp-discover .market-skill-search { align-items: center; }
+.mcp-discover .market-card-foot a { color: inherit; text-underline-offset: 2px; }
+.mcp-discover .market-card-foot a:hover { color: var(--accent); }
+.mcp-official { color: var(--accent); font-weight: 600; }
 .market-card-summary { margin: 10px 0 12px; overflow-wrap: anywhere; }
 .market-card-source { margin: 10px 0 12px; color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .market-card-skills { margin-top: auto; }

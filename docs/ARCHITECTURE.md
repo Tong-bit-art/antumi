@@ -49,7 +49,7 @@
 | `packages/harmony` | 鸿蒙原生版手机端（ArkTS）：功能同 Android 版；只经过 core 的手机网关连接，见 [MOBILE.md](MOBILE.md) 的「鸿蒙原生版」 |
 | `packages/harmony-pc` | 鸿蒙 PC 版（ArkTS）：ArkWeb 页面层承载桌面渲染层与应用内浏览器；宿主与 core 跑在应用外，见 [packages/harmony-pc/README.md](../packages/harmony-pc/README.md) |
 
-运行时数据在 `~/.antumi/`（可用 `ANTUMI_HOME` 覆盖）：`antumi.db`、`core.json`（端口与 token，权限 0600）、`host-id`（这台机器的随机标识，core 第一次启动时生成；复制的机器镜像要删掉它再重启后端）、`worktrees/`（新建的 worktree 可在设置里改放到别处，见「存放位置」）、`sessions/`、`browser/`（`host.json`，桌面端主进程或鸿蒙宿主里的浏览器桥写入的浏览器宿主地址）、`skills/`（技能库：`skills.json` 锁文件、`repos/` 里的 git 克隆、`bundles/` 里交给 Agent 的目录）、`mcp-servers.json`（用户的 MCP 服务器，不含密钥）、`credentials.json`（任务来源和 MCP 服务器的密钥，权限 0600）。
+运行时数据在 `~/.antumi/`（可用 `ANTUMI_HOME` 覆盖）：`antumi.db`、`core.json`（端口与 token，权限 0600）、`host-id`（这台机器的随机标识，core 第一次启动时生成；复制的机器镜像要删掉它再重启后端）、`worktrees/`（新建的 worktree 可在设置里改放到别处，见「存放位置」）、`sessions/`、`browser/`（`host.json`，桌面端主进程或鸿蒙宿主里的浏览器桥写入的浏览器宿主地址）、`skills/`（技能库：`skills.json` 锁文件、`repos/` 里的 git 克隆、`bundles/` 里交给 Agent 的目录）、`mcp-servers.json`（用户的 MCP 服务器，不含密钥）、`mcp-registry.json`（「发现」里精选服务器的当天缓存，可随时删）、`credentials.json`（任务来源和 MCP 服务器的密钥，权限 0600）。
 
 ### 进程边界
 
@@ -1184,10 +1184,12 @@ Antumi 的 MCP 工具定义（名称、说明和参数 schema）每一轮都占 
 
 ### 用户的 MCP 服务器
 
-设置 → 任务 → MCP 维护一份全局的 MCP 服务器列表（`mcp-servers.ts`）：本地命令（stdio）或远程地址（streamable HTTP，远程只接受 https），每个选好交给哪些 Agent，可以单独停用。设置存在 `mcp-servers.json`；环境变量和请求头的值都当密钥，存进 `credentials.json`（`mcp/<名字>`），客户端只看得到键名。名字 `antumi` 留给 Antumi 自己的服务器（工具名靠它识别）。
+市场 → MCP 服务器 维护一份全局的 MCP 服务器列表（`mcp-servers.ts`）：本地命令（stdio）或远程地址（streamable HTTP；也接受 http，供没有 TLS 的内网服务器用，表单会提醒请求头明文发送），每个选好交给哪些 Agent，可以单独停用。设置存在 `mcp-servers.json`；环境变量和请求头的值都当密钥，存进 `credentials.json`（`mcp/<名字>`），客户端只看得到键名。名字 `antumi` 留给 Antumi 自己的服务器（工具名靠它识别）。
 
 和技能库一样，**每次启动时注入，不改 Agent 自己的配置**：descriptor 的 `capabilities.userMcp` 说明能不能接，adapter 用交 Antumi MCP 的同一条路交出去（`AgentLaunch.userMcp`）——Claude Code 合进 `--mcp-config`（仍不加 `--strict-mcp-config`，用户自己配的照常加载），Codex 是整条 `-c mcp_servers.<名字>={...}`（同名时盖过 config.toml 里的那条），Cursor 和 OpenCode 进 ACP `session/new` 的 `mcpServers`，Pi 由 Antumi 的扩展 `registerMcpServer`（用户自己 `~/.pi/agent/mcp.json` 里的照常加载）。有密钥的服务器交出去的是 Antumi 的启动器（`mcp-main --run <名字>`，`user-mcp-launch.ts`）：它启动时才从 Antumi 的文件读出密钥，命令带上环境变量直接接管 stdio，远程地址则由它在 stdio 和 HTTP 之间转发（`mcp-http.ts`），所以密钥不进 Agent 的命令行、配置和 Antumi 的日志；没有密钥的远程地址直接交给 Agent。改动从下次启动 Agent 起生效。
 
+- **发现**（core 声明 `mcp-registry`，`mcpServers.discover` / `mcpServers.search`）：服务器来自官方 MCP Registry，Antumi 不自建目录。精选名单（`mcp-registry-listings.ts`）只写 Registry 的名字、分类、中文说明和 Registry 没说清的地方，怎么运行仍从 Registry 读；打开页面时读，缓存一天，不轮询，读不到的用上次的并提示。搜索每页 50 条，Registry 只按名称匹配，所以名单里的另按说明和中文关键词匹配，排在前面。两个方法都只读：点「添加」只是预填表单，用户保存后才会运行。
+- **条目转换**（`mcp-registry-entry.ts`）：远程 streamable HTTP 优先，其次是 npx、uvx、Docker 能跑的包；只有 SSE、mcpb 包、要在命令行里填值的不收，搜索结果里报个数。谁都能往 Registry 发布，所以只运行条目写明的那个包：npx 的 `--package`、`-c` 等选项，uvx 里指向别的包的 `--from`，Docker 的挂载、特权和网络选项都整条拒收，包自己的参数一律放在包名后面。发布者显示 Registry 核实过的命名空间（GitHub 账号或域名），不显示条目自称的仓库；名单之外的标明未经审核。
 - **测试连接**（`mcpServers.probe`，`mcp-probe.ts`）：像 Agent 一样连上去 `initialize` → `tools/list`，命令在独立进程组里跑、结束即杀，60 秒超时，失败时带上 stderr。
 - **登录**（`mcp-oauth.ts`，`mcpServers.signIn` / `signInState` / `signOut`）：远程地址的服务器回 401 时，测试结果带上「需要登录」。登录按 MCP 的授权规范走：先不带令牌请求一次，从 401 的 `WWW-Authenticate` 找到资源元数据（没有就读 well-known 地址），再找到授权服务器；授权服务器支持登记客户端（RFC 7591）时 Antumi 登记为不带密钥的公开客户端，不支持时要在「编辑」里填它给的客户端 ID（`clientId`，可选）。之后用授权码加 PKCE（S256），core 在 127.0.0.1 的临时端口上等浏览器回来（最多 5 分钟，核对 `state`），换到令牌。令牌存在 `credentials.json` 的 `mcp-sign-in/<名字>`，设置文件里只有 `signedIn`。令牌被拒时用刷新令牌续期一次：探测由 core 做，启动器（`mcp-main --run`）自己续期时会先重读凭据文件再写，别的进程已经续过就直接用。登录后的服务器一律经启动器交给 Agent，各 Agent 表现一致，令牌不出 Antumi。改地址或改成命令会丢掉登录，改名会带着走；core 和浏览器不在同一台机器上时（WSL、远程），浏览器回不到 core 的本机端口。
 - **登录地址的范围**（`mcp-oauth-address.ts`、`network-zone.ts`）：登录用到的地址由服务器给出，不能比服务器自己离这台电脑更近：公网的服务器不能指到内网或本机，内网的不能指到本机（回环和链路本地，含云主机的元数据地址）。公网服务器的登录地址要用 https（服务器自己就是 http 且主机名相同时除外），内网和本机的服务器可以用 http。跳转照常跟随，每一跳按同样的规则检查。本机查不到的域名留给代理决定，代理 fake-IP 模式给出的 198.18.0.0/15 按公网算。已登录的服务器续期时只检查跳转，不会因为这条规则退出登录。

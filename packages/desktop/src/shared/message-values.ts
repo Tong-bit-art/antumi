@@ -569,6 +569,7 @@ export interface MessageValues {
   "labels.followUpQuota": NoValues
   "labels.followUpFull": NoValues
   "labels.avatarImageInvalid": NoValues
+  "labels.mcpRegistryFailed": NoValues
   "AgentCoordinator.coordinatesHint": NoValues
   "AgentCoordinator.unattendedHint": NoValues
   "AgentCoordinator.confirm": { name: unknown }
@@ -2271,6 +2272,39 @@ export interface MessageValues {
   "SkillsSettingsSection.edit": NoValues
   "SkillsSettingsSection.save": NoValues
   "SkillsSettingsSection.cancel": NoValues
+  "McpDiscover.discover": NoValues
+  "McpDiscover.added": { count: unknown }
+  "McpDiscover.add": NoValues
+  "McpDiscover.addedView": NoValues
+  "McpDiscover.official": NoValues
+  "McpDiscover.docs": NoValues
+  "McpDiscover.runtime.remote": NoValues
+  "McpDiscover.runtime.npx": NoValues
+  "McpDiscover.runtime.uvx": NoValues
+  "McpDiscover.runtime.docker": NoValues
+  "McpDiscover.category.all": NoValues
+  "McpDiscover.category.development": NoValues
+  "McpDiscover.category.cloud": NoValues
+  "McpDiscover.category.data": NoValues
+  "McpDiscover.category.productivity": NoValues
+  "McpDiscover.category.search": NoValues
+  "McpDiscover.category.design": NoValues
+  "McpDiscover.searchPlaceholder": NoValues
+  "McpDiscover.searchLabel": NoValues
+  "McpDiscover.loading": NoValues
+  "McpDiscover.failed": NoValues
+  "McpDiscover.incomplete": NoValues
+  "McpDiscover.catalogNote": NoValues
+  "McpDiscover.searchNote": NoValues
+  "McpDiscover.noneFound": { query: unknown }
+  "McpDiscover.unsupported": { count: number }
+  "McpDiscover.more": NoValues
+  "McpDiscover.from": { title: unknown; publisher: unknown }
+  "McpDiscover.unreviewedCommand": NoValues
+  "McpDiscover.unreviewedRemote": NoValues
+  "McpDiscover.optionalValue": NoValues
+  "McpDiscover.prefixAdded": { prefix: unknown }
+  "McpDiscover.moreInputs": { count: number }
   "McpSettingsSection.emptyTitle": NoValues
   "McpSettingsSection.emptyHint": NoValues
   "McpSettingsSection.enabled": NoValues
