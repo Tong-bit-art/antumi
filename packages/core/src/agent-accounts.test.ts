@@ -619,6 +619,19 @@ describe('AgentAccountStore', () => {
       expect(accounts.list().accounts.find((account) => account.id === id)).toMatchObject({ signedIn: false })
     })
 
+    it('says a login has ended once its renewal is refused, until the user signs in again', async () => {
+      const complete = vi.fn(async () => session(1)).mockResolvedValueOnce(session(1)).mockResolvedValueOnce(session(2))
+      const { accounts, cn } = await make({ renew: async () => { throw Object.assign(new Error('refresh token revoked'), { refused: true }) }, complete })
+      await accounts.beginBrowserSignIn('workbuddy', cn)
+      await done(accounts, cn)
+      expect(accounts.loginEnded('workbuddy', cn)).toBe(false)
+      await accounts.accessRefused('workbuddy', cn, 'acc-1')
+      expect(accounts.loginEnded('workbuddy', cn)).toBe(true)
+      await accounts.beginBrowserSignIn('workbuddy', cn)
+      await done(accounts, cn)
+      expect(accounts.loginEnded('workbuddy', cn)).toBe(false)
+    })
+
     it('discards an old renewal refusal after a new browser login', async () => {
       const pending = deferred<Session>()
       const complete = vi.fn(async () => session(1)).mockResolvedValueOnce(session(1)).mockResolvedValueOnce(session(2))
