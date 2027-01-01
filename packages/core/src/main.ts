@@ -16,6 +16,7 @@ import { linksFor } from './pull-request-readers'
 import type { WorkFailureNotice } from '@antumi/protocol'
 import { SquadCallService } from './squad-call-service'
 import { SquadCallStore } from './squad-call-store'
+import { AgentTaskRepositories } from './agent-task-repositories'
 import { TaskCallService } from './task-call-service'
 import { TaskCallStore } from './task-call-store'
 import { WorkNotes } from './work-notes'
@@ -410,6 +411,8 @@ const conversations = new ConversationService(
       service.recordPlan(event.taskId, event.plan)
     } else if (event.type === 'usage') {
       usage.report(event.agent, event.account, event.report)
+    } else if (event.type === 'pageTold') {
+      memories.readOutside(event.conversationId)
     } else if (event.type === 'forked') {
       // Outside content that reached the source is in the chat the fork goes on from.
       memories.forked(event.sourceId, event.id)
@@ -1216,7 +1219,8 @@ const handedOutTasks = new TaskCallService(new TaskCallStore(paths.database), se
     if (conversationId) service.chatChanged(conversations.get(conversationId))
   },
   trust: (projects) => worktreeSetup.requireTrusted(projects),
-  openElsewhere: (id) => profiles.calls(id).filter(agentCallOpen).length + teamCalls.summary(id).open
+  openElsewhere: (id) => profiles.calls(id).filter(agentCallOpen).length + teamCalls.summary(id).open,
+  nested: new AgentTaskRepositories((id) => ({ agent: conversations.get(id).agent, mode: conversations.permissionModeOf(id) }), (id, repositories) => conversations.askTaskRepositories(id, repositories))
 })
 taskCalls = handedOutTasks
 profiles.setOpenElsewhere((id) => handedOutTasks.openCount(id))

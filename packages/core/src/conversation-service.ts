@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { lstat, mkdir, realpath, rm, rmdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { archivesApart, CORE_FEATURES, chatImageLimit, MAX_CHAT_IMAGES_BYTES, pullRequestNoteText, type PullRequestNote, ASK_USER_TOOL, WAKE_NOTE, WAKE_TOOL, mayWake, leftOpen, type LeftOpen, type Wake, type WakeInput, type UserQuestionsInput, type Proposal, type EditedProposal, mayAskUser, isUserQuestion, splitUserQuestionNote, routineRunNoticeText, splitRoutineRunsNote, withoutRoutineRunsNote, withoutUserQuestionNote, type RoutineRunNote, accountsSupported, isAgentKind, isAuthoritativeCatalog, keptServiceTier, offersServiceTier, DEFAULT_AGENT_CONCURRENCY, hasReadOnlyFence, readOnlyManaged, workspaceReadOnlyFor, ownEntry, channelPlatform, coordinates, coordinating, agentMode, answersAttended, delegatesUnattended, heldMode, isHome, followedModel, agentMaybeLost, agentOutdated, agentTold, openedWith, tellsRole, agentUpdateMessage, hasAgentUpdateNote, withoutAgentUpdateNote, withoutMessageNotes, scheduledRunMessage, RENEWED_HOME_NOTE, renewedHomeMessage, hasRenewedHomeNote, hasWorkNote, withoutWorkNote, workNoteMessage, hasMemoryUpdateNote, withoutMemoryUpdateNote, memoryUpdateMessage, type KnownMemory, type MemoryChanges, branchSwitchMessage, delegationWritingMessage, withoutDelegationWritingNote, chatReferencesFor, chatReferencesIn, canHaveHelper, helperAllowsMode, isHelper, agentDescriptor, agentSupportsReadOnly, modelPrice, providerEndpoint, type CostBaseline, canAddConversationProject, checkEditAdditionalProjects, checkSwitchBranch, checkMoveConversationProject, conversationProject, handoffMessage, isPlanApproval, parseHandoffMessage, MAX_TASK_REPOS, type AgentKind, type ChatCatalog, type ChatImage, type ChatItem, type ChatModel, type ChatOption, type ChatSettings, type CommitPushResult, type CommitResult, type PushResult, type Conversation, type ConversationMessage, type ConversationSearchHit, type ConversationStage, type FileDiff, type FolderChanges, type ProjectBranches, type ProjectHead, type ChatDecision, type KnowledgeBase, type TaskSource, type UnattendedMode, ChatPermissionMode, needsCatalogForMode, startModes, unattendedPermission, agentBypassMode, restorePermissionMode, isAntumiRequest , PROCESS_OWNER_ENV, processOwner, parseProcessOwner } from '@antumi/protocol'
+import { archivesApart, bringsPage, CORE_FEATURES, chatImageLimit, MAX_CHAT_IMAGES_BYTES, pullRequestNoteText, type PullRequestNote, ASK_USER_TOOL, WAKE_NOTE, WAKE_TOOL, mayWake, leftOpen, type LeftOpen, type Wake, type WakeInput, type UserQuestionsInput, type Proposal, type EditedProposal, mayAskUser, isUserQuestion, splitUserQuestionNote, routineRunNoticeText, splitRoutineRunsNote, withoutRoutineRunsNote, withoutUserQuestionNote, type RoutineRunNote, accountsSupported, isAgentKind, isAuthoritativeCatalog, keptServiceTier, offersServiceTier, DEFAULT_AGENT_CONCURRENCY, hasReadOnlyFence, readOnlyManaged, workspaceReadOnlyFor, ownEntry, channelPlatform, coordinates, coordinating, agentMode, answersAttended, delegatesUnattended, heldMode, isHome, followedModel, agentMaybeLost, agentOutdated, agentTold, openedWith, tellsRole, agentUpdateMessage, hasAgentUpdateNote, withoutAgentUpdateNote, withoutMessageNotes, scheduledRunMessage, RENEWED_HOME_NOTE, renewedHomeMessage, hasRenewedHomeNote, hasWorkNote, withoutWorkNote, workNoteMessage, hasMemoryUpdateNote, withoutMemoryUpdateNote, memoryUpdateMessage, type KnownMemory, type MemoryChanges, branchSwitchMessage, delegationWritingMessage, withoutDelegationWritingNote, chatReferencesFor, chatReferencesIn, canHaveHelper, helperAllowsMode, isHelper, agentDescriptor, agentSupportsReadOnly, modelPrice, providerEndpoint, type CostBaseline, canAddConversationProject, checkEditAdditionalProjects, checkSwitchBranch, checkMoveConversationProject, conversationProject, handoffMessage, isPlanApproval, parseHandoffMessage, MAX_TASK_REPOS, type AgentKind, type ChatCatalog, type ChatImage, type ChatItem, type ChatModel, type ChatOption, type ChatSettings, type CommitPushResult, type CommitResult, type PushResult, type Conversation, type ConversationMessage, type ConversationSearchHit, type ConversationStage, type FileDiff, type FolderChanges, type ProjectBranches, type ProjectHead, type ChatDecision, type KnowledgeBase, type TaskSource, type UnattendedMode, ChatPermissionMode, needsCatalogForMode, startModes, unattendedPermission, agentBypassMode, restorePermissionMode, isAntumiRequest , PROCESS_OWNER_ENV, processOwner, parseProcessOwner } from '@antumi/protocol'
 import type { DaemonEvent, SessionInfo } from '@antumi/protocol/node'
 import { type AntumiToolGroup, AGENT_CALL_TOOLS, ALLOW_SITE_ALWAYS, BACKGROUND_ASSISTANT_PREFIX, CHANNEL_MCP_SERVER_NAME, MEMORY_NOTE_TOOL, SQUAD_CALL_TOOLS, canReuseConversation, conversationAsking, conversationWaiting, forChannels, isLocked, DEFAULT_ACCOUNT, plainTeamMentions, UNNAMED_CONVERSATION, type ConversationChannel, type ConversationConfiguration, type TaskLaunchOptions } from '@antumi/protocol'
 import { channelPrompt, openChannelNote } from './channel-prompt'
@@ -70,6 +70,8 @@ export type ConversationEvent =
   | { type: 'deleted'; id: string }
   // A conversation made from another's chat, told before its agent starts.
   | { type: 'forked'; id: string; sourceId: string }
+  // The user sent the agent something of a page they had open.
+  | { type: 'pageTold'; conversationId: string }
   | { type: 'chatItems'; conversationId: string; items: ChatItem[] }
   | { type: 'importedItems'; conversationId: string; items: ChatItem[]; replaceStage?: string }
   | { type: 'prompt'; conversationId: string; stageId: string; ref: string }
@@ -4592,6 +4594,12 @@ export class ConversationService {
     return this.askInChat(id, { kind: 'terminal-run', command, cwd }).then((answer) => answer.decision)
   }
 
+  // Asks the user, in the running chat, whether a task may go to these repositories inside the
+  // conversation's folder; the same card and answers again.
+  askTaskRepositories(id: string, repositories: readonly string[]): Promise<ChatDecision> {
+    return this.askInChat(id, { kind: 'task-repositories', repositories: [...repositories] }).then((answer) => answer.decision)
+  }
+
   // Asks the user, in the running chat, whether the agent may open the pull request it drafted
   // (its title, and branch → base); the same card and answers again.
   askPullRequest(id: string, title: string, detail: string): Promise<ChatDecision> {
@@ -4783,7 +4791,7 @@ export class ConversationService {
   // own would go, if nobody has answered by then. Null where none is asked; else whether one refused.
   private askPlugins(conversationId: string, items: readonly ChatItem[], item: Approval): Promise<boolean> | null {
     const key = `${conversationId}:${item.stageId}:${item.requestId}`
-    if (!this.beforeTool?.size || item.resolution !== null || isPlanApproval(item) || isAntumiRequest(item.requestId) || antumiToolAnswer(item) || this.pluginsAsked.has(key)) return null
+    if (!this.beforeTool?.size || item.resolution !== null || isPlanApproval(item) || isAntumiRequest(item.requestId) || this.antumiAnswer(conversationId, item) || this.pluginsAsked.has(key)) return null
     // A call held for them before the agent asked was put to them then.
     const noted = item.toolItemId ? this.chats.notedOn(conversationId, item.toolItemId) : undefined
     const asked = noted ? (noted.length ? Promise.resolve({ refusedBy: null, notes: [...noted] }) : null)
@@ -4877,13 +4885,18 @@ export class ConversationService {
   // their own rules above, which this leaves as they are.
   private answerAntumiTools(conversationId: string, items: readonly ChatItem[]): void {
     for (const item of items) {
-      const answer = antumiToolAnswer(item)
+      const answer = this.antumiAnswer(conversationId, item)
       if (!answer || item.kind !== 'approval') continue
       const key = `${conversationId}:${item.stageId}:${item.requestId}`
       if (this.autoAnswered.has(key)) continue
       this.autoAnswered.add(key)
       void this.answerFor(conversationId, item.stageId, item.requestId, answer)
     }
+  }
+
+  private antumiAnswer(conversationId: string, item: ChatItem): ChatAnswer | null {
+    const agent = item.kind === 'approval' && item.resolution === null ? this.store.get(conversationId)?.agent : undefined
+    return agent ? antumiToolAnswer(item, adapterOf(agent).mcpApproval) : null
   }
 
   // A question its agent asks in a conversation opened for a chat platform's asker, while nobody
@@ -5393,6 +5406,7 @@ export class ConversationService {
       return
     }
     if (!this.store.addMessage(value)) return
+    if (message.role === 'user' && bringsPage(text)) this.emit({ type: 'pageTold', conversationId: conversation.id })
     if (message.role === 'assistant' && message.complete) this.store.completePendingUsers(stage.id)
     if (message.role === 'user' && !conversation.titleLocked && conversation.title === UNNAMED_CONVERSATION) {
       // The user's own words name it, not Antumi's note of a branch switch before them.
