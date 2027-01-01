@@ -11032,6 +11032,9 @@ div.inspector-empty > p { margin: 0 0 8px; }
 :root[data-backdrop][data-backdrop-scope='full'] .worktrees-page { background: transparent; }
 .worktrees-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
 .worktrees-heading { flex: 1; min-width: 0; }
+.worktree-manager-title { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.worktrees-heading .worktree-manager-title h2 { margin: 0; }
+.worktree-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 16px; }
 .worktrees-heading h2 { margin: 0 0 4px; font-size: 18px; }
 .worktrees-heading p { margin: 2px 0 0; font-size: 12px; line-height: 1.6; }
 .worktrees-empty { padding: 24px 0; }
