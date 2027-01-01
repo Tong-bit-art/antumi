@@ -190,6 +190,47 @@ describe('AgentAccountStore', () => {
     await settled(accounts)
   })
 
+  it('leaves a WorkBuddy account that ran into a limit alone until it lifts, and waits on the first to lift once all have', async () => {
+    vi.stubEnv('CODEBUDDY_CONFIG_DIR', path.join(root, 'own-codebuddy'))
+    const kept = new Map<string, CredentialRecord>()
+    const accounts = new AgentAccountStore(path.join(root, 'agent-accounts.json'), path.join(root, 'agent-accounts'), {
+      signIn: async () => ({ id: 'sign-in' } as unknown as Terminal), waitForExit: async () => 0, accountChanged: () => {},
+      changed: () => {}, newId: () => ids.shift() ?? 'extra', signOut: async () => {}, credentials: {
+        get: (provider: string, instance: string) => kept.get(`${provider}/${instance}`) ?? null,
+        set: async (provider: string, instance: string, record: CredentialRecord) => { kept.set(`${provider}/${instance}`, record) },
+        delete: async (provider: string, instance: string) => { kept.delete(`${provider}/${instance}`) }
+      }
+    })
+    await accounts.load()
+    const a = (await accounts.add('workbuddy', 'A', { apiKey: 'a-key', edition: 'china' })).account.id
+    const b = (await accounts.add('workbuddy', 'B', { apiKey: 'b-key', edition: 'china' })).account.id
+    await accounts.activate('workbuddy', a)
+    const minute = 60_000
+    const hit = (account: string, resetsAt: number | null, at: number) => accounts.switchFrom('workbuddy', account, [], at, { resetsAt })
+
+    // Lifting within half an hour: it waits where it is.
+    expect(hit(a, NOW + 20 * minute, NOW)).toBeNull()
+    expect(accounts.activeOf('workbuddy')).toBe(a)
+    // Longer: on to the other, and a second chat still on the first follows it.
+    expect(hit(a, NOW + 120 * minute, NOW)).toBe(b)
+    expect(accounts.restsUntil('workbuddy', NOW)).toBeNull()
+    expect(hit(a, NOW + 120 * minute, NOW + 1)).toBe(b)
+    // The other is limited for longer: not back and forth, but waiting on the first to lift.
+    expect(hit(b, NOW + 240 * minute, NOW + 2)).toBeNull()
+    expect(accounts.activeOf('workbuddy')).toBe(a)
+    expect(accounts.restsUntil('workbuddy', NOW + 2)).toBe(NOW + 120 * minute)
+    // Lifted, it may be moved to again.
+    await accounts.activate('workbuddy', b)
+    expect(hit(b, NOW + 400 * minute, NOW + 121 * minute)).toBe(a)
+    // One that did not say when rests an hour, and is nothing to wait for.
+    expect(hit(a, null, NOW + 122 * minute)).toBeNull()
+    expect(accounts.activeOf('workbuddy')).toBe(b)
+    // Picked by the user, it is taken at their word.
+    await accounts.activate('workbuddy', a)
+    expect(accounts.switchFrom('workbuddy', b, [], NOW + 123 * minute, { resetsAt: NOW + 400 * minute })).toBe(a)
+    await settled(accounts)
+  })
+
   it('moves a WorkBuddy account on to the one with credits left once its balance is read as used up', async () => {
     vi.stubEnv('CODEBUDDY_CONFIG_DIR', path.join(root, 'own-codebuddy'))
     const kept = new Map<string, CredentialRecord>()

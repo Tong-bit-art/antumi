@@ -4628,6 +4628,8 @@
     "quotaResetTimeIsUnknown": "O tempo de redefinição da cota é desconhecido",
     "conversationQuotaExhausted": "Cota de conversa esgotada",
     "workbuddyRateLimited": "WorkBuddy limite de taxa atingido",
+    "usedTooOften": "Limite de frequência de uso atingido",
+    "otherModelsMayWork": "Você também pode trocar de modelo e escolher “Tente novamente agora”.",
     "limitResetsAt": "Limite redefinido em {time}",
     "autoResumeStopped": "Três retomadas automáticas consecutivas voltaram ao limite sem nenhuma curva finalizada entre elas, então a retomada automática foi interrompida. Tente novamente mais tarde ou marque a retomada automática novamente.",
     "lastResumeFailed": "Último currículo falhou: {value1}",
