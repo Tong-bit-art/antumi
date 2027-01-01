@@ -1,6 +1,7 @@
+import { MarketCardHead } from './MarketCardHead'
 import { getLanguage, t } from '../i18n'
 import { useId, useRef, useState, type FormEvent } from 'react'
-import { AGENT_KINDS, agentDescriptor, defaultProjectColor, knowledgeBaseSkillRefs, skillRepositoryUrl, type RecommendedSkillRepo, type SkillRepo, type SkillSearchResult } from '@antumi/protocol'
+import { AGENT_KINDS, agentDescriptor, knowledgeBaseSkillRefs, skillRepositoryUrl, type RecommendedSkillRepo, type SkillRepo, type SkillSearchResult } from '@antumi/protocol'
 import { useEffect } from 'react'
 import { setChatSettings, useCore, usePerform, useHostKey } from '../core-store'
 import { useWindow } from '../window-store'
@@ -35,60 +36,32 @@ export function activeSkillAddTab(tabs: readonly SkillAddTab[], tab: SkillAddTab
   return tabs.includes(tab) ? tab : tabs[0] ?? 'url'
 }
 
-function RecommendedRow({ repo, installed, canManage, blocked, onManage }: { repo: RecommendedSkillRepo; installed: SkillRepo | undefined; canManage: boolean; blocked: boolean; onManage: (id: string) => void }) {
+export function SkillCard({ repo, installed, canManage, blocked, onManage }: { repo: RecommendedSkillRepo | SkillSearchResult; installed: SkillRepo | undefined; canManage: boolean; blocked: boolean; onManage: (id: string) => void }) {
   const perform = usePerform()
   const [busy, setBusy] = useState(false)
   const install = async () => {
     setBusy(true)
     try { const saved = await perform((rpc) => rpc.call('skills.install', { url: repo.url })); if (saved) onManage(saved.id) } finally { setBusy(false) }
   }
-  return (
-    <li className="settings-skill-repo">
-      <div className="settings-project">
-        <span className="skill-catalog-mark" aria-hidden="true" data-project-color={defaultProjectColor(repo.url)}><BoltIcon /></span>
-        <span className="settings-project-name">{repo.name}</span>
-        <span className="muted">{repo.license}</span>
-        <span className="skill-repo-actions">
-          {installed ? <><span className="muted">{t('InstalledAgentsSettings.installed')}</span>{canManage && <button type="button" className="button" onClick={() => onManage(installed.id)}>{t('SkillsSettingsSection.configure')}</button>}</> : <button type="button" className="button" disabled={busy || blocked} onClick={() => void install()}>{busy ? t('SkillsSettingsSection.installing') : t('SettingsPage.install')}</button>}
-        </span>
-        <span className="settings-project-path mono" title={repo.url}>{repo.url}</span>
-      </div>
-      <p className="settings-note">{repo.description}</p>
+  const name = 'source' in repo ? repo.source.slice(repo.source.lastIndexOf('/') + 1) || repo.source : repo.name
+  const info = 'license' in repo ? repo.license : repo.installs > 0 ? t('SkillsSettingsSection.installsCount', { value1: repo.installs.toLocaleString(getLanguage()) }) : null
+  return <li className="market-card">
+    <MarketCardHead icon={<BoltIcon />} identity={repo.url} name={name}
+      meta={<>{info}{installed && <span>{t('InstalledAgentsSettings.installed')}</span>}</>}
+      action={installed
+        ? canManage && <button type="button" className="market-get" onClick={() => onManage(installed.id)}>{t('SkillsSettingsSection.configure')}</button>
+        : <button type="button" className="market-get" disabled={busy || blocked} onClick={() => void install()}>{busy ? t('SkillsSettingsSection.installing') : t('SettingsPage.install')}</button>} />
+    {'description' in repo && <p className="market-card-description" title={repo.description}>{repo.description}</p>}
+    {'source' in repo && <p className="market-card-source mono" title={repo.source}>{repo.source}</p>}
+    {repo.skills.length > 0 && <details className="market-card-skills">
+      <summary>{'source' in repo
+        ? t('SkillsSettingsSection.matchingCount', { count: repo.skills.length })
+        : t('SkillsSettingsSection.includedCount', { count: repo.skills.length })}</summary>
       <div className="settings-skill-chips">
         {repo.skills.map((skill) => <span key={skill} className="settings-skill-chip">{skill}</span>)}
       </div>
-    </li>
-  )
-}
-
-// One skills.sh hit: the repository a skill lives in, installed over the same git path as the rest.
-function SearchRow({ result, installed, canManage, blocked, onManage }: { result: SkillSearchResult; installed: SkillRepo | undefined; canManage: boolean; blocked: boolean; onManage: (id: string) => void }) {
-  const perform = usePerform()
-  const [busy, setBusy] = useState(false)
-  const install = async () => {
-    setBusy(true)
-    try { const saved = await perform((rpc) => rpc.call('skills.install', { url: result.url })); if (saved) onManage(saved.id) } finally { setBusy(false) }
-  }
-  return (
-    <li className="settings-skill-repo">
-      <div className="settings-project">
-        <span className="skill-catalog-mark" aria-hidden="true" data-project-color={defaultProjectColor(result.url)}><BoltIcon /></span>
-        <span className="settings-project-name">{result.source}</span>
-        {result.installs > 0 && <span className="muted">{t('SkillsSettingsSection.installsCount', { value1: result.installs.toLocaleString(getLanguage()) })}</span>}
-        <span className="skill-repo-actions">
-          {installed
-            ? <><span className="muted">{t('InstalledAgentsSettings.installed')}</span>{canManage && <button type="button" className="button" onClick={() => onManage(installed.id)}>{t('SkillsSettingsSection.configure')}</button>}</>
-            : <button type="button" className="button" disabled={busy || blocked} onClick={() => void install()}>{busy ? t('SkillsSettingsSection.installing') : t('SettingsPage.install')}</button>}
-        </span>
-        <span className="settings-project-path mono" title={result.url}>{result.url}</span>
-      </div>
-      {result.skills.length > 0 && (
-        <div className="settings-skill-chips">
-          {result.skills.map((skill) => <span key={skill} className="settings-skill-chip">{skill}</span>)}
-        </div>
-      )}
-    </li>
-  )
+    </details>}
+  </li>
 }
 
 // Search skills.sh and install from its hits. The registry finds the repository; installing it
@@ -124,7 +97,7 @@ function SearchMarket({ repos, canManage, blocked, onManage }: { repos: readonly
 
   return (
     <>
-      <form className="settings-skill-install" onSubmit={(event) => void search(event)}>
+      <form className="settings-skill-install market-skill-search" onSubmit={(event) => void search(event)}>
         <input className="input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('SkillsSettingsSection.searchSkillsShPlaceholder')} aria-label={t('SkillsSettingsSection.searchTheSkillMarket')} spellCheck={false} autoComplete="off" />
         <button type="submit" className="button" disabled={searching || !query.trim()}>{searching ? t('SkillsSettingsSection.searching') : t('SkillsSettingsSection.search')}</button>
         {canClear && <button type="button" className="button" onClick={clear}>{t('SidebarSearch.clear')}</button>}
@@ -132,7 +105,7 @@ function SearchMarket({ repos, canManage, blocked, onManage }: { repos: readonly
       <p className="settings-note">{t('SkillsSettingsSection.resultsFromSkillsShInstallsTheWholeRepository')}</p>
       {results !== null && (results.length === 0
         ? <p className="settings-empty">{t('SkillsSettingsSection.noMatchingSkillsFound')}</p>
-        : <ul className="settings-project-list skill-catalog">{results.map((result) => <SearchRow key={result.url} result={result} installed={installedRepo(result)} canManage={canManage} blocked={blocked} onManage={onManage} />)}</ul>)}
+        : <ul className="market-grid">{results.map((result) => <SkillCard key={result.url} repo={result} installed={installedRepo(result)} canManage={canManage} blocked={blocked} onManage={onManage} />)}</ul>)}
     </>
   )
 }
@@ -241,7 +214,7 @@ export function SkillsSettingsSection({ discover = false }: { discover?: boolean
           <>
           <div className="settings-list-toolbar"><input className="input" type="search" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder={t('SkillsSettingsSection.filterInstalled')} aria-label={t('SkillsSettingsSection.filterInstalled')} /></div>
           <p className="settings-list-count" role="status">{t('SkillsSettingsSection.filteredCount', { count: visible.length, total: repos.length })}</p>
-          <ul className="settings-project-list">
+          <ul className="market-grid">
             {visible.map((repo) => <SkillRepoSettings key={repo.id} repo={repo} managed={managed} fallback={fallback} onConfigure={() => onManage(repo.id)} />)}
           </ul>
           {visible.length === 0 && <div className="settings-filter-empty"><p>{t('SkillsSettingsSection.noMatchingSkillsFound')}</p><button type="button" className="button ghost" onClick={() => setFilter('')}>{t('SidebarSearch.clear')}</button></div>}
@@ -261,8 +234,8 @@ export function SkillsSettingsSection({ discover = false }: { discover?: boolean
         )}
         {active === 'recommended' && recommended === null && <progress aria-label={labels.recommended} />}
         {active === 'recommended' && recommended !== null && (
-          <ul className="settings-project-list skill-catalog">
-            {suggested.map((repo) => <RecommendedRow key={repo.url} repo={repo} installed={repos.find((each) => skillRepositoryUrl(each.url) === skillRepositoryUrl(repo.url))} canManage={managed} blocked={gitMissing} onManage={onManage} />)}
+          <ul className="market-grid">
+            {suggested.map((repo) => <SkillCard key={repo.url} repo={repo} installed={repos.find((each) => skillRepositoryUrl(each.url) === skillRepositoryUrl(repo.url))} canManage={managed} blocked={gitMissing} onManage={onManage} />)}
           </ul>
         )}
         {searchSupported && <div hidden={active !== 'search'}><SearchMarket repos={repos} canManage={managed} blocked={gitMissing} onManage={onManage} /></div>}

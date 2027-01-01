@@ -2206,6 +2206,8 @@ export interface MessageValues {
   "SkillsSettingsSection.localRefresh": NoValues
   "SkillsSettingsSection.localLoading": { place: string; host: unknown }
   "SkillsSettingsSection.localEmpty": NoValues
+  "SkillsSettingsSection.includedCount": { count: number }
+  "SkillsSettingsSection.matchingCount": { count: number }
   "SkillsSettingsSection.localCount": { count: unknown }
   "SkillsSettingsSection.localLoadedBy": { value1: unknown }
   "SkillsSettingsSection.localSameName": { value1: unknown; value2: unknown }

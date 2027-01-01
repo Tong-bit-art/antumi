@@ -1,3 +1,4 @@
+import { MarketCardHead } from './MarketCardHead'
 import { SupportActions } from './ContactAuthor'
 import { localized, t, tr, translation } from '../i18n'
 import { mcpProbeErrorText } from '../mcp-probe-text'
@@ -304,22 +305,21 @@ function ServerRow({ server, probe, onProbe, onEdit }: { server: McpServer; prob
     try { await action() } finally { setBusy(false) }
   }
   return (
-    <article className="mcp-server-entry">
-      <div className="settings-row">
-        <div className="settings-row-text">
-          <div className="settings-entry-title"><span id={labelId} className="settings-row-label mono">{server.name}</span>
-            <span className="settings-state-pill">{pluginTools ? t('McpSettingsSection.pluginTools') : server.transport.type === 'stdio' ? t('McpSettingsSection.localCommand') : t('McpSettingsSection.remoteUrl')}</span>
-            <span className="settings-state-pill">{server.enabled ? t('McpSettingsSection.enabled') : t('McpSettingsSection.disabled')}</span>
-            {server.signedIn && <span className="settings-state-pill">{t('McpSettingsSection.signedIn')}</span>}
-            {server.pluginId && <PluginOriginPill pluginId={server.pluginId} />}
-          </div>
-          {pluginTools ? toolNames && <p className="settings-row-description">{toolNames}</p> : <p className="settings-row-description mono mcp-summary" title={summary(server)}>{summary(server)}</p>}
-          <p className="settings-row-description">
-            {server.agents.length ? t('McpSettingsSection.sharedWith', { value1: server.agents.map(agentLabel).join(t('labels.listSeparator')) }) : t('McpSettingsSection.notSharedWithAnyAgent')}
-            {keys.length > 0 && ` · ${server.transport.type === 'stdio' ? t('McpSettingsSection.environmentVariables') : t('McpSettingsSection.requestHeaders')} ${keys.join(t('labels.listSeparator'))}`}
-          </p>
-        </div>
-        <Toggle labelId={labelId} checked={server.enabled} disabled={busy} onChange={(enabled) => void run(() => perform((rpc) => rpc.call('mcpServers.setEnabled', { name: server.name, enabled })))} />
+    <article className="market-card mcp-server-entry">
+      <MarketCardHead icon={<PlugIcon />} identity={server.name} name={server.name} labelId={labelId}
+        meta={<>
+          <span>{pluginTools ? t('McpSettingsSection.pluginTools') : server.transport.type === 'stdio' ? t('McpSettingsSection.localCommand') : t('McpSettingsSection.remoteUrl')}</span>
+          <span>{server.enabled ? t('McpSettingsSection.enabled') : t('McpSettingsSection.disabled')}</span>
+          {server.signedIn && <span>{t('McpSettingsSection.signedIn')}</span>}
+        </>}
+        action={<Toggle labelId={labelId} checked={server.enabled} disabled={busy} onChange={(enabled) => void run(() => perform((rpc) => rpc.call('mcpServers.setEnabled', { name: server.name, enabled })))} />} />
+      <div className="market-card-summary">
+        {server.pluginId && <PluginOriginPill pluginId={server.pluginId} />}
+        {pluginTools ? toolNames && <p className="settings-row-description">{toolNames}</p> : <p className="settings-row-description mono mcp-summary" title={summary(server)}>{summary(server)}</p>}
+        <p className="settings-row-description">
+          {server.agents.length ? t('McpSettingsSection.sharedWith', { value1: server.agents.map(agentLabel).join(t('labels.listSeparator')) }) : t('McpSettingsSection.notSharedWithAnyAgent')}
+          {keys.length > 0 && ` · ${server.transport.type === 'stdio' ? t('McpSettingsSection.environmentVariables') : t('McpSettingsSection.requestHeaders')} ${keys.join(t('labels.listSeparator'))}`}
+        </p>
       </div>
       <div className="mcp-server-feedback">
       {probe ? <ProbeResult probe={probe} /> : <p className="settings-note">{t('McpSettingsSection.notTested')}</p>}
@@ -463,7 +463,7 @@ export function McpSettingsSection() {
         <button type="button" className="button" onClick={() => setImporting(true)}>{t('McpSettingsSection.importFromClaudeCodexCursor')}</button>
         <button type="button" className="button primary" onClick={() => setDraft(NEW_DRAFT)}>{t('McpSettingsSection.addServer')}</button>
       </div></div>
-      <SettingsGroup>{servers.map((server) => <ServerRow key={server.name} server={server} probe={probes[server.name]?.updatedAt === server.updatedAt ? probes[server.name]?.result : undefined} onProbe={() => void probe(server.name)} onEdit={() => setDraft(draftOf(server))} />)}</SettingsGroup>
+      <div className="market-grid">{servers.map((server) => <ServerRow key={server.name} server={server} probe={probes[server.name]?.updatedAt === server.updatedAt ? probes[server.name]?.result : undefined} onProbe={() => void probe(server.name)} onEdit={() => setDraft(draftOf(server))} />)}</div>
       </>}
       <details className="settings-disclosure" open={servers.length === 0}><summary>{t('McpSettingsSection.sharingHelp')}</summary><p className="settings-note">{t('McpSettingsSection.agentConfigurationsStayUntouchedAndTheirExistingServers')}</p></details>
     </>

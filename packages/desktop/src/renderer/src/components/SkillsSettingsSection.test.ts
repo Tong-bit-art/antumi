@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StateCreator } from 'zustand'
 import { Conversation, type SkillRepo } from '@antumi/protocol'
 import { useWindow } from '../window-store'
-import { activeSkillAddTab, skillAddTabs, SkillsSettingsSection } from './SkillsSettingsSection'
+import { activeSkillAddTab, skillAddTabs, SkillCard, SkillsSettingsSection } from './SkillsSettingsSection'
 import { testCore, renderToStaticMarkup } from '../test-host'
 
 vi.hoisted(() => {
@@ -33,9 +33,34 @@ beforeEach(() => {
 })
 
 describe('SkillsSettingsSection', () => {
+  it('keeps the repository owner and installation count out of the card title and action', () => {
+    const source = 'heygen-com/hyperframes'
+    const html = renderToStaticMarkup(createElement(SkillCard, {
+      repo: { source, url: 'https://github.com/' + source, installs: 2087700, skills: ['slideshow'] },
+      installed: undefined, canManage: true, blocked: false, onManage: () => {}
+    }))
+    expect(html).toContain('title="hyperframes">hyperframes</strong>')
+    expect(html).toContain('>heygen-com/hyperframes</p>')
+    expect(html).toMatch(/market-card-meta[^>]*>2,087,700 次安装<\/div><\/div><button[^>]*class="market-get"/)
+    expect(html).toContain('<details class="market-card-skills"><summary>匹配 1 个技能</summary>')
+    expect(html).toContain('>slideshow</span>')
+  })
+
+  it('keeps recommended skills collapsed and omits the repository address', () => {
+    const url = 'https://github.com/kepano/obsidian-skills'
+    const html = renderToStaticMarkup(createElement(SkillCard, {
+      repo: { name: 'Obsidian', url, homepage: url, license: 'MIT', description: 'Notes', skills: ['obsidian-markdown', 'json-canvas'] },
+      installed: undefined, canManage: true, blocked: false, onManage: () => {}
+    }))
+    expect(html).not.toContain(url)
+    expect(html).toContain('<details class="market-card-skills"><summary>包含 2 个技能</summary>')
+    expect(html).toContain('>json-canvas</span>')
+  })
+
   it('puts installed skills and installation routes in one navigation group', () => {
     testCore.setState({ skillRepos: [repo('https://github.com/kepano/obsidian-skills')] })
     const html = renderToStaticMarkup(createElement(SkillsSettingsSection))
+    expect(html).toContain('<ul class="market-grid"><li class="market-card">')
     expect(html.match(/class="settings-card"/g)).toHaveLength(2)
     expect(html.match(/role="radiogroup"/g)).toHaveLength(1)
     expect(html).toContain('已安装 · 1')

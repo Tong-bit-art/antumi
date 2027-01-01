@@ -2331,6 +2331,8 @@
     "localRefresh": "Refresh",
     "localLoading": "Reading the skills {place, select, there {on {host}} other {on this machine}}…",
     "localEmpty": "The agents' own skill folders hold no skills yet.",
+    "includedCount": "{count, plural, one {Includes # skill} other {Includes # skills}}",
+    "matchingCount": "{count, plural, one {# matching skill} other {# matching skills}}",
     "localCount": "{count} skills",
     "localLoadedBy": "Loaded by {value1}",
     "localSameName": "{value1}: Antumi also enables a skill of this name for {value2}, which then has two.",

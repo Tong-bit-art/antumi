@@ -2331,6 +2331,8 @@
     "localRefresh": "Atualizar",
     "localLoading": "Lendo as habilidades {place, select, there {em {host}} other {nesta máquina}}…",
     "localEmpty": "As próprias pastas de habilidades dos agentes ainda não contêm habilidades.",
+    "includedCount": "{count, plural, one {Inclui # habilidade} other {Inclui # habilidades}}",
+    "matchingCount": "{count, plural, one {# habilidade correspondente} other {# habilidades correspondentes}}",
     "localCount": "{count} habilidades",
     "localLoadedBy": "Carregado por {value1}",
     "localSameName": "{value1}: o Antumi também habilita uma habilidade com este nome para {value2}; agora há duas.",

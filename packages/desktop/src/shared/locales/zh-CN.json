@@ -2331,6 +2331,8 @@
     "localRefresh": "刷新",
     "localLoading": "正在读取{place, select, there { {host} 上的技能} other {本机技能}}……",
     "localEmpty": "Agent 的全局技能目录里还没有技能。",
+    "includedCount": "包含 {count} 个技能",
+    "matchingCount": "匹配 {count} 个技能",
     "localCount": "{count} 个技能",
     "localLoadedBy": "{value1} 会加载",
     "localSameName": "{value1}：Antumi 也给 {value2} 启用了同名技能，Agent 里会有两个。",
