@@ -6,7 +6,7 @@ import { mcpInitial, mcpMark, serverRuns } from '../mcp-marks'
 import { SearchIcon } from './icons'
 import { MarketCardHead } from './MarketCardHead'
 
-const CATEGORIES = ['code', 'test', 'deploy', 'database', 'work', 'create', 'web'] as const
+const CATEGORIES = ['work', 'product', 'create', 'growth', 'research', 'code', 'test', 'infra'] as const
 type Category = (typeof CATEGORIES)[number]
 
 // Whether a server already runs this entry, whichever version it was added at.
