@@ -816,7 +816,7 @@ if (host.has('conversations.archive')) await host.call('conversations.archive', 
 
 - `PluginTask`：`id`、`title`、`details`、`status`（`pending`、`running`、`review`、`done`、`abandoned`）、`agent`、`profileName`、`projects`（`path`、`branch`、`worktreePath`、`reference`，第一个是主项目）、`dependsOn`、`source`（来源事项）、`conversationId`、`awaitingInput`、`plugin`、`createdAt`、`updatedAt`。
 - `PluginConversation`：`id`、`title`、`agent`、`profileName`、`projects`、`taskId`、`routineId`、`state`（`stopped`、`starting`、`idle`、`running`、`waiting`）、`lastTurn`（`completed`、`interrupted`、`failed`）、`archived`、`pinned`、`source`、`plugin`、`readOnly`、`model`（下一轮用的模型，`null` 是智能体自己的默认）、`createdAt`、`updatedAt`。
-- `PluginChatItem`，按 `kind` 分：`user` 和 `assistant`（`text`、`truncated`，用户的还有 `images` 张数和 `plugin`，助手的有 `streaming`）、`tool`（`name`、`summary`、`status`、`excerpt`）、`turn`（`state`、`durationMs`、`failure`、`usage`）。
+- `PluginChatItem`，按 `kind` 分：`user` 和 `assistant`（`text`、`truncated`，用户的还有 `images` 张数和 `plugin`，助手的有 `streaming`）、`tool`（`name`、`summary`、`status`、`excerpt`）、`turn`（`state`、`durationMs`、`failure`、`usage`，其中 `usage` 含 `input`、`output`、`total`、`cacheRead`）。
 - `PluginPullRequest`：`project`、`number`、`url`、`headBranch`、`base`、`state`、`draft`、`title`、`mergeable`、`checks`、`fetchedAt`；还没读过的字段是 `null`。
 - `PluginPullRequestDetail`（`pullRequests.get` 的 `pullRequest`）：`host`（`github`、`gitlab`、`cnb`，以后可能有别的）、`repository`（`owner/name`）、`number`、`url`、`state`（`open`、`merged`、`closed`）、`draft`、`title`、`headBranch`、`headSha`、`base`、`mergeable`（`mergeable`、`conflicting`、`unknown`）、`mergedAt`、`updatedAt`。
 - `PluginPullRequestCheck`：`id`、`name`、`state`（`queued`、`running`、`success`、`failure`、`skipped`、`neutral`）、`conclusion`（平台自己的说法）、`url`、`completedAt`。
@@ -968,7 +968,7 @@ runPlugin({
 | `task.statusChanged` | 任务状态变了 | `taskId`、`before`、`after` | `tasks:read` |
 | `conversation.created` | 会话建好 | `conversationId`、`taskId` | `conversations:read` |
 | `conversation.archived` | 会话被归档 | `conversationId`、`taskId` | `conversations:read` |
-| `turn.ended` | 一轮对话结束 | `conversationId`、`taskId`、`outcome`（`completed`、`interrupted`、`failed`）、`failure`、`durationMs`、`usage`（`input`、`output`、`total`） | `conversations:read` |
+| `turn.ended` | 一轮对话结束 | `conversationId`、`taskId`、`outcome`（`completed`、`interrupted`、`failed`）、`failure`、`durationMs`、`usage`（`input`、`output`、`total`、`cacheRead`；未上报的项为 `null`，`cacheRead` 上报为 0 时就是 `0`） | `conversations:read` |
 | `request.waiting` | 智能体在等用户批准或回答 | `conversationId`、`taskId`、`kind`（`approval` 或 `question`） | `conversations:read` |
 | `pullRequest.changed` | 任务的 PR 状态变了 | `taskId`、`pullRequests`（`number`、`state`、`draft`） | `workspace:read` |
 | `source.itemArrived` | 任务来源同步到新事项 | `provider`、`instance`、`key` | `sources:read` |

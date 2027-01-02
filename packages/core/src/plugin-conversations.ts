@@ -73,7 +73,15 @@ export function pluginChatItem(item: ChatItem, plugin: (ref: string) => string |
       }
     }
     case 'turn': {
-      const usage = item.usage ? ('total' in item.usage ? { input: null, output: null, total: item.usage.total } : { input: item.usage.input, output: item.usage.output, total: item.usage.input + item.usage.output }) : null
+      // Null where the turn did not report a category: zero cache reads mean the provider reported none.
+      const cacheRead = item.metering && item.metering.models.length > 0 && item.metering.models.every((model) => model.cacheRead !== null)
+        ? item.metering.models.reduce((sum, model) => sum + (model.cacheRead ?? 0), 0)
+        : null
+      const usage = item.usage
+        ? ('total' in item.usage
+          ? { input: null, output: null, total: item.usage.total, cacheRead }
+          : { input: item.usage.input, output: item.usage.output, total: item.usage.input + item.usage.output, cacheRead })
+        : null
       return { ...base, kind: 'turn', state: TURN[item.state], durationMs: item.durationMs, failure: item.failureReason ?? (item.state === 'failed' ? 'failed' : null), usage }
     }
     default:
