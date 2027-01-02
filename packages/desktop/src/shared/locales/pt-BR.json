@@ -7802,7 +7802,7 @@
   },
   "CodexMinimalSettings": {
     "label": "Modo mínimo",
-    "description": "Conversas simples do Codex não recebem instruções, base de conhecimento, habilidades nem ferramentas do Antumi, nem previsões da próxima mensagem ou títulos automáticos; o Codex CLI mantém suas próprias configurações, servidores MCP, habilidades e permissões. Vale quando a conversa é iniciada novamente; tarefas delegadas, equipes e agentes salvos não mudam."
+    "description": "Conversas simples do Codex não recebem instruções, base de conhecimento, habilidades nem ferramentas do Antumi, nem previsões da próxima mensagem ou títulos automáticos; o Codex CLI mantém suas próprias configurações, servidores MCP, habilidades e permissões. Vale na próxima vez que a conversa for iniciada. Conversas de tarefas, delegações, equipes, agentes salvos, plugins e itens da caixa de entrada não mudam."
   },
   "CodexContextSettings": {
     "window": "Janela de contexto do modelo",

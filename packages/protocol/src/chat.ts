@@ -128,9 +128,8 @@ export const ChatSettings = z.object({
   // Null leaves the user's config.toml in charge. Older cores omit both.
   codexContextWindow: z.number().int().min(CODEX_CONTEXT_MIN).max(CODEX_CONTEXT_MAX).nullable().optional(),
   codexAutoCompactLimit: z.number().int().min(CODEX_CONTEXT_MIN).max(CODEX_CONTEXT_MAX).nullable().optional(),
-  // Whether plain Codex conversations run on Codex alone: no instructions, knowledge base, skills,
-  // Antumi tools, next-message predictions or automatic titles from Antumi, leaving the user's
-  // Codex setup to itself. Older cores omit it.
+  // Whether plain Codex conversations run on Codex alone, without Antumi's instructions, knowledge
+  // base, skills, tools, next-message predictions or automatic titles. Older cores omit it.
   codexMinimalMode: z.boolean().optional(),
   // Whether an agent that can may drive the user's own browser, signed in as they are (Claude Code
   // through Claude in Chrome), from its next start. Older cores omit it.

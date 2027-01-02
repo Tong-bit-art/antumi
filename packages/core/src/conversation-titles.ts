@@ -77,8 +77,7 @@ export class ConversationTitles {
   private mode: TitleNaming = 'off'
   private generate: TitleGenerator | null = null
   private handedText: HandedText = () => null
-  // Conversations Antumi leaves to their CLI (ChatSettings.codexMinimalMode): their rounds are
-  // counted as any other's, so turning it off later never names old history, but no title is asked.
+  // Chats in minimal mode: their rounds still count, so turning it off never names old history.
   private quiet: (conversation: Conversation) => boolean = () => false
   private readonly pending = new Map<string, object>()
 

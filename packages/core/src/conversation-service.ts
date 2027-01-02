@@ -328,7 +328,9 @@ export class ConversationService {
   private toolsOff: readonly AntumiToolGroup[] = []
   private claudeAutoCompactWindow: number | null = null
   private codexContext: { window?: number; compactLimit?: number } = {}
-  private codexMinimal = false
+  private minimalAgents: Partial<Record<AgentKind, boolean>> = {}
+  // What each live stage started with. In memory: one that outlived a core restart goes by the setting.
+  private readonly minimalStages = new Map<string, boolean>()
   private isolatedHistory: Record<string, boolean> = {}
   private agentDefaultModels: Partial<Record<AgentKind, AgentDefaultModel>> = {}
   private agentStartTimeoutSeconds: Partial<Record<AgentKind, number>> = {}
@@ -453,7 +455,7 @@ export class ConversationService {
   ) {
     this.worktreesRoot = worktreesRoot === null ? null : worktreeRoots(worktreesRoot)
     this.titles = new ConversationTitles(store, (conversation) => this.changed(conversation))
-    this.titles.setQuiet((conversation) => this.codexMinimalFor(conversation))
+    this.titles.setQuiet((conversation) => this.runsMinimal(conversation, this.store.activeStage(conversation.id)))
     this.chats = new ChatHost(daemon, sessionsRoot, attachments, {
       settled: (stage, items) => this.titles.observe(stage.conversationId, items),
       turnFailed: (stage, turn) => {
@@ -671,7 +673,10 @@ export class ConversationService {
     const turned = [...new Set([...Object.keys(before), ...Object.keys(byAgent)])].filter(isAgentKind).filter((agent) => (byAgent[agent] ?? false) !== (before[agent] ?? false))
     if (turned.length === 0) return
     const showing = this.store.list().filter((conversation) => turned.includes(conversation.agent) && this.chats.suggestion(conversation.id) !== null)
-    for (const agent of turned) this.chats.pauseSuggestions(agent, !(byAgent[agent] ?? false))
+    for (const agent of turned) this.chats.pauseSuggestions(agent, !(byAgent[agent] ?? false), (id) => {
+      const conversation = this.store.get(id)
+      return Boolean(conversation && this.runsMinimal(conversation, this.store.activeStage(id)))
+    })
     showing.forEach((conversation) => this.changed(conversation))
   }
 
@@ -698,16 +703,18 @@ export class ConversationService {
     this.codexContext = { ...(window === null ? {} : { window }), ...(compactLimit === null ? {} : { compactLimit }) }
   }
 
-  // Read at each start, and when a plain Codex chat would ask for an automatic title.
-  setCodexMinimal(enabled: boolean): void {
-    this.codexMinimal = enabled
+  // Read at each start: a running agent keeps what it started with.
+  setMinimalAgents(agents: Partial<Record<AgentKind, boolean>>): void {
+    this.minimalAgents = agents
   }
 
-  // A plain Codex chat used as Codex on its own (ChatSettings.codexMinimalMode): Antumi adds no
-  // instructions, knowledge base, skills, tools or predictions to it. Delegated, team, task,
-  // saved-agent and other managed conversations keep Antumi's tools and notes.
-  private codexMinimalFor(conversation: Pick<Conversation, 'agent' | 'profile' | 'taskId' | 'squadRunId' | 'agentCallId' | 'parentConversationId' | 'discussionId' | 'channel' | 'routineId' | 'helperOf' | 'plugin' | 'autoInvestigationId'>, agent: AgentKind = conversation.agent): boolean {
-    return this.codexMinimal && agent === 'codex' && !conversation.profile && !conversation.taskId && !conversation.squadRunId && !conversation.agentCallId && !conversation.parentConversationId && !conversation.discussionId && !conversation.channel && !conversation.routineId && !conversation.helperOf && !conversation.plugin && !conversation.autoInvestigationId
+  // A plain chat whose agent runs on its own (ChatSettings.codexMinimalMode): no instructions,
+  // knowledge base, skills, tools, predictions or titles of Antumi's. Only one the user opened for
+  // themselves: an issue's, a plugin's or a saved agent's is told to use those tools.
+  private runsMinimal(conversation: Conversation, stage: ConversationStage | null): boolean {
+    const started = stage ? this.minimalStages.get(stage.id) : undefined
+    return started ?? Boolean(this.minimalAgents[stage?.agent ?? conversation.agent] && ownEntry(conversation)
+      && !conversation.profile && !conversation.routineId && !conversation.channel && !conversation.plugin)
   }
 
   setIsolatedHistory(enabled: Record<string, boolean>): void {
@@ -768,7 +775,7 @@ export class ConversationService {
   pluginToolUse(id: string): PluginToolUse | null {
     const conversation = this.store.get(id)
     const stage = conversation && this.store.activeStage(id)
-    if (!stage || isLocked(conversation) || this.codexMinimalFor(conversation, stage.agent)) return null
+    if (!stage || isLocked(conversation) || this.runsMinimal(conversation, stage)) return null
     return { agent: stage.agent, readOnly: this.onlyReads(conversation, stage), selected: conversation.profile?.mcpServers ?? null }
   }
   setSkillsProvider(provider: (agent: AgentKind, selected?: readonly SkillRef[] | null) => Promise<GivenSkills | null>): void {
@@ -2935,7 +2942,8 @@ export class ConversationService {
     // Locked down for a chat platform's asker it starts so or not at all: no vault, no skills, none
     // of the user's MCP servers, and only an agent that says it can.
     const locked = isLocked(current) ? this.channelTools : null
-    const minimal = this.codexMinimalFor(current, agent)
+    const minimal = this.runsMinimal(current, stage)
+    this.minimalStages.set(stage.id, minimal)
     if (isLocked(current) && (!locked || !agentDescriptor(agent).capabilities.lockdown)) {
       this.store.deleteStage(stage.id)
       throw new Rejection('agent-no-lockdown', `${agentDescriptor(agent).label} cannot answer from a chat platform`)
@@ -3021,10 +3029,10 @@ export class ConversationService {
       ...(account?.env ? { account: { id: account.id, env: account.env } } : {})
     } : {
       ...(stage.backend ? { backend: stage.backend } : {}),
-      ...(minimal ? { minimal: true } : { instructions: [
-        this.roleInstructions(current, agent, undefined, stage.id), skipProjectConfig ? PROJECT_RULES_NOTE : '',
+      instructions: [
+        minimal ? '' : this.roleInstructions(current, agent, undefined, stage.id), skipProjectConfig ? PROJECT_RULES_NOTE : '',
         handoff?.historyOnly ? `这是原会话恢复后的新上下文。回答第一条消息前请先阅读 ${JSON.stringify(handoff.path)} 中的可见历史，仅用作背景。不要重放历史请求或命令，仅处理当前新消息。` : ''
-      ].filter(Boolean).join('\n\n') }),
+      ].filter(Boolean).join('\n\n'),
       ...(skipProjectConfig ? { skipProjectConfig } : {}),
       providerSessionId: stage.providerSessionId,
       resume,
@@ -3435,7 +3443,7 @@ export class ConversationService {
     const chosen = this.store.chatOptions(conversation.id)
     // Locked down for an asker: the channel it answers, whose tools and prompt it runs with.
     const locked = isLocked(conversation) ? conversation.channel : null
-    const minimal = this.codexMinimalFor(conversation, stage.agent)
+    const minimal = this.runsMinimal(conversation, stage)
     const mcp = locked ? this.channelTools?.mcp(conversation.id) : minimal ? undefined : this.mcp?.(conversation.id)
     let permissionMode = isHelper(conversation) && chosen.permissionMode && !helperAllowsMode(chosen.permissionMode) ? 'ask' : chosen.permissionMode
     const adapter = adapterOf(stage.agent)
@@ -3503,13 +3511,13 @@ export class ConversationService {
         readOnly: !stage.planOnly && fenced,
         allowBypass,
         promptSuggestions: minimal ? false : this.promptSuggestions[stage.agent] ?? false,
-        ...(this.beforeTool?.size && stage.endedAt == null && !minimal ? { watchedTools: this.beforeTool.kinds(conversation) } : {}),
+        ...(this.beforeTool?.size && stage.endedAt == null ? { watchedTools: this.beforeTool.kinds(conversation) } : {}),
         preferred: { permissionMode, ...remembered.preferred },
         keepImage: (data) => this.keepImage(data),
         todos: !minimal && this.userTodos && !conversation.discussionId && !conversation.parentConversationId && !locked,
-        ...(knowledgeBase && !minimal ? { knowledgeBase } : {}),
+        ...(knowledgeBase ? { knowledgeBase } : {}),
         ...(userMcp.length ? { userMcp } : {}),
-        ...(skills && !minimal ? { skills } : {}),
+        ...(skills ? { skills } : {}),
         ...(onProvider ? { providerModels: onProvider } : {})
       }
     }
@@ -5480,6 +5488,7 @@ export class ConversationService {
       if (stage?.sessionId === sessionId) this.store.endStage(stage.id, stopped ? null : exitCode)
       if (stage) this.stageSignIns.delete(stage.id)
       if (stage) this.readOnlyMcp.delete(stage.id)
+      if (stage) this.minimalStages.delete(stage.id)
       void this.importHooks?.after(current.id).catch((error: unknown) => console.error('[antumi-core] observing imported session failed:', error))
       this.changed(this.store.update(current.id, { sessionId: null }))
     }

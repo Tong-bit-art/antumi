@@ -7802,7 +7802,7 @@
   },
   "CodexMinimalSettings": {
     "label": "纯净模式",
-    "description": "普通 Codex 会话不注入 Antumi 的提示词、知识库、技能和工具，也不请求下一条消息预测和自动标题，只保留 Codex CLI 自己的配置、MCP、技能和权限。重新开始会话后生效；派发任务、团队和保存的智能体不受影响。"
+    "description": "普通 Codex 会话不注入 Antumi 的提示词、知识库、技能和工具，也不请求下一条消息预测和自动标题，只保留 Codex CLI 自己的配置、MCP、技能和权限。下次启动会话时生效；任务、委派、团队、保存的智能体、插件和收件箱事项的会话不受影响。"
   },
   "CodexContextSettings": {
     "window": "模型上下文窗口",

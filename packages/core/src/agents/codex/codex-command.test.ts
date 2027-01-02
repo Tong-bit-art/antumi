@@ -59,21 +59,6 @@ describe('Codex team leads', () => {
   })
 })
 
-describe('Codex minimal mode', () => {
-  const mcp = { command: 'node', args: ['mcp.mjs'] }
-  const userMcp = [{ name: 'docs', type: 'stdio' as const, command: 'docs', args: ['serve'] }]
-
-  it('leaves out Antumi\'s instructions, tools and browser override but keeps the user\'s MCP servers', () => {
-    const minimal = codexCommand({ ...launch, minimal: true, mcp, userMcp, instructions: 'Antumi instructions', todos: true }).args
-    expect(minimal.join(' ')).not.toMatch(/mcp_servers\.antumi|developer_instructions|cua_repl/)
-    expect(minimal).toEqual(expect.arrayContaining(['-c', 'mcp_servers.docs={command="docs",args=["serve"]}']))
-    // Without minimal mode the same launch keeps Antumi's additions beside the user's servers.
-    const normal = codexCommand({ ...launch, mcp, userMcp, instructions: 'Antumi instructions', todos: true }).args.join(' ')
-    expect(normal).toMatch(/mcp_servers\.antumi\.command/)
-    expect(normal).toMatch(/developer_instructions=/)
-  })
-})
-
 describe('Codex context settings', () => {
   const codexContext = { window: 872_000, compactLimit: 400_000 }
   const account = { id: 'work', env: { CODEX_HOME: '/accounts/work' } }

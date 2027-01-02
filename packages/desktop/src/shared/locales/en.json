@@ -7802,7 +7802,7 @@
   },
   "CodexMinimalSettings": {
     "label": "Minimal mode",
-    "description": "Plain Codex chats get none of Antumi’s instructions, knowledge base, skills or tools, and no next-message predictions or automatic titles; Codex CLI keeps its own config, MCP servers, skills and permissions. Takes effect when a chat starts again; delegated tasks, teams and saved agents are unchanged."
+    "description": "Plain Codex chats get none of Antumi’s instructions, knowledge base, skills or tools, and no next-message predictions or automatic titles; Codex CLI keeps its own config, MCP servers, skills and permissions. Takes effect the next time a chat starts. Conversations of tasks, delegations, teams, saved agents, plugins and inbox items are unchanged."
   },
   "CodexContextSettings": {
     "window": "Model context window",
