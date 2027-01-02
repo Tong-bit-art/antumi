@@ -66,6 +66,7 @@ import { agentDescriptor, AgentProfile, ALLOW_SITE_ALWAYS, branchSwitchMessage, 
 import { MAX_FRAME_BYTES } from '@antumi/protocol/mobile'
 import * as chatCatalog from './chat-catalog'
 import { codex } from './agents/codex/codex-adapter'
+import { CodexAppServer } from './agents/codex/codex-app-server'
 import { launchDir } from './stage-launch'
 
 // The store an image a message names is looked up in; made on the way in.
@@ -2293,6 +2294,25 @@ describe('ConversationService', () => {
   describe('Codex encrypted context recovery', () => {
     const rejected = JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', code: 'invalid_encrypted_content' }, status: 400 })
 
+    it('still points a chat in minimal mode at its history', async () => {
+      service.setMinimalAgents({ codex: true })
+      const chat = await codexOpens(service.create('codex', []))
+      say(chat.id, 'user', 'previous question')
+      await service.send(chat.id, 'publish once')
+      const error = { message: rejected }
+      daemon.emit(chat.sessionId!, { method: 'turn/started', params: { threadId: 'thread-1', turn: { id: 'turn-1', status: 'inProgress' } } })
+      daemon.emit(chat.sessionId!, { method: 'turn/completed', params: { threadId: 'thread-1', turn: { id: 'turn-1', status: 'failed', error } } })
+      await vi.waitFor(() => expect(daemon.spawns).toHaveLength(2))
+      const instructions = daemon.spawns[1]!.args.find((arg) => arg.startsWith('developer_instructions='))
+      expect(instructions).toContain(`recovery-${service.stages(chat.id)[1]!.id}.md`)
+      expect(daemon.spawns[1]!.args.join(' ')).not.toContain('mcp_servers.antumi')
+      await vi.waitFor(() => expect(daemon.written('pipe-2')).toContainEqual(expect.objectContaining({ method: 'initialize' })))
+      daemon.emit('pipe-2', { id: 'antumi-init', result: {} })
+      await vi.waitFor(() => expect(daemon.written('pipe-2')).toContainEqual(expect.objectContaining({ method: 'thread/start' })))
+      daemon.emit('pipe-2', { id: 'antumi-thread', result: { thread: { id: 'fresh-thread' } } })
+      await vi.waitFor(() => expect(service.chatPage(chat.id).items).toContainEqual(expect.objectContaining({ kind: 'notice', id: 'session-recovered' })))
+    })
+
     it.each(['/compact', 'publish once'])('opens one fresh thread without replaying %s or releasing held messages', async (text) => {
       const chat = await codexOpens(service.create('codex', []))
       const old = chat.sessionId!
@@ -4069,6 +4089,60 @@ describe('ConversationService', () => {
     await settle()
     expect(prompts).toHaveLength(2)
     expect(service.get(created.id)).toMatchObject({ title: '我的会话', titleLocked: true })
+  })
+
+  it('keeps Antumi out of plain Codex conversations in minimal mode, while keeping the user\'s MCP servers', async () => {
+    service = serve(() => {}, () => ({ command: 'node', args: ['mcp.mjs'] }))
+    service.setMinimalAgents({ codex: true })
+    service.setPromptSuggestions({ claude: true, codex: true })
+    const skills = vi.fn(async () => ({ dir: path.join(root, 'bundle') }))
+    const mcp = vi.fn((agent: string) => agent === 'codex' ? [{ name: 'docs', type: 'stdio' as const, command: 'docs', args: ['serve'] }] : [])
+    service.setSkillsProvider(skills)
+    service.setUserMcpProvider(mcp)
+    const command = vi.spyOn(codex, 'command')
+    const driver = vi.spyOn(codex, 'createDriver')
+    const plain = await codexOpens(service.create('codex', []))
+    expect(skills).not.toHaveBeenCalled()
+    expect(mcp).toHaveBeenCalledWith('codex', false, undefined)
+    const launch = command.mock.calls.at(-1)![0]
+    expect(launch).toMatchObject({ instructions: '', todos: false, userMcp: [{ name: 'docs', type: 'stdio', command: 'docs', args: ['serve'] }] })
+    expect(launch.mcp).toBeUndefined()
+    const driverOptions = driver.mock.calls.at(-1)![1]
+    expect(driverOptions).toMatchObject({ promptSuggestions: false })
+    expect(driverOptions.mcp).toBeUndefined()
+    expect(driverOptions.instructions).toBeUndefined()
+    const args = daemon.spawns.at(-1)!.args.join(' ')
+    expect(args).not.toMatch(/mcp_servers\.antumi|developer_instructions|cua_repl/)
+    expect(args).toContain('mcp_servers.docs={command="docs",args=["serve"]}')
+
+    // The predictions' own switch does not bring them to a chat that started without.
+    const pause = vi.spyOn(CodexAppServer.prototype, 'pauseSuggestions')
+    service.setPromptSuggestions({ claude: true, codex: false })
+    service.setPromptSuggestions({ claude: true, codex: true })
+    expect(pause.mock.calls).toEqual([[true], [true]])
+
+    // Turning it off restores Antumi's own additions for the next conversation.
+    service.setMinimalAgents({ codex: false })
+    await codexOpens(service.create('codex', []), 'thread-2')
+    const normal = daemon.spawns.at(-1)!.args.join(' ')
+    expect(normal).toContain('mcp_servers.antumi.command=')
+    expect(normal).toMatch(/developer_instructions=/)
+    // Each running one goes on with what it started with.
+    service.setPluginTools({ server: () => null, recordNames: () => [] })
+    expect(service.pluginToolUse(plain.id)).toBeNull()
+    service.setMinimalAgents({ codex: true })
+    expect(service.pluginToolUse(service.list().find((each) => each.id !== plain.id)!.id)).not.toBeNull()
+  })
+
+  it('keeps Antumi\'s tools and notes in an issue\'s Codex conversation in minimal mode', async () => {
+    service = serve(() => {}, () => ({ command: 'node', args: ['mcp.mjs'] }))
+    service.setMinimalAgents({ codex: true })
+    const source = { provider: 'demo', instance: 'default', name: 'Demo', key: 'D-1', url: 'https://demo.test/D-1' }
+    const opened = await service.openInvestigation('codex', [], undefined, {}, { source, title: 'Crash' })
+    await codexOpens(service.beginInvestigation(opened.id, { title: 'Crash', brief: 'the brief', readable: [] }, 'Look into D-1'))
+    const args = daemon.spawns.at(-1)!.args.join(' ')
+    expect(args).toContain('mcp_servers.antumi.command=')
+    expect(args).toMatch(/developer_instructions=/)
   })
 
   it('shows a Claude chat\'s suggested next message while it is idle, as long as the settings want one', async () => {

@@ -567,10 +567,11 @@ export class ChatHost {
   }
 
   // For every running stage of the agent at once: the setting is the agent's, not one conversation's.
-  pauseSuggestions(agent: AgentKind, paused: boolean): void {
+  // without: conversations that go without them whatever the setting.
+  pauseSuggestions(agent: AgentKind, paused: boolean, without: (conversationId: string) => boolean = () => false): void {
     for (const live of this.lives.values()) {
       if (!live.attached || live.agent !== agent) continue
-      const frames = live.driver.pauseSuggestions?.(paused) ?? []
+      const frames = live.driver.pauseSuggestions?.(paused || without(live.conversationId)) ?? []
       frames.forEach((frame) => void this.write(live, frame).catch(ignore))
       this.flush(live)
     }
