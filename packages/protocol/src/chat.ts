@@ -520,8 +520,9 @@ export const ChatItem = z.discriminatedUnion('kind', [
     metering: ModelMetering.optional(),
     smallModelCost: SmallModelCost.optional(),
     // Tokens the turn sent and received, where the agent reports them; older cores leave it out.
+    // cacheRead: how much of input came from the prompt cache, said where metering counts more than the turn.
     usage: z.union([
-      z.object({ input: z.number(), output: z.number() }),
+      z.object({ input: z.number(), output: z.number(), cacheRead: z.number().optional() }),
       z.object({ total: z.number() })
     ]).nullable().optional(),
     // The turn began on its own, not from a message: something the agent left working in the

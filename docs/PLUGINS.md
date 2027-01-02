@@ -254,7 +254,7 @@ npm run check
 
 `normalizeSettings` 负责校验和规范化地址，包括平台是否支持自定义域名、端口或部署子目录。`bindsCredential: true` 会在地址变更时退出登录；Token 等密钥通过登录问答获取，不做成设置字段。需要环境变量时，同时写进 manifest 的 `env` 白名单和 `envCredential` 实现。
 
-`engines.antumi` 写的是**插件接口版本**的范围，不是 Antumi 自己的版本号：0.23.4 及以前两者相同，从 Antumi 0.24.0 起，接口版本单独编号（`packages/protocol/src/plugin-engines.ts` 的 `PLUGIN_INTERFACE_VERSION`，现在是 0.27.0），Antumi 换编号方式不影响已有插件。插件能用的东西有新增时升第二位，有不兼容的改动时升到 1.0.0，所以上限写 `<1.0.0`。已有的范围照常有效，不用改。下限按实际验证过的接口版本填写，不要直接沿用模板范围。协议都是 v1，也可能只有较新的宿主支持图片等可选能力。
+`engines.antumi` 写的是**插件接口版本**的范围，不是 Antumi 自己的版本号：0.23.4 及以前两者相同，从 Antumi 0.24.0 起，接口版本单独编号（`packages/protocol/src/plugin-engines.ts` 的 `PLUGIN_INTERFACE_VERSION`，现在是 0.28.0），Antumi 换编号方式不影响已有插件。插件能用的东西有新增时升第二位，有不兼容的改动时升到 1.0.0，所以上限写 `<1.0.0`。已有的范围照常有效，不用改。下限按实际验证过的接口版本填写，不要直接沿用模板范围。协议都是 v1，也可能只有较新的宿主支持图片等可选能力。
 
 ### 3. 实现来源接口
 
@@ -816,7 +816,7 @@ if (host.has('conversations.archive')) await host.call('conversations.archive', 
 
 - `PluginTask`：`id`、`title`、`details`、`status`（`pending`、`running`、`review`、`done`、`abandoned`）、`agent`、`profileName`、`projects`（`path`、`branch`、`worktreePath`、`reference`，第一个是主项目）、`dependsOn`、`source`（来源事项）、`conversationId`、`awaitingInput`、`plugin`、`createdAt`、`updatedAt`。
 - `PluginConversation`：`id`、`title`、`agent`、`profileName`、`projects`、`taskId`、`routineId`、`state`（`stopped`、`starting`、`idle`、`running`、`waiting`）、`lastTurn`（`completed`、`interrupted`、`failed`）、`archived`、`pinned`、`source`、`plugin`、`readOnly`、`model`（下一轮用的模型，`null` 是智能体自己的默认）、`createdAt`、`updatedAt`。
-- `PluginChatItem`，按 `kind` 分：`user` 和 `assistant`（`text`、`truncated`，用户的还有 `images` 张数和 `plugin`，助手的有 `streaming`）、`tool`（`name`、`summary`、`status`、`excerpt`）、`turn`（`state`、`durationMs`、`failure`、`usage`，其中 `usage` 含 `input`、`output`、`total`、`cacheRead`）。
+- `PluginChatItem`，按 `kind` 分：`user` 和 `assistant`（`text`、`truncated`，用户的还有 `images` 张数和 `plugin`，助手的有 `streaming`）、`tool`（`name`、`summary`、`status`、`excerpt`）、`turn`（`state`、`durationMs`、`failure`、`usage`，含 `input`、`output`、`total`、`cacheRead`）。`cacheRead` 是 `input` 里从提示缓存读取的部分，两者相除就是缓存命中率；不知道时是 `null`，`0` 是确实没有命中。需要插件接口 0.28.0，旧 Antumi 没有这个字段。
 - `PluginPullRequest`：`project`、`number`、`url`、`headBranch`、`base`、`state`、`draft`、`title`、`mergeable`、`checks`、`fetchedAt`；还没读过的字段是 `null`。
 - `PluginPullRequestDetail`（`pullRequests.get` 的 `pullRequest`）：`host`（`github`、`gitlab`、`cnb`，以后可能有别的）、`repository`（`owner/name`）、`number`、`url`、`state`（`open`、`merged`、`closed`）、`draft`、`title`、`headBranch`、`headSha`、`base`、`mergeable`（`mergeable`、`conflicting`、`unknown`）、`mergedAt`、`updatedAt`。
 - `PluginPullRequestCheck`：`id`、`name`、`state`（`queued`、`running`、`success`、`failure`、`skipped`、`neutral`）、`conclusion`（平台自己的说法）、`url`、`completedAt`。
@@ -968,7 +968,7 @@ runPlugin({
 | `task.statusChanged` | 任务状态变了 | `taskId`、`before`、`after` | `tasks:read` |
 | `conversation.created` | 会话建好 | `conversationId`、`taskId` | `conversations:read` |
 | `conversation.archived` | 会话被归档 | `conversationId`、`taskId` | `conversations:read` |
-| `turn.ended` | 一轮对话结束 | `conversationId`、`taskId`、`outcome`（`completed`、`interrupted`、`failed`）、`failure`、`durationMs`、`usage`（`input`、`output`、`total`、`cacheRead`；未上报的项为 `null`，`cacheRead` 上报为 0 时就是 `0`） | `conversations:read` |
+| `turn.ended` | 一轮对话结束 | `conversationId`、`taskId`、`outcome`（`completed`、`interrupted`、`failed`）、`failure`、`durationMs`、`usage`（`input`、`output`、`total`、`cacheRead`，含义同 `PluginChatItem`） | `conversations:read` |
 | `request.waiting` | 智能体在等用户批准或回答 | `conversationId`、`taskId`、`kind`（`approval` 或 `question`） | `conversations:read` |
 | `pullRequest.changed` | 任务的 PR 状态变了 | `taskId`、`pullRequests`（`number`、`state`、`draft`） | `workspace:read` |
 | `source.itemArrived` | 任务来源同步到新事项 | `provider`、`instance`、`key` | `sources:read` |

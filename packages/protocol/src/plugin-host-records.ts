@@ -68,10 +68,10 @@ export const PLUGIN_TURN_STATES = ['completed', 'interrupted', 'failed'] as cons
 export const PluginTurnState = z.enum(PLUGIN_TURN_STATES)
 export type PluginTurnState = z.infer<typeof PluginTurnState>
 
-// Tokens a turn reported. cacheRead is what the provider said it read from its prompt cache, or null
-// when it did not report that: zero means a true zero, distinct from unreported.
+// Tokens a turn reported. cacheRead is the part of input read from the provider's prompt cache, null
+// where unknown: zero means a true zero. Antumi before interface 0.28.0 leaves it out.
 export const PluginTurnUsage = z.object({
-  input: z.number().nullable(), output: z.number().nullable(), total: z.number().nullable(), cacheRead: z.number().nullable()
+  input: z.number().nullable(), output: z.number().nullable(), total: z.number().nullable(), cacheRead: z.number().nullable().optional()
 })
 export type PluginTurnUsage = z.infer<typeof PluginTurnUsage>
 

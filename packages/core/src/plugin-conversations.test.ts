@@ -92,19 +92,33 @@ describe('plugin conversations', () => {
     expect(pluginConversation(conversation(patch)).state).toBe(state)
   })
 
+  it('tells how much of a turn\'s input came from the cache', () => {
+    const cacheRead = (usage: { input: number; output: number; cacheRead?: number }, reads?: (number | null)[]) => {
+      const turn = pluginChatItem({
+        ...base, id: 'turn:z', kind: 'turn', state: 'completed', error: null, durationMs: 1, usage,
+        ...(reads ? { metering: { models: reads.map((read, index) => ({ model: `m${index}`, input: 1000, output: 1, cacheRead: read, cacheWrite: 0, cacheWrite1h: 0, costUsd: null })), calls: reads.length, callsEstimated: false, reportedCostUsd: null } } : {})
+      }, () => null)
+      return turn?.kind === 'turn' ? turn.usage?.cacheRead : undefined
+    }
+    expect(cacheRead({ input: 2000, output: 2 }, [900, 100])).toBe(1000)
+    expect(cacheRead({ input: 2000, output: 2 }, [0, 0])).toBe(0)
+    expect(cacheRead({ input: 2000, output: 2 }, [5, null])).toBeNull()
+    expect(cacheRead({ input: 2000, output: 2 }, [])).toBeNull()
+    expect(cacheRead({ input: 2000, output: 2 })).toBeNull()
+    // Metering with a subagent's requests in it: their reads are no part of the turn's own input.
+    expect(cacheRead({ input: 1000, output: 1 }, [900, 900])).toBeNull()
+    expect(cacheRead({ input: 1000, output: 1, cacheRead: 900 }, [900, 900])).toBe(900)
+  })
+
   it('gives what was said without reasoning, raw tool output or image bytes', () => {
-    const metering = (reads: (number | null)[]) => ({
-      models: reads.map((cacheRead, index) => ({ model: `m${index}`, input: 10, output: 2, cacheRead, cacheWrite: 0, cacheWrite1h: 0, costUsd: null })),
-      calls: reads.length, callsEstimated: false, reportedCostUsd: null
-    })
     const items: ChatItem[] = [
       { ...base, id: 'u:r1', kind: 'user', text: 'x'.repeat(PLUGIN_TEXT_LIMIT + 5), images: [{ id: 'img', width: 1, height: 1 }] },
       { ...base, id: 'u:mine', kind: 'user', text: 'mine', images: [] },
       { ...base, id: 'th', kind: 'reasoning', text: 'private thoughts', streaming: false },
       { ...base, id: 'a', kind: 'assistant', text: 'answer', streaming: true },
       { ...base, id: 't', kind: 'tool', name: 'Bash', title: 'cat .env', description: null, input: 'cat .env', status: 'done', output: 'K'.repeat(5000), diffs: [] },
-      { ...base, id: 'turn:r1', kind: 'turn', state: 'completed', error: null, durationMs: 9, usage: { input: 3, output: 4 }, metering: metering([900, 100]) },
-      { ...base, id: 'turn:x', kind: 'turn', state: 'failed', error: 'boom', durationMs: null, usage: { total: 7 }, metering: metering([null]), failureReason: 'credentials-invalid' }
+      { ...base, id: 'turn:r1', kind: 'turn', state: 'completed', error: null, durationMs: 9, usage: { input: 3, output: 4 } },
+      { ...base, id: 'turn:x', kind: 'turn', state: 'failed', error: 'boom', durationMs: null, usage: { total: 7 }, failureReason: 'credentials-invalid' }
     ]
     const plugin = (ref: string) => (ref === 'r1' ? 'acme.board' : null)
     const mapped = items.map((item) => pluginChatItem(item, plugin))
@@ -118,13 +132,8 @@ describe('plugin conversations', () => {
     expect(mapped[4]).toMatchObject({ kind: 'tool', name: 'Bash', summary: 'cat .env', status: 'done', truncated: true })
     expect(mapped[4] && 'excerpt' in mapped[4] && mapped[4].excerpt?.length).toBe(PLUGIN_TOOL_EXCERPT)
     expect(mapped[4]).not.toHaveProperty('input')
-    expect(mapped[5]).toEqual({ kind: 'turn', id: 'turn:r1', at: 1, state: 'completed', durationMs: 9, failure: null, usage: { input: 3, output: 4, total: 7, cacheRead: 1000 } })
+    expect(mapped[5]).toEqual({ kind: 'turn', id: 'turn:r1', at: 1, state: 'completed', durationMs: 9, failure: null, usage: { input: 3, output: 4, total: 7, cacheRead: null } })
     expect(mapped[6]).toMatchObject({ state: 'failed', failure: 'credentials-invalid', usage: { input: null, output: null, total: 7, cacheRead: null } })
-    // Zero cache reads are reported as zero; one unreported model leaves the turn's cache reads unknown.
-    const turn = { ...base, id: 'turn:z', kind: 'turn' as const, state: 'completed' as const, error: null, durationMs: 1, usage: { input: 1, output: 1 } }
-    expect(pluginChatItem({ ...turn, metering: metering([0, 0]) }, plugin)).toMatchObject({ usage: { cacheRead: 0 } })
-    expect(pluginChatItem({ ...turn, metering: metering([5, null]) }, plugin)).toMatchObject({ usage: { cacheRead: null } })
-    expect(pluginChatItem({ ...turn }, plugin)).toMatchObject({ usage: { cacheRead: null } })
     expect(pluginChatItem({ ...base, id: 'q', kind: 'notice', level: 'info', text: 'n' } as const satisfies ChatItem, plugin)).toBeNull()
   })
 
