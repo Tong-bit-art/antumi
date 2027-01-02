@@ -44,6 +44,9 @@ export type AgentLaunch = {
   claudeAutoCompactWindow?: number
   // Codex's context window and compaction limit, where the user set them, on no provider.
   codexContext?: { window?: number; compactLimit?: number }
+  // A plain Codex chat in minimal mode: Antumi's own instructions, knowledge base, skills and
+  // tools are left out, as if Codex were used on its own behind Antumi's interface.
+  minimal?: boolean
   // Whether Antumi's tools for the user's to-dos come along, and the note on when to use them; unset is on.
   todos?: boolean
   // Whether Antumi's own step-progress tool is offered where the agent's headless CLI lacks one; unset is on.

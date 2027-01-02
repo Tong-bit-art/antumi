@@ -7800,6 +7800,10 @@
     "window": "Janela de compactação automática",
     "description": "Para conversas que usam {place, select, there {a configuração de {host}} other {a configuração local}}. Vazio mantém o ajuste do Claude Code. Vale na próxima inicialização do processo."
   },
+  "CodexMinimalSettings": {
+    "label": "Modo mínimo",
+    "description": "Conversas simples do Codex não recebem instruções, base de conhecimento, habilidades nem ferramentas do Antumi, nem previsões da próxima mensagem ou títulos automáticos; o Codex CLI mantém suas próprias configurações, servidores MCP, habilidades e permissões. Vale quando a conversa é iniciada novamente; tarefas delegadas, equipes e agentes salvos não mudam."
+  },
   "CodexContextSettings": {
     "window": "Janela de contexto do modelo",
     "windowDescription": "Vazio mantém o ajuste do Codex; limitado ao teto do modelo. Conversas com provedores de modelos não são afetadas.",

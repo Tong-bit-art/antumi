@@ -328,6 +328,7 @@ export class ConversationService {
   private toolsOff: readonly AntumiToolGroup[] = []
   private claudeAutoCompactWindow: number | null = null
   private codexContext: { window?: number; compactLimit?: number } = {}
+  private codexMinimal = false
   private isolatedHistory: Record<string, boolean> = {}
   private agentDefaultModels: Partial<Record<AgentKind, AgentDefaultModel>> = {}
   private agentStartTimeoutSeconds: Partial<Record<AgentKind, number>> = {}
@@ -452,6 +453,7 @@ export class ConversationService {
   ) {
     this.worktreesRoot = worktreesRoot === null ? null : worktreeRoots(worktreesRoot)
     this.titles = new ConversationTitles(store, (conversation) => this.changed(conversation))
+    this.titles.setQuiet((conversation) => this.codexMinimalFor(conversation))
     this.chats = new ChatHost(daemon, sessionsRoot, attachments, {
       settled: (stage, items) => this.titles.observe(stage.conversationId, items),
       turnFailed: (stage, turn) => {
@@ -696,6 +698,18 @@ export class ConversationService {
     this.codexContext = { ...(window === null ? {} : { window }), ...(compactLimit === null ? {} : { compactLimit }) }
   }
 
+  // Read at each start, and when a plain Codex chat would ask for an automatic title.
+  setCodexMinimal(enabled: boolean): void {
+    this.codexMinimal = enabled
+  }
+
+  // A plain Codex chat used as Codex on its own (ChatSettings.codexMinimalMode): Antumi adds no
+  // instructions, knowledge base, skills, tools or predictions to it. Delegated, team, task,
+  // saved-agent and other managed conversations keep Antumi's tools and notes.
+  private codexMinimalFor(conversation: Pick<Conversation, 'agent' | 'profile' | 'taskId' | 'squadRunId' | 'agentCallId' | 'parentConversationId' | 'discussionId' | 'channel' | 'routineId' | 'helperOf' | 'plugin' | 'autoInvestigationId'>, agent: AgentKind = conversation.agent): boolean {
+    return this.codexMinimal && agent === 'codex' && !conversation.profile && !conversation.taskId && !conversation.squadRunId && !conversation.agentCallId && !conversation.parentConversationId && !conversation.discussionId && !conversation.channel && !conversation.routineId && !conversation.helperOf && !conversation.plugin && !conversation.autoInvestigationId
+  }
+
   setIsolatedHistory(enabled: Record<string, boolean>): void {
     for (const agent of Object.keys({ ...this.isolatedHistory, ...enabled })) {
       if (isAgentKind(agent) && Boolean(this.isolatedHistory[agent]) !== Boolean(enabled[agent])) this.invalidateCli(agent)
@@ -754,7 +768,7 @@ export class ConversationService {
   pluginToolUse(id: string): PluginToolUse | null {
     const conversation = this.store.get(id)
     const stage = conversation && this.store.activeStage(id)
-    if (!stage || isLocked(conversation)) return null
+    if (!stage || isLocked(conversation) || this.codexMinimalFor(conversation, stage.agent)) return null
     return { agent: stage.agent, readOnly: this.onlyReads(conversation, stage), selected: conversation.profile?.mcpServers ?? null }
   }
   setSkillsProvider(provider: (agent: AgentKind, selected?: readonly SkillRef[] | null) => Promise<GivenSkills | null>): void {
@@ -2921,12 +2935,13 @@ export class ConversationService {
     // Locked down for a chat platform's asker it starts so or not at all: no vault, no skills, none
     // of the user's MCP servers, and only an agent that says it can.
     const locked = isLocked(current) ? this.channelTools : null
+    const minimal = this.codexMinimalFor(current, agent)
     if (isLocked(current) && (!locked || !agentDescriptor(agent).capabilities.lockdown)) {
       this.store.deleteStage(stage.id)
       throw new Rejection('agent-no-lockdown', `${agentDescriptor(agent).label} cannot answer from a chat platform`)
     }
     // Platform coding rules are prepared first and frozen per stage; failures never block launch.
-    if (!locked) {
+    if (!locked && !minimal) {
       const fixedChars = this.roleInstructions(current, agent, null, null).length
       const hasMemory = Boolean(this.agentMemory && current.profile && !current.discussionId)
       // The stage whose session this one goes on with: the last that ran it, or for a fork that
@@ -2942,12 +2957,12 @@ export class ConversationService {
     // chat stage then say the same. Never for a chat platform's asker. Short of room after the
     // profile's own instructions, entries are left out; a memory that cannot be read keeps no agent
     // from starting.
-    if (!locked) await this.agentMemory?.prepare(id, { providerSessionId: stage.providerSessionId, resume }, MAX_INSTRUCTION_CHARS - this.roleInstructions(current, agent, null, stage.id).length - 2, Boolean(this.mcp) && !current.discussionId && agentDescriptor(agent).capabilities.antumiMcp !== false, current).catch((error: unknown) => {
+    if (!locked && !minimal) await this.agentMemory?.prepare(id, { providerSessionId: stage.providerSessionId, resume }, MAX_INSTRUCTION_CHARS - this.roleInstructions(current, agent, null, stage.id).length - 2, Boolean(this.mcp) && !current.discussionId && agentDescriptor(agent).capabilities.antumiMcp !== false, current).catch((error: unknown) => {
       this.wire?.record(id, stage.id, [{ dir: 'note', text: JSON.stringify({ event: 'agent-memory-unavailable', error: error instanceof Error ? error.message : String(error) }) }])
     })
-    const knowledgeBase = locked ? undefined : await this.stageKnowledgeBase(current, stage)
+    const knowledgeBase = locked || minimal ? undefined : await this.stageKnowledgeBase(current, stage)
     let skillsNotice: string | null = null
-    const given = locked ? null : await this.skillsFor?.(agent, current.profile?.skills).catch((error: unknown) => {
+    const given = locked || minimal ? null : await this.skillsFor?.(agent, current.profile?.skills).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error)
       this.wire?.record(id, stage.id, [{ dir: 'note', text: JSON.stringify({ event: 'skills-unavailable', error: message }) }])
       skillsNotice = `技能库里的技能这次没能交给 ${agentDescriptor(agent).label}：${message}`
@@ -2962,7 +2977,7 @@ export class ConversationService {
     try {
       if (!locked) {
         const readOnly = this.onlyReads(current, stage)
-        const pluginTools = this.pluginTools?.server(id, { agent, readOnly, selected: current.profile?.mcpServers ?? null })
+        const pluginTools = minimal ? null : this.pluginTools?.server(id, { agent, readOnly, selected: current.profile?.mcpServers ?? null })
         userMcp = [...this.userMcpFor?.(agent, readOnly, current.profile?.mcpServers) ?? [], ...(pluginTools ? [pluginTools] : [])]
         this.readOnlyMcp.set(stage.id, readOnly ? userMcp.map((server) => server.name) : [])
       }
@@ -3006,10 +3021,10 @@ export class ConversationService {
       ...(account?.env ? { account: { id: account.id, env: account.env } } : {})
     } : {
       ...(stage.backend ? { backend: stage.backend } : {}),
-      instructions: [
+      ...(minimal ? { minimal: true } : { instructions: [
         this.roleInstructions(current, agent, undefined, stage.id), skipProjectConfig ? PROJECT_RULES_NOTE : '',
         handoff?.historyOnly ? `这是原会话恢复后的新上下文。回答第一条消息前请先阅读 ${JSON.stringify(handoff.path)} 中的可见历史，仅用作背景。不要重放历史请求或命令，仅处理当前新消息。` : ''
-      ].filter(Boolean).join('\n\n'),
+      ].filter(Boolean).join('\n\n') }),
       ...(skipProjectConfig ? { skipProjectConfig } : {}),
       providerSessionId: stage.providerSessionId,
       resume,
@@ -3025,14 +3040,14 @@ export class ConversationService {
       ...(referencePaths.length ? { references: referencePaths } : {}),
       forkAt,
       // As its adapter starts it, for an agent that takes it on its command (OpenCode's config).
-      ...(this.mcp ? { mcp: launch ? launch.mcp(this.mcp(id), agentStage) : this.mcp(id) } : {}),
+      ...(this.mcp && !minimal ? { mcp: launch ? launch.mcp(this.mcp(id), agentStage) : this.mcp(id) } : {}),
       ...(userMcp.length ? { userMcp } : {}),
       ...(this.userBrowser === undefined ? {} : { userBrowser: this.userBrowser }),
       ...(!current.channel && this.claudeAutoCompactWindow !== null ? { claudeAutoCompactWindow: this.claudeAutoCompactWindow } : {}),
       ...(current.channel ? {} : { codexContext: this.codexContext }),
-      todos: this.userTodos && !current.discussionId && !current.parentConversationId,
+      todos: !minimal && this.userTodos && !current.discussionId && !current.parentConversationId,
       // Delegated sub-conversations still show their own step progress, while group panelists only chat.
-      stepProgress: !current.discussionId,
+      stepProgress: !minimal && !current.discussionId,
       ...(stage.isolatedHistory ? { isolatedHistory: true } : {}),
       ...(knowledgeBase ? { knowledgeBase } : {}),
       ...(skills ? { skills } : {}),
@@ -3050,7 +3065,7 @@ export class ConversationService {
     let sessionConfig: Record<string, unknown> | undefined
     this.preparing.add(stage.id)
     try {
-      if (!locked && this.mcp) await this.previewDirectory(id)
+      if (!locked && this.mcp && !minimal) await this.previewDirectory(id)
       // The daemon outlives core, so it keeps the PATH of its own start, while the CLI was found
       // on core's: a script's `#!/usr/bin/env node` would look its interpreter up on the former.
       // Not on Windows, which has no shebang and whose Path a PATH beside it would only shadow.
@@ -3420,7 +3435,8 @@ export class ConversationService {
     const chosen = this.store.chatOptions(conversation.id)
     // Locked down for an asker: the channel it answers, whose tools and prompt it runs with.
     const locked = isLocked(conversation) ? conversation.channel : null
-    const mcp = locked ? this.channelTools?.mcp(conversation.id) : this.mcp?.(conversation.id)
+    const minimal = this.codexMinimalFor(conversation, stage.agent)
+    const mcp = locked ? this.channelTools?.mcp(conversation.id) : minimal ? undefined : this.mcp?.(conversation.id)
     let permissionMode = isHelper(conversation) && chosen.permissionMode && !helperAllowsMode(chosen.permissionMode) ? 'ask' : chosen.permissionMode
     const adapter = adapterOf(stage.agent)
     if (permissionMode) permissionMode = restorePermissionMode(stage.agent, permissionMode)
@@ -3472,12 +3488,12 @@ export class ConversationService {
         ...(locked ? { lockdown: true } : {}),
         ...(this.withoutNativeMemory(conversation) ? { nativeMemory: 'off' as const } : {}),
         // Replaying a finished stage never sends startup instructions.
-        instructions: stage.endedAt != null ? undefined : locked ? channelPrompt(conversation.profile, this.channelTools?.instructions?.(conversation.id), channelPlatform(locked.platform).features.tasks !== false) : this.roleInstructions(conversation, stage.agent, undefined, stage.id),
+        instructions: stage.endedAt != null || minimal ? undefined : locked ? channelPrompt(conversation.profile, this.channelTools?.instructions?.(conversation.id), channelPlatform(locked.platform).features.tasks !== false) : this.roleInstructions(conversation, stage.agent, undefined, stage.id),
         cwd: stage.workspacePath ?? conversation.workspacePath,
         ...(mcp ? { mcp: launch ? launch.mcp(mcp, this.agentStage(conversation, stage)) : mcp } : {}),
         extraDirs: [
           ...(stage.workspacePath && stage.workspacePath !== conversation.workspacePath ? [] : conversation.projectPaths.slice(1)),
-          ...(!locked && this.mcp ? [this.previewRoot(conversation.id).path] : [])
+          ...(!locked && !minimal && this.mcp ? [this.previewRoot(conversation.id).path] : [])
         ],
         ...(conversation.referencePaths?.length ? { references: conversation.referencePaths } : {}),
         resume: stage.providerSessionId,
@@ -3486,14 +3502,14 @@ export class ConversationService {
         planOnly: Boolean(stage.planOnly),
         readOnly: !stage.planOnly && fenced,
         allowBypass,
-        promptSuggestions: this.promptSuggestions[stage.agent] ?? false,
-        ...(this.beforeTool?.size && stage.endedAt == null ? { watchedTools: this.beforeTool.kinds(conversation) } : {}),
+        promptSuggestions: minimal ? false : this.promptSuggestions[stage.agent] ?? false,
+        ...(this.beforeTool?.size && stage.endedAt == null && !minimal ? { watchedTools: this.beforeTool.kinds(conversation) } : {}),
         preferred: { permissionMode, ...remembered.preferred },
         keepImage: (data) => this.keepImage(data),
-        todos: this.userTodos && !conversation.discussionId && !conversation.parentConversationId && !locked,
-        ...(knowledgeBase ? { knowledgeBase } : {}),
+        todos: !minimal && this.userTodos && !conversation.discussionId && !conversation.parentConversationId && !locked,
+        ...(knowledgeBase && !minimal ? { knowledgeBase } : {}),
         ...(userMcp.length ? { userMcp } : {}),
-        ...(skills ? { skills } : {}),
+        ...(skills && !minimal ? { skills } : {}),
         ...(onProvider ? { providerModels: onProvider } : {})
       }
     }

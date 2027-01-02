@@ -7154,6 +7154,8 @@ export interface MessageValues {
   "ClaudeAutoCompactSettings.runtime": NoValues
   "ClaudeAutoCompactSettings.window": NoValues
   "ClaudeAutoCompactSettings.description": { place: string; host: unknown }
+  "CodexMinimalSettings.label": NoValues
+  "CodexMinimalSettings.description": NoValues
   "CodexContextSettings.window": NoValues
   "CodexContextSettings.windowDescription": NoValues
   "CodexContextSettings.limit": NoValues

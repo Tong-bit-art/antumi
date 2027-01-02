@@ -46,10 +46,13 @@ function codexServer(server: AgentMcpServer): string {
 // bundle (AgentLaunch.skills) goes over the protocol too, as an extra skills root (CodexAppServer).
 export function codexCommand(launch: AgentLaunch): AgentCommand {
   if (launch.lockdown) return lockedCodexCommand(launch, launch.lockdown)
-  const { mcp, userMcp = [], knowledgeBase, instructions, todos = true, provider, preferred, account } = launch
+  const { mcp, userMcp = [], knowledgeBase, instructions, todos = true, provider, preferred, account, minimal } = launch
+  // Minimal mode leaves Codex as the user configured it: no Antumi tools, prompt, or browser
+  // override; the user's own MCP servers below still come along.
+  const servers = minimal ? undefined : mcp
   // Said only beside other words of Antumi's: alone it would take the place of the user's own
   // developer_instructions in config.toml.
-  const start = startNote({ knowledgeBase, instructions, todos: Boolean(mcp) && todos })
+  const start = minimal ? null : startNote({ knowledgeBase, instructions, todos: Boolean(mcp) && todos })
   const note = start ? `${start}\n\n${LEFT_COMMANDS_NOTE}` : start
   const onProvider = provider ? codexProviderLaunch(provider, preferred?.model) : null
   // A provider's models bring their own windows. An account shares the user's config.toml, so it
@@ -59,7 +62,7 @@ export function codexCommand(launch: AgentLaunch): AgentCommand {
   const env = { ...codexThreadEnv(), ...(onProvider ? onProvider.env : (account?.env ?? {})) }
   return { command: 'codex', ...(Object.keys(env).length ? { env } : {}), args: [
     'app-server',
-    ...(mcp ? ['-c', `mcp_servers.${RESERVED_MCP_SERVER_NAME}.command=${JSON.stringify(mcp.command)}`, '-c', `mcp_servers.${RESERVED_MCP_SERVER_NAME}.args=${JSON.stringify(mcp.args)}`, ...(mcp.env ? ['-c', `mcp_servers.${RESERVED_MCP_SERVER_NAME}.env=${tomlTable(mcp.env)}`] : []), ...(launch.nativeSubagents === 'off' ? REQUIRED_CODEX_MCP : []), ...HIDDEN_CODEX_BROWSERS] : []),
+    ...(servers ? ['-c', `mcp_servers.${RESERVED_MCP_SERVER_NAME}.command=${JSON.stringify(servers.command)}`, '-c', `mcp_servers.${RESERVED_MCP_SERVER_NAME}.args=${JSON.stringify(servers.args)}`, ...(servers.env ? ['-c', `mcp_servers.${RESERVED_MCP_SERVER_NAME}.env=${tomlTable(servers.env)}`] : []), ...(launch.nativeSubagents === 'off' ? REQUIRED_CODEX_MCP : []), ...HIDDEN_CODEX_BROWSERS] : []),
     ...userMcp.flatMap((server) => ['-c', `mcp_servers.${server.name}=${codexServer(server)}`]),
     ...(note ? ['-c', `developer_instructions=${JSON.stringify(note)}`] : []),
     ...(launch.nativeMemory === 'off' ? NO_CODEX_MEMORIES : []),

@@ -4071,6 +4071,39 @@ describe('ConversationService', () => {
     expect(service.get(created.id)).toMatchObject({ title: '我的会话', titleLocked: true })
   })
 
+  it('keeps Antumi out of plain Codex conversations in minimal mode, while keeping the user\'s MCP servers', async () => {
+    service = serve(() => {}, () => ({ command: 'node', args: ['mcp.mjs'] }))
+    service.setCodexMinimal(true)
+    service.setPromptSuggestions({ claude: true, codex: true })
+    const skills = vi.fn(async () => ({ dir: path.join(root, 'bundle') }))
+    const mcp = vi.fn((agent: string) => agent === 'codex' ? [{ name: 'docs', type: 'stdio' as const, command: 'docs', args: ['serve'] }] : [])
+    service.setSkillsProvider(skills)
+    service.setUserMcpProvider(mcp)
+    const command = vi.spyOn(codex, 'command')
+    const driver = vi.spyOn(codex, 'createDriver')
+    await codexOpens(service.create('codex', []))
+    expect(skills).not.toHaveBeenCalled()
+    expect(mcp).toHaveBeenCalledWith('codex', false, undefined)
+    const launch = command.mock.calls.at(-1)![0]
+    expect(launch).toMatchObject({ minimal: true, todos: false, userMcp: [{ name: 'docs', type: 'stdio', command: 'docs', args: ['serve'] }] })
+    expect(launch.mcp).toBeUndefined()
+    expect(launch.instructions).toBeUndefined()
+    const driverOptions = driver.mock.calls.at(-1)![1]
+    expect(driverOptions).toMatchObject({ promptSuggestions: false })
+    expect(driverOptions.mcp).toBeUndefined()
+    expect(driverOptions.instructions).toBeUndefined()
+    const args = daemon.spawns.at(-1)!.args.join(' ')
+    expect(args).not.toMatch(/mcp_servers\.antumi|developer_instructions|cua_repl/)
+    expect(args).toContain('mcp_servers.docs={command="docs",args=["serve"]}')
+
+    // Turning it off restores Antumi's own additions for the next conversation.
+    service.setCodexMinimal(false)
+    await codexOpens(service.create('codex', []), 'thread-2')
+    const normal = daemon.spawns.at(-1)!.args.join(' ')
+    expect(normal).toContain('mcp_servers.antumi.command=')
+    expect(normal).toMatch(/developer_instructions=/)
+  })
+
   it('shows a Claude chat\'s suggested next message while it is idle, as long as the settings want one', async () => {
     service.setPromptSuggestions({ claude: true, codex: false })
     const echo = daemon.reply

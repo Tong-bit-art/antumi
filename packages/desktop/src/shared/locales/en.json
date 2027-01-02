@@ -7800,6 +7800,10 @@
     "window": "Auto-compaction window",
     "description": "For conversations using {place, select, there {{host}’s configuration} other {the local configuration}}. Empty keeps Claude Code’s setting. Applies at next process start."
   },
+  "CodexMinimalSettings": {
+    "label": "Minimal mode",
+    "description": "Plain Codex chats get none of Antumi’s instructions, knowledge base, skills or tools, and no next-message predictions or automatic titles; Codex CLI keeps its own config, MCP servers, skills and permissions. Takes effect when a chat starts again; delegated tasks, teams and saved agents are unchanged."
+  },
   "CodexContextSettings": {
     "window": "Model context window",
     "windowDescription": "Empty keeps Codex’s setting; capped at the model’s limit. Model provider conversations are unaffected.",
